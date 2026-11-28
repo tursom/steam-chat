@@ -1,0 +1,106 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Running breadth-first search Model-Checking with fp 0 and seed 1 with 1 worker on 12 cores with 491MB heap and 64MB offheap memory [pid: 2649772] (Linux 7.0.14-4-pve amd64, Arch Linux 21.0.13.1 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file /root/dev/steam/steam-chat/spec/send-receipts/evidence/20261128T020954323116Z/mutation-persist-queue/SendReceipts.tla
+Parsing file /root/dev/steam/steam-chat/spec/send-receipts/evidence/20261128T020954323116Z/mutation-persist-queue/java-tmp/Naturals.tla
+Parsing file /root/dev/steam/steam-chat/spec/send-receipts/evidence/20261128T020954323116Z/mutation-persist-queue/java-tmp/TLC.tla
+Parsing file /root/dev/steam/steam-chat/spec/send-receipts/evidence/20261128T020954323116Z/mutation-persist-queue/java-tmp/Sequences.tla
+Parsing file /root/dev/steam/steam-chat/spec/send-receipts/evidence/20261128T020954323116Z/mutation-persist-queue/java-tmp/FiniteSets.tla
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module SendReceipts
+Starting... (2026-11-28 10:09:58)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-11-28 10:09:58.
+Error: Invariant NoQueueOnDisk is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ srv = [ live |-> TRUE,
+  mem |-> "prepared",
+  ack |-> FALSE,
+  staged |-> FALSE,
+  write |-> "idle",
+  loaded |-> TRUE ]
+/\ disk = [ slot |->
+      [ operationId |-> "none",
+        owner |-> "none",
+        sessionHash |-> "none",
+        account |-> "none",
+        peer |-> "none",
+        item |-> "none",
+        state |-> "none" ],
+  queue |-> "none" ]
+/\ ui = [ state |-> "unknown",
+  context |-> 1,
+  version |-> 9,
+  pending |-> [kind |-> "none", scope |-> "good", context |-> 1, version |-> 1],
+  accepted |-> FALSE,
+  delayed |-> FALSE ]
+/\ facts = [ attempts |-> 0,
+  delivered |-> FALSE,
+  acked |-> FALSE,
+  losses |-> 0,
+  lossKind |-> "none",
+  lostStaged |-> FALSE,
+  lostDurable |-> FALSE,
+  writeFailed |-> FALSE,
+  claimedDurable |-> FALSE,
+  badReplay |-> FALSE,
+  retryFromWriteFailure |-> FALSE,
+  restoredExecutable |-> FALSE,
+  leaked |-> FALSE,
+  badBinding |-> FALSE,
+  errorFlattened |-> FALSE,
+  readErrorExecution |-> FALSE,
+  inferred |-> FALSE,
+  regressed |-> FALSE,
+  wrongContext |-> FALSE,
+  grant |-> TRUE ]
+
+State 2: <PersistPrepared line 78, col 20 to line 83, col 50 of module SendReceipts>
+/\ srv = [ live |-> TRUE,
+  mem |-> "prepared",
+  ack |-> FALSE,
+  staged |-> FALSE,
+  write |-> "idle",
+  loaded |-> TRUE ]
+/\ disk = [ slot |->
+      [ operationId |-> "none",
+        owner |-> "none",
+        sessionHash |-> "none",
+        account |-> "none",
+        peer |-> "none",
+        item |-> "none",
+        state |-> "none" ],
+  queue |-> "prepared" ]
+/\ ui = [ state |-> "unknown",
+  context |-> 1,
+  version |-> 9,
+  pending |-> [kind |-> "none", scope |-> "good", context |-> 1, version |-> 1],
+  accepted |-> FALSE,
+  delayed |-> FALSE ]
+/\ facts = [ attempts |-> 0,
+  delivered |-> FALSE,
+  acked |-> FALSE,
+  losses |-> 0,
+  lossKind |-> "none",
+  lostStaged |-> FALSE,
+  lostDurable |-> FALSE,
+  writeFailed |-> FALSE,
+  claimedDurable |-> FALSE,
+  badReplay |-> FALSE,
+  retryFromWriteFailure |-> FALSE,
+  restoredExecutable |-> FALSE,
+  leaked |-> FALSE,
+  badBinding |-> FALSE,
+  errorFlattened |-> FALSE,
+  readErrorExecution |-> FALSE,
+  inferred |-> FALSE,
+  regressed |-> FALSE,
+  wrongContext |-> FALSE,
+  grant |-> TRUE ]
+
+3 states generated, 3 distinct states found, 1 states left on queue.
+The depth of the complete state graph search is 2.
+Finished in 00s at (2026-11-28 10:09:58)

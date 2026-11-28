@@ -1,0 +1,323 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Running breadth-first search Model-Checking with fp 0 and seed 1 with 1 worker on 12 cores with 491MB heap and 64MB offheap memory [pid: 2649250] (Linux 7.0.14-4-pve amd64, Arch Linux 21.0.13.1 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file /root/dev/steam/steam-chat/spec/send-receipts/evidence/20261128T020954323116Z/legacy-gc-lost-success/SendReceipts.tla
+Parsing file /root/dev/steam/steam-chat/spec/send-receipts/evidence/20261128T020954323116Z/legacy-gc-lost-success/java-tmp/Naturals.tla
+Parsing file /root/dev/steam/steam-chat/spec/send-receipts/evidence/20261128T020954323116Z/legacy-gc-lost-success/java-tmp/TLC.tla
+Parsing file /root/dev/steam/steam-chat/spec/send-receipts/evidence/20261128T020954323116Z/legacy-gc-lost-success/java-tmp/Sequences.tla
+Parsing file /root/dev/steam/steam-chat/spec/send-receipts/evidence/20261128T020954323116Z/legacy-gc-lost-success/java-tmp/FiniteSets.tla
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module SendReceipts
+Starting... (2026-11-28 10:09:55)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-11-28 10:09:55.
+Error: Invariant NoLegacyGCLoss is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ srv = [ live |-> TRUE,
+  mem |-> "prepared",
+  ack |-> FALSE,
+  staged |-> FALSE,
+  write |-> "idle",
+  loaded |-> TRUE ]
+/\ disk = [ slot |->
+      [ operationId |-> "none",
+        owner |-> "none",
+        sessionHash |-> "none",
+        account |-> "none",
+        peer |-> "none",
+        item |-> "none",
+        state |-> "none" ],
+  queue |-> "none" ]
+/\ ui = [ state |-> "unknown",
+  context |-> 1,
+  version |-> 9,
+  pending |-> [kind |-> "none", scope |-> "good", context |-> 1, version |-> 1],
+  accepted |-> FALSE,
+  delayed |-> FALSE ]
+/\ facts = [ attempts |-> 0,
+  delivered |-> FALSE,
+  acked |-> FALSE,
+  losses |-> 0,
+  lossKind |-> "none",
+  lostStaged |-> FALSE,
+  lostDurable |-> FALSE,
+  writeFailed |-> FALSE,
+  claimedDurable |-> FALSE,
+  badReplay |-> FALSE,
+  retryFromWriteFailure |-> FALSE,
+  restoredExecutable |-> FALSE,
+  leaked |-> FALSE,
+  badBinding |-> FALSE,
+  errorFlattened |-> FALSE,
+  readErrorExecution |-> FALSE,
+  inferred |-> FALSE,
+  regressed |-> FALSE,
+  wrongContext |-> FALSE,
+  grant |-> TRUE ]
+
+State 2: <Queue line 38, col 10 to line 40, col 41 of module SendReceipts>
+/\ srv = [ live |-> TRUE,
+  mem |-> "queued",
+  ack |-> FALSE,
+  staged |-> FALSE,
+  write |-> "idle",
+  loaded |-> TRUE ]
+/\ disk = [ slot |->
+      [ operationId |-> "none",
+        owner |-> "none",
+        sessionHash |-> "none",
+        account |-> "none",
+        peer |-> "none",
+        item |-> "none",
+        state |-> "none" ],
+  queue |-> "none" ]
+/\ ui = [ state |-> "unknown",
+  context |-> 1,
+  version |-> 9,
+  pending |-> [kind |-> "none", scope |-> "good", context |-> 1, version |-> 1],
+  accepted |-> FALSE,
+  delayed |-> FALSE ]
+/\ facts = [ attempts |-> 0,
+  delivered |-> FALSE,
+  acked |-> FALSE,
+  losses |-> 0,
+  lossKind |-> "none",
+  lostStaged |-> FALSE,
+  lostDurable |-> FALSE,
+  writeFailed |-> FALSE,
+  claimedDurable |-> FALSE,
+  badReplay |-> FALSE,
+  retryFromWriteFailure |-> FALSE,
+  restoredExecutable |-> FALSE,
+  leaked |-> FALSE,
+  badBinding |-> FALSE,
+  errorFlattened |-> FALSE,
+  readErrorExecution |-> FALSE,
+  inferred |-> FALSE,
+  regressed |-> FALSE,
+  wrongContext |-> FALSE,
+  grant |-> TRUE ]
+
+State 3: <Commit line 41, col 11 to line 45, col 35 of module SendReceipts>
+/\ srv = [ live |-> TRUE,
+  mem |-> "committing",
+  ack |-> FALSE,
+  staged |-> FALSE,
+  write |-> "idle",
+  loaded |-> TRUE ]
+/\ disk = [ slot |->
+      [ operationId |-> "none",
+        owner |-> "none",
+        sessionHash |-> "none",
+        account |-> "none",
+        peer |-> "none",
+        item |-> "none",
+        state |-> "none" ],
+  queue |-> "none" ]
+/\ ui = [ state |-> "unknown",
+  context |-> 1,
+  version |-> 9,
+  pending |-> [kind |-> "none", scope |-> "good", context |-> 1, version |-> 1],
+  accepted |-> FALSE,
+  delayed |-> FALSE ]
+/\ facts = [ attempts |-> 1,
+  delivered |-> FALSE,
+  acked |-> FALSE,
+  losses |-> 0,
+  lossKind |-> "none",
+  lostStaged |-> FALSE,
+  lostDurable |-> FALSE,
+  writeFailed |-> FALSE,
+  claimedDurable |-> FALSE,
+  badReplay |-> FALSE,
+  retryFromWriteFailure |-> FALSE,
+  restoredExecutable |-> FALSE,
+  leaked |-> FALSE,
+  badBinding |-> FALSE,
+  errorFlattened |-> FALSE,
+  readErrorExecution |-> FALSE,
+  inferred |-> FALSE,
+  regressed |-> FALSE,
+  wrongContext |-> FALSE,
+  grant |-> TRUE ]
+
+State 4: <SteamAccept line 46, col 16 to line 48, col 45 of module SendReceipts>
+/\ srv = [ live |-> TRUE,
+  mem |-> "committing",
+  ack |-> FALSE,
+  staged |-> FALSE,
+  write |-> "idle",
+  loaded |-> TRUE ]
+/\ disk = [ slot |->
+      [ operationId |-> "none",
+        owner |-> "none",
+        sessionHash |-> "none",
+        account |-> "none",
+        peer |-> "none",
+        item |-> "none",
+        state |-> "none" ],
+  queue |-> "none" ]
+/\ ui = [ state |-> "unknown",
+  context |-> 1,
+  version |-> 9,
+  pending |-> [kind |-> "none", scope |-> "good", context |-> 1, version |-> 1],
+  accepted |-> FALSE,
+  delayed |-> FALSE ]
+/\ facts = [ attempts |-> 1,
+  delivered |-> TRUE,
+  acked |-> FALSE,
+  losses |-> 0,
+  lossKind |-> "none",
+  lostStaged |-> FALSE,
+  lostDurable |-> FALSE,
+  writeFailed |-> FALSE,
+  claimedDurable |-> FALSE,
+  badReplay |-> FALSE,
+  retryFromWriteFailure |-> FALSE,
+  restoredExecutable |-> FALSE,
+  leaked |-> FALSE,
+  badBinding |-> FALSE,
+  errorFlattened |-> FALSE,
+  readErrorExecution |-> FALSE,
+  inferred |-> FALSE,
+  regressed |-> FALSE,
+  wrongContext |-> FALSE,
+  grant |-> TRUE ]
+
+State 5: <Ack line 53, col 8 to line 57, col 32 of module SendReceipts>
+/\ srv = [ live |-> TRUE,
+  mem |-> "sent",
+  ack |-> TRUE,
+  staged |-> FALSE,
+  write |-> "idle",
+  loaded |-> TRUE ]
+/\ disk = [ slot |->
+      [ operationId |-> "none",
+        owner |-> "none",
+        sessionHash |-> "none",
+        account |-> "none",
+        peer |-> "none",
+        item |-> "none",
+        state |-> "none" ],
+  queue |-> "none" ]
+/\ ui = [ state |-> "unknown",
+  context |-> 1,
+  version |-> 9,
+  pending |-> [kind |-> "none", scope |-> "good", context |-> 1, version |-> 1],
+  accepted |-> FALSE,
+  delayed |-> FALSE ]
+/\ facts = [ attempts |-> 1,
+  delivered |-> TRUE,
+  acked |-> TRUE,
+  losses |-> 0,
+  lossKind |-> "none",
+  lostStaged |-> FALSE,
+  lostDurable |-> FALSE,
+  writeFailed |-> FALSE,
+  claimedDurable |-> FALSE,
+  badReplay |-> FALSE,
+  retryFromWriteFailure |-> FALSE,
+  restoredExecutable |-> FALSE,
+  leaked |-> FALSE,
+  badBinding |-> FALSE,
+  errorFlattened |-> FALSE,
+  readErrorExecution |-> FALSE,
+  inferred |-> FALSE,
+  regressed |-> FALSE,
+  wrongContext |-> FALSE,
+  grant |-> TRUE ]
+
+State 6: <GC line 103, col 7 to line 108, col 31 of module SendReceipts>
+/\ srv = [ live |-> TRUE,
+  mem |-> "none",
+  ack |-> FALSE,
+  staged |-> FALSE,
+  write |-> "idle",
+  loaded |-> TRUE ]
+/\ disk = [ slot |->
+      [ operationId |-> "none",
+        owner |-> "none",
+        sessionHash |-> "none",
+        account |-> "none",
+        peer |-> "none",
+        item |-> "none",
+        state |-> "none" ],
+  queue |-> "none" ]
+/\ ui = [ state |-> "unknown",
+  context |-> 1,
+  version |-> 9,
+  pending |-> [kind |-> "none", scope |-> "good", context |-> 1, version |-> 1],
+  accepted |-> FALSE,
+  delayed |-> FALSE ]
+/\ facts = [ attempts |-> 1,
+  delivered |-> TRUE,
+  acked |-> TRUE,
+  losses |-> 1,
+  lossKind |-> "gc",
+  lostStaged |-> FALSE,
+  lostDurable |-> FALSE,
+  writeFailed |-> FALSE,
+  claimedDurable |-> FALSE,
+  badReplay |-> FALSE,
+  retryFromWriteFailure |-> FALSE,
+  restoredExecutable |-> FALSE,
+  leaked |-> FALSE,
+  badBinding |-> FALSE,
+  errorFlattened |-> FALSE,
+  readErrorExecution |-> FALSE,
+  inferred |-> FALSE,
+  regressed |-> FALSE,
+  wrongContext |-> FALSE,
+  grant |-> TRUE ]
+
+State 7: <Query line 123, col 17 to line 134, col 42 of module SendReceipts>
+/\ srv = [ live |-> TRUE,
+  mem |-> "none",
+  ack |-> FALSE,
+  staged |-> FALSE,
+  write |-> "idle",
+  loaded |-> TRUE ]
+/\ disk = [ slot |->
+      [ operationId |-> "none",
+        owner |-> "none",
+        sessionHash |-> "none",
+        account |-> "none",
+        peer |-> "none",
+        item |-> "none",
+        state |-> "none" ],
+  queue |-> "none" ]
+/\ ui = [ state |-> "unknown",
+  context |-> 1,
+  version |-> 9,
+  pending |->
+      [kind |-> "missing", scope |-> "good", context |-> 1, version |-> 1],
+  accepted |-> FALSE,
+  delayed |-> FALSE ]
+/\ facts = [ attempts |-> 1,
+  delivered |-> TRUE,
+  acked |-> TRUE,
+  losses |-> 1,
+  lossKind |-> "gc",
+  lostStaged |-> FALSE,
+  lostDurable |-> FALSE,
+  writeFailed |-> FALSE,
+  claimedDurable |-> FALSE,
+  badReplay |-> FALSE,
+  retryFromWriteFailure |-> FALSE,
+  restoredExecutable |-> FALSE,
+  leaked |-> FALSE,
+  badBinding |-> FALSE,
+  errorFlattened |-> FALSE,
+  readErrorExecution |-> FALSE,
+  inferred |-> FALSE,
+  regressed |-> FALSE,
+  wrongContext |-> FALSE,
+  grant |-> TRUE ]
+
+2043 states generated, 297 distinct states found, 126 states left on queue.
+The depth of the complete state graph search is 7.
+The average outdegree of the complete state graph is 2 (minimum is 0, the maximum 12 and the 95th percentile is 4).
+Finished in 00s at (2026-11-28 10:09:55)

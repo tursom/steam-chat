@@ -295,7 +295,7 @@ const textBatchBusy = new Set<string>();
 const pausedTextBatches = new Set<TextBatch>();
 type ImageOperation = { id: string; peerId: string; steamAccountId: string; state: string; version: number;
   attempts: number; maxAttempts: number; nextRetryAt: number; phase: string; error?: string; retryable: boolean; hasImage: boolean; item?: MessageItem; cooldownUntil?: number; replacementId?: string;
-  batchId?: string; batchIndex?: number; batchSize?: number; waitingForOperationId?: string };
+  batchId?: string; batchIndex?: number; batchSize?: number; waitingForOperationId?: string; recovered?: boolean };
 type ImageOperationEntry = OutgoingMessage & { operation?: ImageOperation; imagePayload?: Record<string, string>; transfer?: ImageTransfer;
   operationBusy?: boolean; operationCancelBusy?: boolean; operationQueryBusy?: boolean; operationQueryError?: boolean; lastOperationQuery?: number; operationMissing?: boolean; operationCreatingFailed?: boolean;
   uploadRejection?: string; imageReading?: boolean };
@@ -5272,10 +5272,17 @@ function imageOperationLabel(op: ImageOperation, uploadRejection?: string) {
   return '已发送';
 }
 function applyImageOperation(entry: ImageOperationEntry, value: unknown) {
+  const recovered = isRecord(value) && value.recovered === true && value.state === 'sent'
+    && isRecord(value.item) && value.item.id === entry.item.id && value.item.echo === true
+    && value.item.steamAccountId === (state.steam.activeAccount?.steamId || state.steam.steamId)
+    && typeof value.item.message === 'string' && Boolean(value.item.message)
+    && (value.item.type === 'image' || value.item.type === 'message'
+      && (/^\[img\b[^\]]*\][\s\S]*\[\/img\]$/i.test(value.item.message) || Boolean(steamUgcImageUrl(value.item.message))));
   if (entry.context !== chatContext() || !outgoingMessages.has(entry.localId) || !isRecord(value)
     || typeof value.id !== 'string' || value.peerId !== entry.item.id || value.steamAccountId !== (state.steam.activeAccount?.steamId || state.steam.steamId)
     || typeof value.version !== 'number' || (entry.operation && value.id !== entry.operation.id)
-    || (entry.operation && value.version <= entry.operation.version)) return;
+    || (value.recovered === true && !recovered) || (entry.state === 'sent' && value.state !== 'sent')
+    || (entry.operation && value.version <= entry.operation.version && !recovered)) return;
   entry.operation = value as ImageOperation;
   const op = entry.operation;
   if (!op.hasImage && ['failed', 'cancelled', 'unknown'].includes(op.state)) entry.imagePayload = undefined;
@@ -5304,7 +5311,7 @@ function applyImageOperation(entry: ImageOperationEntry, value: unknown) {
   saveImageOperationMetadata();
 }
 async function queryImageOperation(entry: ImageOperationEntry, force = false) {
-  if (!entry.operation || !outgoingMessages.has(entry.localId) || entry.operationQueryBusy || entry.operationBusy || entry.operationMissing || entry.context !== chatContext()) return;
+  if (!entry.operation || !outgoingMessages.has(entry.localId) || entry.operationQueryBusy || entry.operationBusy || (entry.operationMissing && !force) || entry.context !== chatContext()) return;
   const now = Date.now();
   const interval = document.visibilityState !== 'visible' ? 60000
     : state.ws?.readyState === WebSocket.OPEN ? 15000 : entry.state === 'sending' ? 5000 : 15000;
@@ -5320,7 +5327,10 @@ async function queryImageOperation(entry: ImageOperationEntry, force = false) {
   }
   catch (error) {
     if (entry.context !== chatContext() || !outgoingMessages.has(entry.localId)) return;
-    if (isRecord(error) && [403, 404, 410].includes(Number(error.status))) {
+    // A confirmed row without a history event ID can remain visible. Neither
+    // task collection nor a late query failure can revoke that confirmation.
+    if (entry.state === 'sent') return;
+    if (isRecord(error) && [404, 410].includes(Number(error.status))) {
       entry.operationMissing = true; entry.state = entry.uploadRejection ? 'failed' : 'unknown';
       entry.error = entry.uploadRejection || '原发送状态已失效，请检查聊天记录。';
       entry.operation.state = entry.state; entry.operation.retryable = false; refreshOutgoing();
@@ -5370,7 +5380,7 @@ async function imageOperationAction(entry: ImageOperationEntry, action: string) 
   else entry.operationBusy = true;
   try { applyImageOperation(entry, await api(`/api/send-operations/${entry.operation.id}/${action}`, jsonBody({ expectedVersion: entry.operation.version }))); }
   catch (error) {
-    if (entry.context !== chatContext()) return;
+    if (entry.context !== chatContext() || entry.state === 'sent') return;
     entry.error = errorMessage(error); refreshOutgoing();
   } finally {
     if (cancelling) entry.operationCancelBusy = false;
@@ -5421,7 +5431,7 @@ function appendImageOperationActions(bubble: HTMLElement, entry: ImageOperationE
   if (op.state === 'failed' && op.retryable && !entry.operationMissing) action('重试发送', () => imageOperationAction(entry, 'retry'));
   if (op.state === 'prepared' && entry.imagePayload) action('继续发送', () => activateImageOperation(entry, entry.imagePayload!));
   if (op.state === 'unknown') {
-    action('检查发送结果', () => { if (entry.operationMissing) { requestDurableSync(); return; } return queryImageOperation(entry, true); });
+    action('检查发送结果', () => { if (entry.operationMissing) requestDurableSync(); return queryImageOperation(entry, true); });
     if (!op.replacementId && (entry.imagePayload || (op.hasImage && !entry.operationMissing))) action('仍要发送一份', () => resendImageOperation(entry));
   }
 }
@@ -5431,11 +5441,11 @@ async function activateImageOperation(entry: ImageOperationEntry, payload: Recor
   entry.uploadRejection = undefined;
   try {
     const result = await api(`/api/send-operations/${entry.operation.id}/start`, jsonBody(payload), percent => {
-      if (entry.transfer && entry.context === chatContext()) updateImageTransfer(entry.transfer, percent === 100 ? 'processing' : 'uploading', percent === 100 ? null : percent);
+      if (entry.transfer && entry.context === chatContext() && entry.state !== 'sent') updateImageTransfer(entry.transfer, percent === 100 ? 'processing' : 'uploading', percent === 100 ? null : percent);
     });
     applyImageOperation(entry, result);
   } catch (error) {
-    if (entry.context === chatContext()) {
+    if (entry.context === chatContext() && entry.state !== 'sent') {
       entry.error = errorMessage(error);
       if (isRecord(error) && [400, 404, 413].includes(Number(error.status)) && entry.operation?.state === 'prepared') {
         entry.operation.state = 'failed'; entry.state = 'failed'; entry.operation.retryable = false;
@@ -5463,7 +5473,7 @@ async function startImageOperation(entry: ImageOperationEntry, payload: Record<s
     entry.operationBusy = false;
     await activateImageOperation(entry, payload);
   } catch (error) {
-    if (context !== chatContext()) return;
+    if (context !== chatContext() || entry.state === 'sent') return;
     // No activation can have been sent when preparation failed.
     entry.operationCreatingFailed = true; entry.error = errorMessage(error); entry.state = 'failed';
     if (transfer) updateImageTransfer(transfer, 'failed', null, entry.error);
@@ -5484,11 +5494,11 @@ async function uploadImageOperation(entry: ImageOperationEntry, payload: Record<
   try {
     const result = await api('/api/send-operations/upload', jsonBody({ ...payload, operationId, kind: 'image', id: entry.item.id,
       steamAccountId, name: transfer?.name || '图片', previousOperationId }), percent => {
-      if (transfer && entry.context === chatContext()) updateImageTransfer(transfer, percent === 100 ? 'processing' : 'uploading', percent === 100 ? null : percent);
+      if (transfer && entry.context === chatContext() && entry.state !== 'sent') updateImageTransfer(transfer, percent === 100 ? 'processing' : 'uploading', percent === 100 ? null : percent);
     });
     applyImageOperation(entry, result);
   } catch (error) {
-    if (entry.context !== chatContext() || !outgoingMessages.has(entry.localId)) return;
+    if (entry.context !== chatContext() || !outgoingMessages.has(entry.localId) || entry.state === 'sent') return;
     // A push may already have confirmed this operation while its HTTP response was lost.
     const rejected = isRecord(error) && [400, 413, 415, 422].includes(Number(error.status));
     if (rejected) entry.uploadRejection = errorMessage(error);

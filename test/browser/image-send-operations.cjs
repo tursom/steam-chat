@@ -92,6 +92,8 @@ async function run(browser, width) {
     const frame = await (await page.locator('.netease-player iframe').elementHandle()).contentFrame(); await frame.waitForFunction(() => window.marker === 'playing');
     await send('recover.png'); await until(() => created.length === 1);
     await page.waitForFunction(() => document.querySelectorAll('#messages .msg-row[data-event-id]').length === 2);
+    // History may arrive before the durable success receipt and task update.
+    await row(created[0]).waitFor({ state: 'detached' });
     assert.equal(begins, 3); assert.equal(puts, 1); assert.equal(commits, 1); assert.equal(await row(created[0]).count(), 0);
     assert.equal(await frame.evaluate(() => window.marker), 'playing');
     mode = 'exhaust'; await send('exhaust.png'); await until(() => created.length === 2);
@@ -99,6 +101,7 @@ async function run(browser, width) {
     const localId = await row(created[1]).getAttribute('data-outgoing-id');
     mode = 'success'; await row(created[1]).getByRole('button', { name: '重试发送', exact: true }).dblclick();
     await page.waitForFunction(() => document.querySelectorAll('#messages .msg-row[data-event-id]').length === 3);
+    await row(created[1]).waitFor({ state: 'detached' });
     assert.equal(created.length, 2); assert.equal(commits, 2); assert.equal(await page.locator(`[data-outgoing-id="${localId}"]`).count(), 0);
     assert.equal(await frame.evaluate(() => window.marker), 'playing');
     mode = 'hold-commit'; held = undefined; loseStartReply = true; await send('pending.png'); await until(() => Boolean(held) && created.length === 3);
@@ -111,6 +114,7 @@ async function run(browser, width) {
     assert.doesNotMatch(metadata || '', /base64|data:image|img|pending\.png/);
     held(); held = undefined;
     await page.waitForFunction(() => document.querySelectorAll('#messages .msg-row[data-event-id]').length === 4);
+    await row(created[2]).waitFor({ state: 'detached' });
     assert.equal(await row(created[2]).count(), 0);
     mode = 'uncertain'; await send('unknown.png'); await until(() => created.length === 4);
     await row(created[3]).getByRole('button', { name: '仍要发送一份' }).waitFor();

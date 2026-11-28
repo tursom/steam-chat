@@ -12,6 +12,7 @@ export type SendOperationView = {
   cooldownUntil: number;
   previousOperationId?: string; replacementId?: string;
   batchId?: string; batchIndex?: number; batchSize?: number; waitingForOperationId?: string;
+  recovered?: boolean;
 };
 type Batch = { id: string; members: Operation[]; size: number; expiresAt: number; expired: boolean; finished: boolean };
 type Operation = {
@@ -29,6 +30,8 @@ export type SendOperationOptions = {
     authorize: () => void; phase: (phase: ImageUploadPhase) => void; transport: (pending: Promise<unknown>) => void }) => Promise<HistoryItem>;
   refreshWebSession: () => Promise<unknown>;
   onChange?: (owner: SendOwner, operation: SendOperationView) => void;
+  saveReceipt?: (owner: SendOwner, operation: SendOperationView, digest: string) => Promise<void>;
+  onReceiptError?: (error: unknown, operationId: string) => void;
   // Timing and limits are injectable for deterministic local verification.
   tickMs?: number; windowMs?: number; delaysMs?: number[]; maxAttempts?: number; random?: () => number;
   preparedMs?: number; imageMs?: number; resultMs?: number; maxBytes?: number; userBytes?: number; maxTasks?: number;
@@ -336,6 +339,16 @@ export class SendOperations {
       });
       if (op.batch && Date.now() >= op.batch.expiresAt) this.expireBatch(op.batch);
       if (op.state === 'cancelled' || (op.batch?.expired && op.state === 'failed')) return;
+      // A confirmed send must never be retried because its local receipt failed.
+      // Keep the running task pinned until persistence settles, including shutdown.
+      try {
+        await this.options.saveReceipt?.(op.owner, { ...this.view(op), state: 'sent', item,
+          version: op.version + 1, retryable: false, hasImage: false, error: undefined,
+          nextRetryAt: 0, waitingForOperationId: undefined,
+          expiresAt: Date.now() + (this.options.resultMs ?? 3600000) }, op.digest!);
+      } catch (error) {
+        try { this.options.onReceiptError?.(error, op.id); } catch { /* Logging cannot replay a send. */ }
+      }
       op.item = item; op.state = 'sent'; op.retryable = false; op.error = undefined; this.release(op); this.touch(op);
     } catch (error) {
       if (op.batch && Date.now() >= op.batch.expiresAt) this.expireBatch(op.batch);

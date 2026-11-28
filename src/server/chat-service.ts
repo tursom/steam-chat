@@ -29,6 +29,7 @@ import type { SteamFriendMessageEvent, SteamFriendMessageEventUser } from '../st
 import { errorCode, errorMessage, isRecord } from '../types';
 import { sendSteamImage, sendSteamImageAttempt } from './image-upload';
 import { SendOperations, SendOperationOptions, SendOwner } from './send-operations';
+import { SendReceipts } from './send-receipts';
 import { splitTextMessage, textMessageLimit, validateTextMessage } from './text-message-limit';
 import { createHash, createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
 
@@ -127,6 +128,7 @@ type ChatServiceOptions = {
   inventoryCacheDir?: string;
   sendOperationOptions?: Partial<Pick<SendOperationOptions, 'tickMs' | 'windowMs' | 'delaysMs' | 'maxAttempts' | 'random' | 'preparedMs' | 'imageMs' | 'resultMs' | 'maxBytes' | 'userBytes' | 'maxTasks' | 'batchMs'>>;
   imageEmoteDir?: string;
+  sendReceiptDir?: string;
   deploymentWebhookUrl?: string;
   historyStorage?: HistoryStorage;
   config?: unknown;
@@ -591,7 +593,19 @@ function createChatService(options: ChatServiceOptions = {}) {
   const config = normalizeChatConfig(rawConfig);
   const historyStorage = options.historyStorage;
   const imageEmotes = new ImageEmoteStore(options.imageEmoteDir || path.join(DATA_DIR, 'image-emotes'));
+  const sendReceipts = new SendReceipts(options.sendReceiptDir
+    || path.join(path.dirname(options.imageEmoteDir || path.join(DATA_DIR, 'image-emotes')), 'send-receipts-v1'));
+  const receiptLocks = new Map<string, Promise<unknown>>();
+  async function withReceiptLock<T>(id: string, action: () => Promise<T>): Promise<T> {
+    const previous = receiptLocks.get(id) || Promise.resolve();
+    const task = previous.catch(() => {}).then(action);
+    receiptLocks.set(id, task);
+    try { return await task; }
+    finally { if (receiptLocks.get(id) === task) receiptLocks.delete(id); }
+  }
   const sendOperations = new SendOperations({ ...options.sendOperationOptions, refreshWebSession: () => refreshSharedWebSession(),
+    saveReceipt: (owner, operation, digest) => withReceiptLock(operation.id, () => sendReceipts.save(owner, operation, digest)),
+    onReceiptError: (error, operationId) => logger.warn?.('Confirmed image receipt persistence failed', { operationId, error: errorMessage(error) }),
     onChange: (owner, operation) => {
       for (const ws of clients) {
         const session = liveWsSession(ws);
@@ -620,7 +634,13 @@ function createChatService(options: ChatServiceOptions = {}) {
         if (!message) throw Object.assign(new Error('Steam 未返回图片确认，结果未确认。'), { uncertain: true });
         const record: HistoryRecordInput = { imageSendSource: 'upload', type: 'image', echo: true, steamAccountId: input.account,
           id: input.peerId, name: await settleMetadata(getSelfName(input.account), 'Me'), message };
-        return persistSent(record);
+        try { return await persistSent(record); }
+        catch (error) {
+          // The SDK already confirmed this image. Even the legacy log failure
+          // must remain a local persistence failure, never a reason to send again.
+          logger.error?.('Confirmed image history persistence failed', { error: errorMessage(error) });
+          return { ...normalizeHistoryItem(record), persistence: { jsonl: 'failed', rocksdb: 'failed' } };
+        }
       } catch (error) {
         if (authorizationError) throw authorizationError;
         const info = { operationId: input.operationId, attempt: input.attempt, totalAttempts: input.totalAttempts,
@@ -1813,7 +1833,7 @@ function createChatService(options: ChatServiceOptions = {}) {
     const upload = url.pathname === '/api/send-operations/upload';
     const batch = url.pathname === '/api/send-operations/batch';
     if ((url.pathname === '/api/send-operations' || upload || batch) && req.method === 'POST') {
-      if (currentSteamStatus().status !== 'online') throw Object.assign(new Error('Steam 尚未在线，暂不能创建发送任务。'), { statusCode: 503 });
+      if (!upload && currentSteamStatus().status !== 'online') throw Object.assign(new Error('Steam 尚未在线，暂不能创建发送任务。'), { statusCode: 503 });
       const body = await readJsonBody(req);
       if (body.kind !== 'image' || typeof body.id !== 'string' || !/^\d{17}$/.test(body.id)) throw Object.assign(new Error('Invalid image recipient'), { statusCode: 400 });
       const authorize = sendAuthorization(req, owner, body.id);
@@ -1833,24 +1853,48 @@ function createChatService(options: ChatServiceOptions = {}) {
       if (upload && (typeof body.operationId !== 'string' || !/^[a-f0-9]{32}$/.test(body.operationId))) {
         throw Object.assign(new Error('Invalid operation ID'), { statusCode: 400 });
       }
-      const operation = sendOperations.prepare(owner, body.id, typeof body.name === 'string' ? body.name : '图片', authorize,
-        body.previousOperationId as string | undefined, upload ? body.operationId as string : undefined);
       if (upload) {
-        // Reserve the ID before asynchronous image loading so concurrent requests
-        // share one operation and a timed-out caller can query it immediately.
-        const started = await sendOperations.loadAndStart(operation.id, owner, async () => {
-          const buffer = await operationImage(body);
+        const reserved = await withReceiptLock(body.operationId as string, async () => {
+          const recovered = await sendReceipts.matchUpload(body.operationId as string, owner, {
+            peerId: body.id as string, name: typeof body.name === 'string' ? body.name : '图片',
+            previousOperationId: body.previousOperationId as string | undefined
+          }, () => operationImage(body));
           authorize();
-          return buffer;
+          if (recovered) return { recovered };
+          if (currentSteamStatus().status !== 'online') throw Object.assign(new Error('Steam 尚未在线，暂不能创建发送任务。'), { statusCode: 503 });
+          // Serialize lookup/reservation with success publication for this ID.
+          // A stale disk miss cannot recreate a just-collected successful task.
+          const operation = sendOperations.prepare(owner, body.id as string, typeof body.name === 'string' ? body.name : '图片', authorize,
+            body.previousOperationId as string | undefined, body.operationId as string);
+          const pending = sendOperations.loadAndStart(operation.id, owner, async () => {
+            const buffer = await operationImage(body);
+            authorize();
+            return buffer;
+          });
+          // Capture the operation object now, but never hold the identity lock
+          // across remote image loading. loadAndStart rejects late ABA loads.
+          return { pending };
         });
+        const started = reserved.recovered || await reserved.pending;
+        authorize();
         jsonResponse(res, 202, started, { 'Cache-Control': 'no-store' });
-      } else jsonResponse(res, 201, operation, { 'Cache-Control': 'no-store' });
+        return true;
+      }
+      const operation = sendOperations.prepare(owner, body.id, typeof body.name === 'string' ? body.name : '图片', authorize,
+        body.previousOperationId as string | undefined);
+      jsonResponse(res, 201, operation, { 'Cache-Control': 'no-store' });
       return true;
     }
     const match = /^\/api\/send-operations\/([a-f0-9]{32})(?:\/(start|retry|expedite|cancel|image))?$/.exec(url.pathname);
     if (!match) throw Object.assign(new Error('Not found'), { statusCode: 404 });
     const [, id, action] = match;
-    const operation = sendOperations.get(id, owner);
+    let operation;
+    try { operation = sendOperations.get(id, owner); }
+    catch (error) {
+      if (req.method !== 'GET' || action || !isRecord(error) || error.statusCode !== 410) throw error;
+      operation = await sendReceipts.get(id, owner);
+      if (!operation) throw error;
+    }
     const authorize = sendAuthorization(req, owner, operation.peerId);
     authorize();
     if (req.method === 'GET' && !action) jsonResponse(res, 200, operation, { 'Cache-Control': 'no-store' });

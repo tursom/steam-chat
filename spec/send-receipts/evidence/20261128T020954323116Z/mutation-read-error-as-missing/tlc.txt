@@ -1,0 +1,151 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Running breadth-first search Model-Checking with fp 0 and seed 1 with 1 worker on 12 cores with 491MB heap and 64MB offheap memory [pid: 2649955] (Linux 7.0.14-4-pve amd64, Arch Linux 21.0.13.1 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file /root/dev/steam/steam-chat/spec/send-receipts/evidence/20261128T020954323116Z/mutation-read-error-as-missing/SendReceipts.tla
+Parsing file /root/dev/steam/steam-chat/spec/send-receipts/evidence/20261128T020954323116Z/mutation-read-error-as-missing/java-tmp/Naturals.tla
+Parsing file /root/dev/steam/steam-chat/spec/send-receipts/evidence/20261128T020954323116Z/mutation-read-error-as-missing/java-tmp/TLC.tla
+Parsing file /root/dev/steam/steam-chat/spec/send-receipts/evidence/20261128T020954323116Z/mutation-read-error-as-missing/java-tmp/Sequences.tla
+Parsing file /root/dev/steam/steam-chat/spec/send-receipts/evidence/20261128T020954323116Z/mutation-read-error-as-missing/java-tmp/FiniteSets.tla
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module SendReceipts
+Starting... (2026-11-28 10:09:59)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-11-28 10:09:59.
+Error: Invariant ReadErrorsDistinct is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ srv = [ live |-> TRUE,
+  mem |-> "prepared",
+  ack |-> FALSE,
+  staged |-> FALSE,
+  write |-> "idle",
+  loaded |-> TRUE ]
+/\ disk = [ slot |->
+      [ operationId |-> "none",
+        owner |-> "none",
+        sessionHash |-> "none",
+        account |-> "none",
+        peer |-> "none",
+        item |-> "none",
+        state |-> "none" ],
+  queue |-> "none" ]
+/\ ui = [ state |-> "unknown",
+  context |-> 1,
+  version |-> 9,
+  pending |-> [kind |-> "none", scope |-> "good", context |-> 1, version |-> 1],
+  accepted |-> FALSE,
+  delayed |-> FALSE ]
+/\ facts = [ attempts |-> 0,
+  delivered |-> FALSE,
+  acked |-> FALSE,
+  losses |-> 0,
+  lossKind |-> "none",
+  lostStaged |-> FALSE,
+  lostDurable |-> FALSE,
+  writeFailed |-> FALSE,
+  claimedDurable |-> FALSE,
+  badReplay |-> FALSE,
+  retryFromWriteFailure |-> FALSE,
+  restoredExecutable |-> FALSE,
+  leaked |-> FALSE,
+  badBinding |-> FALSE,
+  errorFlattened |-> FALSE,
+  readErrorExecution |-> FALSE,
+  inferred |-> FALSE,
+  regressed |-> FALSE,
+  wrongContext |-> FALSE,
+  grant |-> TRUE ]
+
+State 2: <GC line 103, col 7 to line 108, col 31 of module SendReceipts>
+/\ srv = [ live |-> TRUE,
+  mem |-> "none",
+  ack |-> FALSE,
+  staged |-> FALSE,
+  write |-> "idle",
+  loaded |-> TRUE ]
+/\ disk = [ slot |->
+      [ operationId |-> "none",
+        owner |-> "none",
+        sessionHash |-> "none",
+        account |-> "none",
+        peer |-> "none",
+        item |-> "none",
+        state |-> "none" ],
+  queue |-> "none" ]
+/\ ui = [ state |-> "unknown",
+  context |-> 1,
+  version |-> 9,
+  pending |-> [kind |-> "none", scope |-> "good", context |-> 1, version |-> 1],
+  accepted |-> FALSE,
+  delayed |-> FALSE ]
+/\ facts = [ attempts |-> 0,
+  delivered |-> FALSE,
+  acked |-> FALSE,
+  losses |-> 1,
+  lossKind |-> "gc",
+  lostStaged |-> FALSE,
+  lostDurable |-> FALSE,
+  writeFailed |-> FALSE,
+  claimedDurable |-> FALSE,
+  badReplay |-> FALSE,
+  retryFromWriteFailure |-> FALSE,
+  restoredExecutable |-> FALSE,
+  leaked |-> FALSE,
+  badBinding |-> FALSE,
+  errorFlattened |-> FALSE,
+  readErrorExecution |-> FALSE,
+  inferred |-> FALSE,
+  regressed |-> FALSE,
+  wrongContext |-> FALSE,
+  grant |-> TRUE ]
+
+State 3: <Query line 123, col 17 to line 134, col 42 of module SendReceipts>
+/\ srv = [ live |-> TRUE,
+  mem |-> "none",
+  ack |-> FALSE,
+  staged |-> FALSE,
+  write |-> "idle",
+  loaded |-> TRUE ]
+/\ disk = [ slot |->
+      [ operationId |-> "none",
+        owner |-> "none",
+        sessionHash |-> "none",
+        account |-> "none",
+        peer |-> "none",
+        item |-> "none",
+        state |-> "none" ],
+  queue |-> "none" ]
+/\ ui = [ state |-> "unknown",
+  context |-> 1,
+  version |-> 9,
+  pending |->
+      [kind |-> "missing", scope |-> "good", context |-> 1, version |-> 1],
+  accepted |-> FALSE,
+  delayed |-> FALSE ]
+/\ facts = [ attempts |-> 0,
+  delivered |-> FALSE,
+  acked |-> FALSE,
+  losses |-> 1,
+  lossKind |-> "gc",
+  lostStaged |-> FALSE,
+  lostDurable |-> FALSE,
+  writeFailed |-> FALSE,
+  claimedDurable |-> FALSE,
+  badReplay |-> FALSE,
+  retryFromWriteFailure |-> FALSE,
+  restoredExecutable |-> FALSE,
+  leaked |-> FALSE,
+  badBinding |-> FALSE,
+  errorFlattened |-> TRUE,
+  readErrorExecution |-> FALSE,
+  inferred |-> FALSE,
+  regressed |-> FALSE,
+  wrongContext |-> FALSE,
+  grant |-> TRUE ]
+
+16 states generated, 15 distinct states found, 10 states left on queue.
+The depth of the complete state graph search is 3.
+The average outdegree of the complete state graph is 4 (minimum is 3, the maximum 5 and the 95th percentile is 5).
+Finished in 00s at (2026-11-28 10:09:59)

@@ -15,6 +15,58 @@ async function until(check: () => boolean) {
 const transient = (extra = {}) => Object.assign(new Error('Temporary failure'), { uncertain: false, retryable: true, imageUploadPhase: 'begin', ...extra });
 const config = { tickMs: 2, windowMs: 1000, delaysMs: [2, 3, 4, 5, 6], random: () => 0.5 };
 
+test('confirmed success awaits receipt publication before notifying sent and shutdown drains it', async () => {
+  let publish!: () => void;
+  let persisted = false, observedBeforePersistence = false, calls = 0;
+  const manager = new SendOperations({ ...config, refreshWebSession: async () => {},
+    send: async input => { calls++; input.phase('commit'); return sent; },
+    saveReceipt: async (savedOwner, view, digest) => {
+      assert.deepEqual(savedOwner, owner); assert.equal(view.state, 'sent');
+      assert.equal(view.item?.eventId, sent.eventId); assert.equal(view.hasImage, false);
+      assert.match(digest, /^[a-f0-9]{64}$/);
+      await new Promise<void>(resolve => { publish = resolve; }); persisted = true;
+    },
+    onChange: (_owner, view) => { if (view.state === 'sent' && !persisted) observedBeforePersistence = true; }
+  });
+  try {
+    const op = manager.prepare(owner, peer, 'photo.png', () => true);
+    manager.start(op.id, owner, image); await until(() => Boolean(publish));
+    assert.notEqual(manager.get(op.id, owner).state, 'sent');
+    let closed = false;
+    const closing = manager.close().then(() => { closed = true; });
+    await delay(15); assert.equal(closed, false);
+    publish(); await closing;
+    assert.equal(calls, 1); assert.equal(persisted, true); assert.equal(observedBeforePersistence, false);
+  } finally { publish?.(); await manager.close(); }
+});
+
+test('receipt write failure after a Steam acknowledgement never enters the retry path', async t => {
+  let calls = 0, failures = 0;
+  const manager = new SendOperations({ ...config, refreshWebSession: async () => assert.fail('Cannot refresh a successful send'),
+    send: async input => { calls++; input.phase('commit'); return sent; },
+    saveReceipt: async () => { throw transient({ uncertain: false, retryable: true }); },
+    onReceiptError: () => { failures++; throw new Error('Even the error logger failed'); }
+  });
+  t.after(() => manager.close());
+  const op = manager.prepare(owner, peer, 'photo.png', () => true);
+  manager.start(op.id, owner, image);
+  await until(() => manager.get(op.id, owner).state === 'sent'); await delay(20);
+  assert.equal(calls, 1); assert.equal(failures, 1);
+  assert.equal(manager.get(op.id, owner).retryable, false);
+});
+
+test('unknown commit has no success receipt and cannot be promoted by a storage callback', async t => {
+  let receipts = 0;
+  const manager = new SendOperations({ ...config, refreshWebSession: async () => {},
+    send: async input => { input.phase('commit'); throw transient({ uncertain: true }); },
+    saveReceipt: async () => { receipts++; }
+  });
+  t.after(() => manager.close());
+  const op = manager.prepare(owner, peer, 'unknown.png', () => true); manager.start(op.id, owner, image);
+  await until(() => manager.get(op.id, owner).state === 'unknown');
+  assert.equal(receipts, 0);
+});
+
 test('prepared ID, immutable payload, duplicate starts and retry recovery produce one confirmed result', async t => {
   let calls = 0;
   const manager = new SendOperations({ ...config, refreshWebSession: async () => {}, send: async input => {
