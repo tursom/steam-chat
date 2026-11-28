@@ -104,7 +104,7 @@ type MeResponse = {
   permissions: Permission[];
   permissionDetails?: Array<{ permission: Permission; effective: boolean; source: string }>;
   steam: SteamStatus;
-  config?: { wsPath?: string; sendOperations?: boolean; imageOperationUpload?: boolean; imageBatchEpoch?: string };
+  config?: { wsPath?: string; sendOperations?: boolean; textSendOperations?: boolean; imageOperationUpload?: boolean; imageBatchEpoch?: string };
 };
 
 type ListEntry = Record<string, unknown> & {
@@ -212,6 +212,7 @@ type AppState = {
   historyLimit: number;
   wsPath: string;
   sendOperations: boolean;
+  textSendOperations?: boolean;
   imageOperationUpload: boolean;
   imageBatchEpoch: string;
   ws: WebSocket | null;
@@ -272,6 +273,7 @@ const state: AppState = {
   historyLimit: clampLimit(localStorage.getItem('steam-chat.history-limit') || 100),
   wsPath: '/ws',
   sendOperations: false,
+  textSendOperations: false,
   imageOperationUpload: false,
   imageBatchEpoch: '',
   ws: null,
@@ -288,8 +290,14 @@ const state: AppState = {
 
 type OutgoingState = 'sending' | 'sent' | 'failed' | 'unknown';
 type OutgoingMessage = { localId: number; context: string; item: MessageItem; state: OutgoingState; error?: string; eventId?: string;
-  readonly retryText?: string; readonly textSteamAccountId?: string; textCheckBusy?: boolean; textCheckReason?: string; textCandidateFound?: boolean; replacementLocalId?: number; previousLocalId?: number;
+  retryText?: string; readonly textSteamAccountId?: string; textCheckBusy?: boolean; textCheckReason?: string; textCandidateFound?: boolean; replacementLocalId?: number; previousLocalId?: number;
+  textOperation?: TextSendOperation; textOperationOwner?: string; textMetadataKey?: string; textPostStarted?: boolean; textPostRejected?: boolean;
+  textRetryRequested?: boolean; textConfirmed?: boolean; textOperationBusy?: boolean; textWaitPaused?: boolean; textOperationMissing?: boolean; textQuery?: Promise<boolean>; textLastQuery?: number;
   textBatch?: TextBatch; textBatchIndex?: number; textQueued?: boolean };
+type TextSendOperation = { id: string; kind: 'text'; peerId: string; steamAccountId: string; originalText: string;
+  state: 'queued' | 'sending' | 'sent' | 'failed' | 'unknown'; version: number; createdAt: string | number; retryable: boolean;
+  item?: MessageItem; error?: string; previousOperationId?: string; replacementId?: string; recovered?: boolean;
+  code?: string; retryAt?: number; retryAfterMs?: number };
 type TextBatch = { entries: OutgoingMessage[]; next: number; running: boolean; paused: boolean; nextSendAt: number; owner: string };
 const textBatchBusy = new Set<string>();
 const pausedTextBatches = new Set<TextBatch>();
@@ -305,6 +313,9 @@ let textCooldownTimer: ReturnType<typeof setTimeout> | null = null;
 const maxSteamCooldownMs = 24 * 60 * 60 * 1000;
 let outgoingId = 0;
 let chatEpoch = 0;
+// Unlike historyRequest (which also changes on pagination), this invalidates
+// a user send chain for the entire lifetime of a thread selection.
+let textContextGeneration = 0;
 let historyRequest = 0;
 let listRequest = 0;
 let healthRequest = 0;
@@ -477,6 +488,7 @@ function chatContext() {
 }
 
 function resetHistory() {
+  textContextGeneration++;
   reactionPickerRefreshers.clear();
   document.querySelector('.room-effect-overlay')?.remove();
   for (const reader of pendingImageReaders) reader.abort();
@@ -513,6 +525,7 @@ function invalidateChat(purgePersistent = true) {
   }
   state.emoticons = []; state.stickers = []; state.effects = [];
   stopImageOperationPolling();
+  stopTextOperationPolling();
   resetDurableSync();
   closeDesktopNotifications();
   notificationAudio?.pause();
@@ -534,6 +547,9 @@ function invalidateChat(purgePersistent = true) {
   imageEmoteLoading = false;
   imageEmoteError = '';
   imageTransfers.clear();
+  for (const entry of outgoingMessages.values()) {
+    if (entry.textOperation && entry.textOperationOwner !== textBatchOwner()) persistTextOperation(entry, true);
+  }
   outgoingMessages.clear();
   clearImageDrafts();
   storageHealth = undefined;
@@ -760,6 +776,7 @@ function updateSteamStatus(status: SteamStatus) {
     ensureWebSocket();
   }
   if ((accountChanged || grantChanged || previousAccess !== steamAccessAllowed()) && state.sendOperations && state.me && grantAtLeast('full')) restoreImageOperations();
+  if (accountChanged || grantChanged || previousAccess !== steamAccessAllowed()) restoreTextOperations();
   const steamView = document.querySelector<HTMLElement>('#steamConnectionView');
   if (steamView && (previousLoginMode !== steamLoginMode()
     || (!hasPermission('steam.manage') && previousSignature !== steamStatusSignature()))) steamView.replaceWith(renderSteamView());
@@ -810,6 +827,7 @@ async function api(path: string, options: RequestInit = {}, onUploadProgress?: (
       }
       throw Object.assign(new Error(isRecord(payload) && typeof payload.error === 'string' ? payload.error : `HTTP ${response.status}`), {
         status: response.status, ...(isRecord(payload) && typeof payload.uncertain === 'boolean' ? { uncertain: payload.uncertain } : {}),
+        ...(isRecord(payload) ? { operation: payload.operation, replacementId: payload.replacementId, code: payload.code } : {}),
         ...cooldown
       });
     }
@@ -3641,7 +3659,7 @@ function renderHistory(items: MessageItem[]) {
     }
     const labels: Record<OutgoingState, string> = { sending: '发送中…', sent: '已发送', failed: '发送失败', unknown: '结果未确认，请先检查聊天记录' };
     const operationEntry = entry as ImageOperationEntry;
-    if (operationEntry.operation) row.dataset.operationId = operationEntry.operation.id;
+    if (operationEntry.operation || entry.textOperation) row.dataset.operationId = operationEntry.operation?.id || entry.textOperation!.id;
     const status = create('span', 'message-send-state');
     if (operationEntry.operation) status.append(create('span', 'outgoing-status-label', imageOperationLabel(operationEntry.operation, operationEntry.uploadRejection)));
     else status.textContent = entry.state === 'unknown' && entry.retryText !== undefined ? '结果未确认' : labels[entry.state];
@@ -3661,7 +3679,7 @@ function renderHistory(items: MessageItem[]) {
     const bubble = create('div', 'local-outgoing-state'); foot.append(bubble);
     bubble.append(status);
     if (operationEntry.operation || operationEntry.operationCreatingFailed) appendImageOperationActions(bubble as HTMLElement, operationEntry);
-    if (entry.retryText !== undefined && !operationEntry.operation && !operationEntry.operationCreatingFailed) appendTextOutgoingActions(bubble, entry);
+    if ((entry.retryText !== undefined || entry.textOperation) && !operationEntry.operation && !operationEntry.operationCreatingFailed) appendTextOutgoingActions(bubble, entry);
     if (entry.state === 'failed' || entry.state === 'unknown') {
       const dismiss = create('button', 'ghost-btn outgoing-dismiss', '移除此提示');
       dismiss.type = 'button';
@@ -3677,6 +3695,7 @@ function renderHistory(items: MessageItem[]) {
           for (const part of entry.textBatch.entries) if (part.textQueued) outgoingMessages.delete(part.localId);
         }
         outgoingMessages.delete(entry.localId);
+        if (entry.textOperation) persistTextOperation(entry, true);
         saveImageOperationMetadata();
         refreshOutgoing();
       });
@@ -4818,6 +4837,7 @@ function updateTextSendButton() {
 
 function updateTextOutgoingButton(button: HTMLButtonElement, entry: OutgoingMessage) {
   if (button.dataset.textSendAction === 'resume') {
+    if (entry.textBatch) nextTextBatchEntry(entry.textBatch);
     const seconds = textCooldownSeconds(entry.textSteamAccountId);
     button.textContent = seconds ? `${seconds} 秒后可继续` : '继续发送后续段落';
     button.disabled = seconds > 0 || !entry.textQueued || !entry.textBatch || entry.textBatch.running
@@ -4829,9 +4849,10 @@ function updateTextOutgoingButton(button: HTMLButtonElement, entry: OutgoingMess
   const seconds = textCooldownSeconds(entry.textSteamAccountId);
   button.textContent = seconds ? `${seconds} 秒后可重试` : resend ? '仍要发送一份' : '重试发送';
   button.title = seconds ? `Steam 账号发送频率受限，${seconds} 秒后可重试` : '';
-  button.disabled = seconds > 0 || !canActOnOutgoingText(entry) || !steamOnline() || !!entry.textCheckBusy
+  button.disabled = seconds > 0 || !canActOnOutgoingText(entry) || !steamOnline() || !!entry.textCheckBusy || !!entry.textOperationBusy
     || !!entry.textBatch && (entry.textBatch.running || textBatchBusy.has(`${entry.context}|${entry.item.id}`))
-    || entry.state !== (resend ? 'unknown' : 'failed') || (resend && entry.replacementLocalId !== undefined);
+    || entry.state !== (resend ? 'unknown' : 'failed') || (resend && (entry.replacementLocalId !== undefined || !!entry.textOperation?.replacementId))
+    || (!resend && !canRetryTextOperation(entry));
 }
 
 function updateTextCooldownControls() {
@@ -4867,6 +4888,7 @@ async function sendText(explicitMessage?: string, previewMessage?: string): Prom
 
 async function prepareTextBatch(id: string, message: string, draft: string, input: HTMLTextAreaElement | null): Promise<boolean> {
   const context = chatContext();
+  const generation = textContextGeneration;
   const account = state.steam.activeAccount?.steamId || state.steam.steamId;
   const key = `${context}|${id}`;
   if (!account) { setFeedback('Steam 账号尚未就绪', 'warn'); return false; }
@@ -4877,7 +4899,7 @@ async function prepareTextBatch(id: string, message: string, draft: string, inpu
   let batch: TextBatch | undefined;
   try {
     const result = await api('/api/messages/split', { ...jsonBody({ id, msg: message, steamAccountId: account }), signal: controller.signal });
-    if (context !== chatContext() || id !== state.activeId || account !== (state.steam.activeAccount?.steamId || state.steam.steamId)
+    if (generation !== textContextGeneration || context !== chatContext() || id !== state.activeId || account !== (state.steam.activeAccount?.steamId || state.steam.steamId)
       || !grantAtLeast(requiresFullText(message) ? 'full' : 'chat')) return false;
     if (!isRecord(result) || result.steamAccountId !== account || !Array.isArray(result.parts) || !result.parts.length
       || ![1945, 6340].includes(Number(result.maxBytes)) || result.parts.some(part => typeof part !== 'string'
@@ -4904,7 +4926,10 @@ function textBatchOwner() {
 
 function suspendTextBatches() {
   const owner = textBatchOwner();
-  for (const batch of pausedTextBatches) if (!owner || batch.owner !== owner) pausedTextBatches.delete(batch);
+  for (const batch of pausedTextBatches) if (!owner || batch.owner !== owner) {
+    for (const entry of batch.entries) if (entry.textOperation) persistTextOperation(entry, true);
+    pausedTextBatches.delete(batch);
+  }
   for (const entry of outgoingMessages.values()) {
     const batch = entry.textBatch;
     if (!batch || !owner || batch.owner !== owner) continue;
@@ -4929,6 +4954,7 @@ function restorePausedTextBatches() {
       if (entry.state === 'sent') continue;
       entry.context = chatContext();
       outgoingMessages.set(entry.localId, entry);
+      if (entry.textOperation) void queryTextOperation(entry, true);
     }
     pausedTextBatches.delete(batch);
     restored = true;
@@ -4936,9 +4962,16 @@ function restorePausedTextBatches() {
   if (restored) refreshOutgoing();
 }
 
+function nextTextBatchEntry(batch: TextBatch) {
+  while (!batch.running && batch.next < batch.entries.length && batch.entries[batch.next].state === 'sent' && !batch.entries[batch.next].textQueued) batch.next++;
+  return batch.entries[batch.next];
+}
+
 async function runTextBatch(batch: TextBatch): Promise<boolean> {
+  nextTextBatchEntry(batch);
   if (batch.running || batch.next >= batch.entries.length) return false;
   const first = batch.entries[batch.next];
+  const context = chatContext(), peer = state.activeId, generation = textContextGeneration;
   if (!first.textQueued || !canActOnOutgoingText(first)) return false;
   const key = `${first.context}|${first.item.id}`;
   if (textBatchBusy.has(key)) return false;
@@ -4949,7 +4982,8 @@ async function runTextBatch(batch: TextBatch): Promise<boolean> {
   try {
     while (batch.next < batch.entries.length) {
       const entry = batch.entries[batch.next];
-      const allowed = () => !batch.paused && !!entry.textQueued && canActOnOutgoingText(entry) && steamOnline()
+      const allowed = () => generation === textContextGeneration && context === chatContext() && peer === state.activeId
+        && !batch.paused && !!entry.textQueued && canActOnOutgoingText(entry) && steamOnline()
         && !textCooldownSeconds(entry.textSteamAccountId);
       if (!allowed()) return false;
       const delay = batch.nextSendAt - Date.now();
@@ -4958,9 +4992,13 @@ async function runTextBatch(batch: TextBatch): Promise<boolean> {
       entry.textQueued = false;
       entry.item = { ...entry.item, sentAt: new Date().toISOString() };
       refreshOutgoing();
-      if (!(await sendOutgoingText(entry))) return false;
+      if (!(await sendOutgoingText(entry))) {
+        if (entry.state === 'sent' || entry.textConfirmed) { batch.next++; batch.nextSendAt = Date.now() + 1000; }
+        return false;
+      }
       batch.next++;
       batch.nextSendAt = Date.now() + 1000;
+      if (generation !== textContextGeneration || context !== chatContext() || peer !== state.activeId) return false;
     }
     return true;
   } finally {
@@ -4980,13 +5018,26 @@ function canActOnOutgoingText(entry: OutgoingMessage) {
     && grantAtLeast(requiresFullText(entry.retryText) ? 'full' : 'chat');
 }
 
+function canQueryTextOperation(entry: OutgoingMessage) {
+  return !!entry.textOperation && outgoingMessages.get(entry.localId) === entry && entry.context === chatContext()
+    && !!state.me && entry.textOperationOwner === textBatchOwner() && steamAccessAllowed()
+    && entry.textSteamAccountId === (state.steam.activeAccount?.steamId || state.steam.steamId);
+}
+
+function canRetryTextOperation(entry: OutgoingMessage) {
+  const op = entry.textOperation;
+  return !op || op.state === 'failed' && !op.recovered && op.retryable && !entry.textOperationMissing
+    && (op.version > 0 || entry.textPostRejected === true);
+}
+
 async function retryOutgoingText(entry: OutgoingMessage): Promise<boolean> {
-  if (!canActOnOutgoingText(entry) || !steamOnline() || entry.state !== 'failed' || entry.textCheckBusy) return false;
+  if (!canActOnOutgoingText(entry) || !steamOnline() || entry.state !== 'failed' || entry.textCheckBusy || entry.textOperationBusy || !canRetryTextOperation(entry)) return false;
   if (entry.textBatch && (entry.textBatch.running || entry.textBatch.entries[entry.textBatch.next] !== entry
     || textBatchBusy.has(`${entry.context}|${entry.item.id}`))) return false;
   const lengthError = textMessageTooLong(entry.retryText!);
   if (lengthError) { entry.error = lengthError; setFeedback(lengthError, 'warn'); refreshOutgoing(); return false; }
   if (textCooldownBlocked(entry.textSteamAccountId)) return false;
+  if (entry.textOperation) entry.textRetryRequested = true;
   entry.state = 'sending';
   entry.error = entry.textCheckReason = undefined;
   entry.textCandidateFound = undefined;
@@ -4997,7 +5048,7 @@ async function retryOutgoingText(entry: OutgoingMessage): Promise<boolean> {
 }
 
 async function resendOutgoingText(entry: OutgoingMessage): Promise<boolean> {
-  if (!canActOnOutgoingText(entry) || !steamOnline() || entry.state !== 'unknown' || entry.textCheckBusy || entry.replacementLocalId !== undefined) return false;
+  if (!canActOnOutgoingText(entry) || !steamOnline() || entry.state !== 'unknown' || entry.textCheckBusy || entry.textOperationBusy || entry.replacementLocalId !== undefined || entry.textOperation?.replacementId) return false;
   if (entry.textBatch && (entry.textBatch.running || entry.textBatch.entries[entry.textBatch.next] !== entry
     || textBatchBusy.has(`${entry.context}|${entry.item.id}`))) return false;
   const lengthError = textMessageTooLong(entry.retryText!);
@@ -5005,6 +5056,12 @@ async function resendOutgoingText(entry: OutgoingMessage): Promise<boolean> {
   if (textCooldownBlocked(entry.textSteamAccountId)) return false;
   const replacement = beginOutgoing(entry.item.id, entry.item.message || '', 'message', entry.retryText);
   replacement.previousLocalId = entry.localId;
+  if (entry.textOperation) {
+    initializeTextOperation(replacement);
+    // A lost POST reply can leave version zero even after the intent committed.
+    // Only an explicit missing result permits an unlinked new operation.
+    if (!entry.textOperationMissing) replacement.textOperation!.previousOperationId = entry.textOperation.id;
+  }
   entry.replacementLocalId = replacement.localId;
   if (entry.textBatch) {
     const batch = entry.textBatch;
@@ -5021,6 +5078,14 @@ async function resendOutgoingText(entry: OutgoingMessage): Promise<boolean> {
 }
 
 async function checkOutgoingText(entry: OutgoingMessage): Promise<void> {
+  if (entry.textOperation) {
+    if (!canQueryTextOperation(entry) || entry.textCheckBusy) return;
+    entry.textCheckBusy = true;
+    refreshOutgoing();
+    try { await queryTextOperation(entry, true); }
+    finally { entry.textCheckBusy = false; if (canQueryTextOperation(entry)) refreshOutgoing(); }
+    return;
+  }
   if (!canActOnOutgoingText(entry) || entry.state !== 'unknown' || entry.textCheckBusy) return;
   entry.textCheckBusy = true;
   entry.textCheckReason = undefined;
@@ -5055,6 +5120,7 @@ async function checkOutgoingText(entry: OutgoingMessage): Promise<void> {
 function appendTextOutgoingActions(container: HTMLElement, entry: OutgoingMessage) {
   if (entry.textQueued && entry.textBatch) {
     const batch = entry.textBatch;
+    nextTextBatchEntry(batch);
     if (batch.entries[batch.next] === entry && !batch.running) {
       const resume = create('button', 'ghost-btn outgoing-resume', '继续发送后续段落');
       resume.type = 'button';
@@ -5100,25 +5166,264 @@ function appendTextOutgoingActions(container: HTMLElement, entry: OutgoingMessag
   else {
     container.append(create('span', 'outgoing-duplicate-risk', '消息可能已经送达，仍要发送一份可能产生重复消息。'));
     if (entry.textCheckReason) container.append(create('span', 'outgoing-check-reason', entry.textCheckReason));
-    action(entry.textCheckBusy ? '正在检查…' : '检查发送结果', 'outgoing-check', allowed && !entry.textCheckBusy, () => checkOutgoingText(entry));
+    action(entry.textCheckBusy ? '正在检查…' : '检查发送结果', 'outgoing-check', (entry.textOperation ? canQueryTextOperation(entry) : allowed) && !entry.textCheckBusy, () => checkOutgoingText(entry));
     action('仍要发送一份', 'outgoing-resend', allowed && steamOnline() && !entry.textCheckBusy && entry.replacementLocalId === undefined, () => resendOutgoingText(entry));
     if (entry.replacementLocalId !== undefined) container.append(create('span', 'outgoing-replacement', '已另发一份，请查看新消息的发送状态。'));
   }
 }
 
 async function sendOutgoingText(outgoing: OutgoingMessage): Promise<boolean> {
+  if (outgoing.textOperation || state.textSendOperations === true) return sendTextOperation(outgoing);
+  if (state.textSendOperations === undefined) {
+    finishOutgoing(outgoing, 'failed', undefined, '暂未确认服务器的文字发送能力，请刷新后重试。');
+    return false;
+  }
+  const context = chatContext(), peer = state.activeId, generation = textContextGeneration;
   const controller = new AbortController();
   const deadline = setTimeout(() => controller.abort(), networkDeadlineMs);
   try {
     const steamAccountId = outgoing.textSteamAccountId;
     const response = await api('/message', { ...jsonBody({ id: outgoing.item.id, msg: outgoing.retryText, ...(steamAccountId ? { steamAccountId } : {}) }), signal: controller.signal });
     if (!isRecord(response) || response.ok !== true) throw new Error('文字发送结果未确认，请先检查聊天记录。');
+    outgoing.textConfirmed = true;
     finishOutgoing(outgoing, 'sent', response);
-    return true;
+    return context === chatContext() && peer === state.activeId && generation === textContextGeneration;
   } catch (error) {
     finishOutgoing(outgoing, outgoingFailure(error, true), undefined, errorMessage(error));
     return false;
   } finally { clearTimeout(deadline); }
+}
+
+let textOperationTimer: ReturnType<typeof setInterval> | null = null;
+const textOperationRequests = new Set<AbortController>();
+function textOperationKey() {
+  return `steam-chat.text-send-operations.${textBatchOwner()}.${state.steam.activeAccount?.steamId || state.steam.steamId}`;
+}
+
+function initializeTextOperation(entry: OutgoingMessage) {
+  if (entry.textOperation) return;
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  entry.textOperation = { id: [...bytes].map(byte => byte.toString(16).padStart(2, '0')).join(''), kind: 'text',
+    peerId: entry.item.id, steamAccountId: entry.textSteamAccountId || '', originalText: entry.retryText!,
+    state: 'queued', version: 0, createdAt: entry.item.sentAt || new Date().toISOString(), retryable: false };
+  entry.textOperationOwner = textBatchOwner();
+  entry.textMetadataKey = textOperationKey();
+}
+
+// The storage key carries owner/account identity; the values contain no text.
+// Merge by identity so adopting one row cannot discard other restored IDs.
+function persistTextOperation(entry: OutgoingMessage, remove = false): boolean {
+  if (!entry.textOperation || !entry.textMetadataKey) return false;
+  if (!remove && !canQueryTextOperation(entry)) return false;
+  try {
+    let stored: unknown;
+    try { stored = JSON.parse(sessionStorage.getItem(entry.textMetadataKey) || '[]'); } catch { stored = []; }
+    const rows = (Array.isArray(stored) ? stored : []).filter(value => isRecord(value)
+      && typeof value.operationId === 'string' && /^[a-f0-9]{32}$/.test(value.operationId)
+      && value.operationId !== entry.textOperation!.id);
+    if (!remove && (entry.state !== 'sent' || !entry.eventId)) rows.push({ operationId: entry.textOperation.id, peerId: entry.item.id,
+      createdAt: typeof entry.textOperation.createdAt === 'number' ? new Date(entry.textOperation.createdAt).toISOString() : entry.textOperation.createdAt,
+      thread: state.chatPanel === 'thread' && state.activeId === entry.item.id,
+      ...(entry.state === 'sent' ? { confirmedSent: true } : {}) });
+    sessionStorage.setItem(entry.textMetadataKey, JSON.stringify(rows.slice(-100)));
+    return true;
+  } catch { return false; }
+}
+
+function applyTextOperation(entry: OutgoingMessage, value: unknown): boolean {
+  const previous = entry.textOperation;
+  if (!previous || !canQueryTextOperation(entry) || !isRecord(value) || value.id !== previous.id || value.kind !== 'text'
+    || value.peerId !== entry.item.id || value.steamAccountId !== entry.textSteamAccountId
+    || !Number.isInteger(value.version) || Number(value.version) < 1 || typeof value.originalText !== 'string'
+    || entry.retryText !== undefined && value.originalText !== entry.retryText
+    || !['queued', 'sending', 'sent', 'failed', 'unknown'].includes(String(value.state))
+    || value.recovered === true && value.state !== 'sent' && value.state !== 'unknown'
+    || entry.state === 'sent' && value.state !== 'sent'
+    || previous.recovered && value.recovered !== true && value.state !== 'sent'
+    || Number(value.version) < previous.version && value.recovered !== true && value.state !== 'sent') return false;
+  if (value.version === previous.version && value.recovered !== true && value.state !== 'sent' && value.state !== previous.state) return false;
+  if (value.item !== undefined && (!isRecord(value.item) || value.item.id !== entry.item.id
+    || value.item.echo !== true || value.item.steamAccountId !== entry.textSteamAccountId)) return false;
+  // An equal-version reply can arrive after its WS update. It is still an
+  // authoritative answer to the current GET, without undoing recovery.
+  const restoringText = entry.retryText === undefined;
+  entry.textOperation = value as TextSendOperation;
+  if (entry.textOperation.recovered) entry.textOperation.retryable = false;
+  entry.retryText = value.originalText;
+  entry.textPostStarted = true;
+  entry.textPostRejected = false;
+  entry.textOperationMissing = false;
+  if (entry.textOperationBusy && (value.state === 'unknown' || value.state === 'failed')) entry.textWaitPaused = true;
+  entry.error = typeof value.error === 'string' ? value.error : undefined;
+  entry.textCheckReason = undefined;
+  const cooldown = steamRateLimitMetadata(value);
+  if (cooldown && entry.textSteamAccountId) {
+    textAccountCooldowns.set(entry.textSteamAccountId, Math.max(textAccountCooldowns.get(entry.textSteamAccountId) || 0, cooldown.retryAt));
+    updateTextCooldownControls();
+  }
+  if (restoringText) entry.item = { ...entry.item, message: value.originalText.replace(/\[/g, '\\[') };
+  if (value.state === 'sent') {
+    if (entry.textBatch) entry.textBatch.nextSendAt = Math.max(entry.textBatch.nextSendAt, Date.now() + 1000);
+    finishOutgoing(entry, 'sent', { item: value.item });
+    // The early Ack proves success before history assigns a canonical eventId.
+    // Keep its identity recoverable and poll read-only until that link arrives.
+    persistTextOperation(entry, !!entry.eventId);
+  } else {
+    entry.state = value.state === 'failed' ? 'failed' : value.state === 'unknown' ? 'unknown' : 'sending';
+    persistTextOperation(entry);
+    refreshOutgoing();
+  }
+  return true;
+}
+
+async function queryTextOperation(entry: OutgoingMessage, force = false, timeoutMs = networkDeadlineMs): Promise<boolean> {
+  if (!canQueryTextOperation(entry) || entry.textOperationMissing && !force) return false;
+  if (entry.textQuery) return entry.textQuery;
+  if (!force && Date.now() - (entry.textLastQuery || 0) < (entry.state === 'sending' || entry.state === 'sent' ? 5000 : 15000)) return false;
+  const context = chatContext();
+  entry.textLastQuery = Date.now();
+  const controller = new AbortController();
+  textOperationRequests.add(controller);
+  const deadline = setTimeout(() => controller.abort(), Math.max(1, timeoutMs));
+  const query = (async () => {
+    try {
+      const view = await api(`/api/text-send-operations/${entry.textOperation!.id}`, { signal: controller.signal });
+      return context === chatContext() && applyTextOperation(entry, view);
+    } catch (error) {
+      if (context !== chatContext() || !canQueryTextOperation(entry) || entry.state === 'sent') return false;
+      if (entry.textOperationBusy) entry.textWaitPaused = true;
+      entry.state = 'unknown';
+      entry.textOperationMissing = isRecord(error) && [404, 410].includes(Number(error.status));
+      entry.textCheckReason = `检查失败：${errorMessage(error)}。发送结果仍未确认，请稍后再检查。`;
+      refreshOutgoing();
+      return false;
+    } finally { clearTimeout(deadline); textOperationRequests.delete(controller); }
+  })();
+  entry.textQuery = query;
+  try { return await query; } finally { if (entry.textQuery === query) entry.textQuery = undefined; }
+}
+
+function stopTextOperationPolling() {
+  if (textOperationTimer !== null) clearInterval(textOperationTimer);
+  textOperationTimer = null;
+  for (const controller of textOperationRequests) controller.abort();
+  textOperationRequests.clear();
+}
+
+function startTextOperationPolling() {
+  if (textOperationTimer !== null) return;
+  textOperationTimer = setInterval(() => {
+    for (const entry of outgoingMessages.values()) {
+      if (!entry.textOperation || entry.state === 'sent' && !!entry.eventId || entry.textOperationBusy || entry.textPostRejected) continue;
+      void queryTextOperation(entry);
+    }
+  }, 1000);
+}
+
+function restoreTextOperations() {
+  if (state.textSendOperations !== true || !state.me || !steamAccessAllowed() || !grantAtLeast('chat')) return;
+  const account = state.steam.activeAccount?.steamId || state.steam.steamId;
+  if (!account) return;
+  try {
+    const stored: unknown = JSON.parse(sessionStorage.getItem(textOperationKey()) || '[]');
+    if (!Array.isArray(stored)) return;
+    for (const value of stored.slice(-100)) {
+      if (!isRecord(value) || typeof value.operationId !== 'string' || !/^[a-f0-9]{32}$/.test(value.operationId)
+        || typeof value.peerId !== 'string' || !/^\d{17}$/.test(value.peerId)
+        || typeof value.createdAt !== 'string' || !Number.isFinite(Date.parse(value.createdAt))
+        || [...outgoingMessages.values()].some(entry => entry.textOperation?.id === value.operationId)) continue;
+      // This local marker preserves an Ack already observed by this tab. It
+      // cannot supply an eventId, clear history, or authorize another send.
+      const confirmedSent = value.confirmedSent === true;
+      const entry: OutgoingMessage = { localId: ++outgoingId, context: chatContext(), state: confirmedSent ? 'sent' : 'unknown',
+        textSteamAccountId: account, textOperationOwner: textBatchOwner(), textMetadataKey: textOperationKey(), textPostStarted: true,
+        item: { id: value.peerId, type: 'message', echo: true,
+          message: confirmedSent ? '[已发送，正在关联聊天记录]' : '[文字发送状态待核对]', sentAt: value.createdAt },
+        textOperation: { id: value.operationId, kind: 'text', peerId: value.peerId, steamAccountId: account,
+          originalText: '', version: 0, createdAt: value.createdAt, state: confirmedSent ? 'sent' : 'unknown', retryable: false } };
+      outgoingMessages.set(entry.localId, entry);
+      if (value.thread === true && state.activeId === value.peerId) state.chatPanel = 'thread';
+      void queryTextOperation(entry, true);
+    }
+    startTextOperationPolling(); syncChatPanel(); refreshOutgoing();
+  } catch { /* Recovery never submits a task, even with corrupt storage. */ }
+}
+
+async function sendTextOperation(entry: OutgoingMessage): Promise<boolean> {
+  if (!canActOnOutgoingText(entry) || entry.textOperationBusy) return false;
+  initializeTextOperation(entry);
+  if (!canQueryTextOperation(entry)) return false;
+  const context = chatContext(), peer = state.activeId, generation = textContextGeneration;
+  const current = () => context === chatContext() && peer === state.activeId && generation === textContextGeneration
+    && entry.textOperationOwner === textBatchOwner();
+  const until = Date.now() + 30000;
+  const retry = entry.textRetryRequested === true;
+  entry.textRetryRequested = false;
+  entry.textWaitPaused = false;
+  entry.textOperationBusy = true;
+  startTextOperationPolling();
+  try {
+    const op = entry.textOperation!;
+    const post = !entry.textPostStarted || retry && op.version === 0 && entry.textPostRejected;
+    if (post || retry && op.version > 0) {
+      // A failed storage write leaves this version-zero task unsubmitted.
+      if (!persistTextOperation(entry)) {
+        op.state = 'failed'; op.retryable = true; entry.textPostRejected = true;
+        finishOutgoing(entry, 'failed', undefined, '无法保存发送任务，请允许浏览器会话存储后手动重试。');
+        return false;
+      }
+      const controller = new AbortController(); textOperationRequests.add(controller);
+      const deadline = setTimeout(() => controller.abort(), Math.min(10000, networkDeadlineMs));
+      entry.textPostStarted = true;
+      entry.textPostRejected = false;
+      try {
+        const response = await api(post ? '/api/text-send-operations' : `/api/text-send-operations/${op.id}/retry`, {
+          ...jsonBody(post ? { operationId: op.id, id: entry.item.id, msg: entry.retryText, steamAccountId: entry.textSteamAccountId,
+            ...(op.previousOperationId ? { previousOperationId: op.previousOperationId } : {}) } : { expectedVersion: op.version }), signal: controller.signal });
+        if (context === chatContext()) applyTextOperation(entry, response);
+      } catch (error) {
+        if (!current()) return false;
+        if (isRecord(error) && isRecord(error.operation)) applyTextOperation(entry, error.operation);
+        if (entry.state === 'sent') return current() && !entry.textWaitPaused;
+        const related = isRecord(error) ? error.replacementId ?? (isRecord(error.operation) ? error.operation.replacementId : undefined) : undefined;
+        const replacementId = typeof related === 'string' && /^[a-f0-9]{32}$/.test(related) ? related : undefined;
+        if (replacementId && op.previousOperationId) {
+          // A competing tab already won the parent's replacement CAS. Adopt
+          // that identity and only GET it; never create a third operation.
+          persistTextOperation(entry, true);
+          entry.textOperation = { ...op, id: replacementId, version: 0, state: 'unknown', retryable: false };
+          persistTextOperation(entry);
+          const parent = outgoingMessages.get(entry.previousLocalId!);
+          if (parent?.textOperation) parent.textOperation.replacementId = replacementId;
+        } else if (post && isRecord(error) && error.uncertain === false && entry.textOperation!.version === 0) {
+          op.state = 'failed'; op.retryable = true; entry.textPostRejected = true;
+          finishOutgoing(entry, 'failed', undefined, errorMessage(error));
+          return false;
+        }
+        // A lost POST reply is resolved only by reading the original ID.
+        if (!(await queryTextOperation(entry, true, until - Date.now()))) return false;
+      } finally { clearTimeout(deadline); textOperationRequests.delete(controller); }
+    }
+    while (current() && !entry.textWaitPaused) {
+      if (entry.state === 'sent') return true;
+      if (entry.state === 'failed' || entry.state === 'unknown') return false;
+      const remaining = until - Date.now();
+      if (remaining <= 0) break;
+      await new Promise<void>(resolve => setTimeout(resolve, Math.min(1000, remaining)));
+      if (!current() || entry.textWaitPaused) return false;
+      if (entry.textOperation?.state === 'sent') return true;
+      if (Date.now() >= until) break;
+      if (!(await queryTextOperation(entry, true, until - Date.now()))) return false;
+    }
+    return false;
+  } finally {
+    entry.textOperationBusy = false;
+    if (entry.state === 'sending') {
+      entry.state = 'unknown';
+      entry.textCheckReason = '本次等待已暂停，请检查发送结果后再继续。';
+    }
+    if (canQueryTextOperation(entry)) refreshOutgoing();
+  }
 }
 
 function getImageDrafts(): ImageDraft[] {
@@ -5198,6 +5503,7 @@ function queueImageDrafts(files: File[]) {
 async function sendComposer() {
   if (!canSendImages()) return;
   const context = chatContext();
+  const generation = textContextGeneration;
   const peerId = state.activeId;
   const key = `${context}|${peerId}`;
   if (composerSending.has(key)) return;
@@ -5209,7 +5515,7 @@ async function sendComposer() {
   updateChatAvailability();
   try {
     if (text && !(await sendText())) return;
-    if (context !== chatContext() || peerId !== state.activeId || !canSendImages()) return;
+    if (generation !== textContextGeneration || context !== chatContext() || peerId !== state.activeId || !canSendImages()) return;
     const selected = drafts.filter(item => imageDrafts.has(item.id));
     const sending = sendFiles(selected.map(item => item.file));
     const accepted = typeof sending === 'boolean' ? sending : await sending;
@@ -6240,6 +6546,12 @@ function ensureWebSocket() {
       return;
     }
     if (payload.type === 'pong') { pingSentAt = 0; return; }
+    if (payload.type === 'text_send_operation' && isRecord(payload.operation)) {
+      const op = payload.operation;
+      const entry = [...outgoingMessages.values()].find(item => item.textOperation?.id === op.id);
+      if (entry) applyTextOperation(entry, op);
+      return;
+    }
     if (payload.type === 'send_operation' && isRecord(payload.operation)) {
       const op = payload.operation;
       const entry = [...outgoingMessages.values()].find(item => (item as ImageOperationEntry).operation?.id === op.id);
@@ -6356,6 +6668,7 @@ function stopStatusPolling() {
 async function logoutApp() {
   clearChatCache();
   try { sessionStorage.removeItem(imageOperationKey()); } catch { /* Browser storage may be disabled. */ }
+  try { sessionStorage.removeItem(textOperationKey()); } catch { /* Browser storage may be disabled. */ }
   await api('/api/auth/logout', { method: 'POST' }).catch((): null => null);
   stopStatusPolling();
   stopWebSocket();
@@ -6381,14 +6694,20 @@ async function bootstrap() {
     renderLogin();
     return;
   }
-  const config = mePayload.config || await api('/api/config').catch(() => ({ wsPath: '/ws', sendOperations: true }));
+  let configKnown = true;
+  const config = mePayload.config || await api('/api/config').catch(() => {
+    configKnown = false;
+    return { wsPath: '/ws', sendOperations: true };
+  });
   if (isRecord(config) && typeof config.wsPath === 'string') state.wsPath = config.wsPath;
   state.sendOperations = isRecord(config) && config.sendOperations === true;
+  state.textSendOperations = configKnown && isRecord(config) ? config.textSendOperations === true : undefined;
   state.imageOperationUpload = isRecord(config) && config.imageOperationUpload === true;
   state.imageBatchEpoch = isRecord(config) && typeof config.imageBatchEpoch === 'string' ? config.imageBatchEpoch : '';
   renderShell();
   void restoreChatCache();
   if (grantAtLeast('full')) restoreImageOperations();
+  restoreTextOperations();
 }
 
 let lightboxOpener: HTMLElement | null = null;

@@ -1,0 +1,51 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Running breadth-first search Model-Checking with fp 0 and seed 1 with 1 worker on 12 cores with 491MB heap and 64MB offheap memory [pid: 272484] (Linux 7.0.14-4-pve amd64, Arch Linux 21.0.13.1 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file /root/dev/steam/steam-chat/spec/text-send-operations/evidence/20261128T081241027198Z/mutation-ui-numeric-version/TextSendUI.tla
+Parsing file /root/dev/steam/steam-chat/spec/text-send-operations/evidence/20261128T081241027198Z/mutation-ui-numeric-version/java-tmp/Naturals.tla
+Parsing file /root/dev/steam/steam-chat/spec/text-send-operations/evidence/20261128T081241027198Z/mutation-ui-numeric-version/java-tmp/FiniteSets.tla
+Parsing file /root/dev/steam/steam-chat/spec/text-send-operations/evidence/20261128T081241027198Z/mutation-ui-numeric-version/java-tmp/TLC.tla
+Parsing file /root/dev/steam/steam-chat/spec/text-send-operations/evidence/20261128T081241027198Z/mutation-ui-numeric-version/java-tmp/Sequences.tla
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module TextSendUI
+Starting... (2026-11-28 16:13:07)
+Implied-temporal checking--satisfiability problem has 1 branches.
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-11-28 16:13:07.
+Progress(2) at 2026-11-28 16:13:07: 3 states generated, 2 distinct states found, 0 states left on queue.
+Checking temporal properties for the complete state space with 2 total distinct states at (2026-11-28 16:13:07)
+Error: Temporal properties were violated.
+
+Error: The following behavior constitutes a counter-example:
+
+State 1: <Initial predicate>
+/\ bad = "none"
+/\ active = FALSE
+/\ cleared = {}
+/\ confirmed = {1}
+/\ pending = [id |-> 1, kind |-> "none", scope |-> "same", context |-> 1, version |-> 1]
+/\ recovering = TRUE
+/\ manualContinue = FALSE
+/\ status = <<"unknown", "idle">>
+/\ calls = <<1, 0>>
+/\ context = 1
+
+State 2: <Poll line 29, col 5 to line 33, col 53 of module TextSendUI>
+/\ bad = "none"
+/\ active = FALSE
+/\ cleared = {}
+/\ confirmed = {1}
+/\ pending = [id |-> 1, kind |-> "sent", scope |-> "same", context |-> 1, version |-> 1]
+/\ recovering = TRUE
+/\ manualContinue = FALSE
+/\ status = <<"unknown", "idle">>
+/\ calls = <<1, 0>>
+/\ context = 1
+
+Back to state 1: <Apply line 35, col 5 to line 54, col 62 of module TextSendUI>
+
+Finished checking temporal properties in 00s at 2026-11-28 16:13:07
+3 states generated, 2 distinct states found, 0 states left on queue.
+Finished in 00s at (2026-11-28 16:13:07)

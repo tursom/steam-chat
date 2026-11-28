@@ -1,0 +1,54 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Running breadth-first search Model-Checking with fp 0 and seed 1 with 1 worker on 12 cores with 491MB heap and 64MB offheap memory [pid: 272283] (Linux 7.0.14-4-pve amd64, Arch Linux 21.0.13.1 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file /root/dev/steam/steam-chat/spec/text-send-operations/evidence/20261128T081241027198Z/mutation-replacement-binding/ReplacementCAS.tla
+Parsing file /root/dev/steam/steam-chat/spec/text-send-operations/evidence/20261128T081241027198Z/mutation-replacement-binding/java-tmp/Naturals.tla
+Parsing file /root/dev/steam/steam-chat/spec/text-send-operations/evidence/20261128T081241027198Z/mutation-replacement-binding/java-tmp/FiniteSets.tla
+Parsing file /root/dev/steam/steam-chat/spec/text-send-operations/evidence/20261128T081241027198Z/mutation-replacement-binding/java-tmp/TLC.tla
+Parsing file /root/dev/steam/steam-chat/spec/text-send-operations/evidence/20261128T081241027198Z/mutation-replacement-binding/java-tmp/Sequences.tla
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module ReplacementCAS
+Starting... (2026-11-28 16:13:06)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-11-28 16:13:06.
+Error: Invariant ParentBinding is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ pending = [newA |-> "idle", newB |-> "idle"]
+/\ result = [newA |-> "none", newB |-> "none"]
+/\ children = {}
+/\ bad = "none"
+/\ successes = [newA |-> 0, newB |-> 0]
+/\ parent = "unknown"
+/\ contended = FALSE
+/\ replacementID = "none"
+/\ diskReadable = TRUE
+
+State 2: <ReadParent line 17, col 5 to line 22, col 90 of module ReplacementCAS>
+/\ pending = [newA |-> "checked", newB |-> "idle"]
+/\ result = [newA |-> "none", newB |-> "none"]
+/\ children = {}
+/\ bad = "none"
+/\ successes = [newA |-> 0, newB |-> 0]
+/\ parent = "unknown"
+/\ contended = FALSE
+/\ replacementID = "none"
+/\ diskReadable = TRUE
+
+State 3: <Commit line 27, col 5 to line 48, col 52 of module ReplacementCAS>
+/\ pending = [newA |-> "idle", newB |-> "idle"]
+/\ result = [newA |-> "202", newB |-> "none"]
+/\ children = {"newA"}
+/\ bad = "binding"
+/\ successes = [newA |-> 1, newB |-> 0]
+/\ parent = "unknown"
+/\ contended = FALSE
+/\ replacementID = "newA"
+/\ diskReadable = TRUE
+
+8 states generated, 8 distinct states found, 5 states left on queue.
+The depth of the complete state graph search is 3.
+The average outdegree of the complete state graph is 4 (minimum is 4, the maximum 4 and the 95th percentile is 4).
+Finished in 00s at (2026-11-28 16:13:06)

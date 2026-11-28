@@ -1,0 +1,72 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Running breadth-first search Model-Checking with fp 0 and seed 1 with 1 worker on 12 cores with 491MB heap and 64MB offheap memory [pid: 271910] (Linux 7.0.14-4-pve amd64, Arch Linux 21.0.13.1 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file /root/dev/steam/steam-chat/spec/text-send-operations/evidence/20261128T081241027198Z/mutation-id-format/TextSendOperations.tla
+Parsing file /root/dev/steam/steam-chat/spec/text-send-operations/evidence/20261128T081241027198Z/mutation-id-format/java-tmp/Naturals.tla
+Parsing file /root/dev/steam/steam-chat/spec/text-send-operations/evidence/20261128T081241027198Z/mutation-id-format/java-tmp/FiniteSets.tla
+Parsing file /root/dev/steam/steam-chat/spec/text-send-operations/evidence/20261128T081241027198Z/mutation-id-format/java-tmp/Sequences.tla
+Parsing file /root/dev/steam/steam-chat/spec/text-send-operations/evidence/20261128T081241027198Z/mutation-id-format/java-tmp/TLC.tla
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module TextSendOperations
+Starting... (2026-11-28 16:13:03)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-11-28 16:13:03.
+Error: Invariant Isolation is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ bad = "none"
+/\ postReply = <<"none">>
+/\ rejected = {}
+/\ accepted = {}
+/\ reply = [ write |-> "idle",
+  id |-> 1,
+  kind |-> "none",
+  scope |-> "good",
+  hadIntent |-> FALSE,
+  postReply |-> "none" ]
+/\ disk = << [ intent |-> FALSE,
+     binding |-> "none",
+     success |-> FALSE,
+     item |-> "none",
+     fsynced |-> FALSE ] >>
+/\ lostReply = <<"none">>
+/\ retries = <<0>>
+/\ restarts = 0
+/\ crashPoint = [calls |-> 0, phase |-> "none", replyLost |-> "none"]
+/\ acked = {}
+/\ live = TRUE
+/\ calls = <<0>>
+/\ grant = TRUE
+/\ mem = <<[state |-> "absent", attempt |-> 0, version |-> 0, write |-> "idle"]>>
+
+State 2: <Post line 39, col 5 to line 62, col 57 of module TextSendOperations>
+/\ bad = "post-isolation"
+/\ postReply = <<"none">>
+/\ rejected = {}
+/\ accepted = {}
+/\ reply = [ write |-> "idle",
+  id |-> 1,
+  kind |-> "none",
+  scope |-> "good",
+  hadIntent |-> FALSE,
+  postReply |-> "none" ]
+/\ disk = << [ intent |-> FALSE,
+     binding |-> "none",
+     success |-> FALSE,
+     item |-> "none",
+     fsynced |-> FALSE ] >>
+/\ lostReply = <<"none">>
+/\ retries = <<0>>
+/\ restarts = 0
+/\ crashPoint = [calls |-> 0, phase |-> "none", replyLost |-> "none"]
+/\ acked = {}
+/\ live = TRUE
+/\ calls = <<0>>
+/\ grant = TRUE
+/\ mem = <<[state |-> "absent", attempt |-> 0, version |-> 0, write |-> "idle"]>>
+
+3 states generated, 2 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 2.
+Finished in 00s at (2026-11-28 16:13:04)

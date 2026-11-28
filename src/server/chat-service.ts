@@ -30,6 +30,8 @@ import { errorCode, errorMessage, isRecord } from '../types';
 import { sendSteamImage, sendSteamImageAttempt } from './image-upload';
 import { SendOperations, SendOperationOptions, SendOwner } from './send-operations';
 import { SendReceipts } from './send-receipts';
+import { TextSendStore } from './text-send-store';
+import { TextSendOperations } from './text-send-operations';
 import { splitTextMessage, textMessageLimit, validateTextMessage } from './text-message-limit';
 import { createHash, createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
 
@@ -129,6 +131,9 @@ type ChatServiceOptions = {
   sendOperationOptions?: Partial<Pick<SendOperationOptions, 'tickMs' | 'windowMs' | 'delaysMs' | 'maxAttempts' | 'random' | 'preparedMs' | 'imageMs' | 'resultMs' | 'maxBytes' | 'userBytes' | 'maxTasks' | 'batchMs'>>;
   imageEmoteDir?: string;
   sendReceiptDir?: string;
+  textSendStorePath?: string;
+  textSendOperationOptions?: Partial<Pick<ConstructorParameters<typeof TextSendOperations>[0],
+    'tickMs' | 'windowMs' | 'resultMs' | 'maxTasks' | 'maxUserTasks'>>;
   deploymentWebhookUrl?: string;
   historyStorage?: HistoryStorage;
   config?: unknown;
@@ -408,6 +413,7 @@ function errorPayload(error: unknown): UnknownRecord {
     error: errorMessage(error) || 'Internal Server Error'
   };
   if (isRecord(error) && typeof error.code === 'string') payload.code = error.code;
+  if (isRecord(error) && typeof error.replacementId === 'string' && /^[a-f0-9]{32}$/.test(error.replacementId)) payload.replacementId = error.replacementId;
   if (isRecord(error) && typeof error.required === 'string') payload.required = error.required;
   if (isRecord(error) && typeof error.memberCount === 'number') payload.memberCount = error.memberCount;
   if (isRecord(error) && typeof error.remainingAttempts === 'number') payload.remainingAttempts = error.remainingAttempts;
@@ -649,6 +655,29 @@ function createChatService(options: ChatServiceOptions = {}) {
         throw error;
       }
     } });
+  const textSendOperations = new TextSendOperations({ ...options.textSendOperationOptions,
+    store: new TextSendStore(options.textSendStorePath
+      || path.join(path.dirname(options.imageEmoteDir || path.join(DATA_DIR, 'image-emotes')), 'text-send-operations.sqlite')),
+    send: input => sendTextMessage(input.peerId, input.originalText, input.owner.account, input.authorize, input.confirmed),
+    onError: (error, operationId) => logger.warn?.('Text send operation local failure', {
+      operationId, ...(isRecord(error) && typeof error.statusCode === 'number' ? { statusCode: error.statusCode } : {}),
+      ...(isRecord(error) && typeof error.code === 'string' && /^[a-z0-9_-]{1,64}$/i.test(error.code) ? { code: error.code } : {})
+    }),
+    onChange: (owner, operation) => {
+      try { logger.info?.('Text send operation changed', { operationId: operation.id, state: operation.state, version: operation.version }); }
+      catch { /* Logging cannot block result delivery. */ }
+      for (const ws of clients) {
+        const session = liveWsSession(ws);
+        if (session?.user.id !== owner.userId || session.sessionId !== owner.sessionId
+          || ensureActiveSteamAccount()?.steamId !== owner.account
+          || !canWsReceive(ws, { id: operation.peerId, steamAccountId: owner.account })) continue;
+        try {
+          requireLevel(wsAccessContext(ws, false), requiresFullLevel(operation.originalText) ? 'full' : 'chat');
+          sendWs(ws, { type: 'text_send_operation', operation });
+        } catch { /* A result remains bound to the original authorized session. */ }
+      }
+    }
+  });
   const pending = new Set<Promise<unknown>>();
   let stopping = false;
   function track<T>(task: Promise<T>): Promise<T> {
@@ -997,7 +1026,7 @@ function createChatService(options: ChatServiceOptions = {}) {
   }
 
   function clientConfig() {
-    return { wsPath: config.wsPath, ...(sessionManager && authStore ? { sendOperations: true, imageOperationUpload: true,
+    return { wsPath: config.wsPath, ...(sessionManager && authStore ? { sendOperations: true, imageOperationUpload: true, textSendOperations: true,
       imageBatchEpoch: sendOperations.instanceId } : {}) };
   }
 
@@ -1605,7 +1634,8 @@ function createChatService(options: ChatServiceOptions = {}) {
     return items;
   }
 
-  async function sendTextMessage(id: unknown, msg: unknown, steamAccountId?: string, authorize?: (level?: SteamLevel) => void): Promise<HistoryItem> {
+  async function sendTextMessage(id: unknown, msg: unknown, steamAccountId?: string, authorize?: (level?: SteamLevel) => void,
+    confirmed?: (item: HistoryItem) => void): Promise<HistoryItem> {
     rejectGroupRecipient(id);
     steamAccountId = steamAccountId || ensureActiveSteamAccount()?.steamId || currentSteamStatus().steamId || undefined;
     try { checkSend(steamAccountId); }
@@ -1654,7 +1684,9 @@ function createChatService(options: ChatServiceOptions = {}) {
       if (submittedAt !== undefined && (isTransientSteamError(error) || /timed\s*out/i.test(errorMessage(error))
         || isRecord(error) && Number(error.eresult) === 16)) {
         try {
-          await reconcileTextSend(String(id), message, steamAccountId, submittedAt, selfName, () => authorize?.(level));
+          // Task identity is authoritative. History candidates cannot confirm a
+          // task, so only the legacy request waits for speculative reconciliation.
+          if (!confirmed) await reconcileTextSend(String(id), message, steamAccountId, submittedAt, selfName, () => authorize?.(level));
         } catch (reconciliationError) {
           // Preserve authorization/account errors, but a failed check cannot prove the send failed.
           throw Object.assign(isRecord(reconciliationError) ? reconciliationError : new Error(errorMessage(reconciliationError)), { uncertain: true });
@@ -1664,6 +1696,14 @@ function createChatService(options: ChatServiceOptions = {}) {
       throw Object.assign(isRecord(error) ? error : new Error(errorMessage(error)), { uncertain: true });
     });
     try {
+      // The task protocol requires the installed SDK's acknowledged result.
+      // A fire-and-forget legacy sender resolving undefined is not delivery proof.
+      if (confirmed && (!isRecord(result) || typeof result.modified_message !== 'string' || !result.modified_message
+        || !(result.server_timestamp instanceof Date) || !Number.isFinite(result.server_timestamp.getTime())
+        || typeof result.ordinal !== 'number' && !(typeof result.ordinal === 'string' && /^\d+$/.test(result.ordinal))
+        || !Number.isInteger(Number(result.ordinal)) || Number(result.ordinal) < 0 || Number(result.ordinal) > 0xffffffff)) {
+        throw Object.assign(new Error('Steam 未返回可验证的文字发送确认，请检查发送结果。'), { uncertain: true });
+      }
       const canonicalMessage = isRecord(result) && typeof result.modified_message === 'string'
         ? result.modified_message : message;
       if (/^\/sticker(?:\s|$)/i.test(message.trim()) && !/^\[sticker\b[^\]]*\]\s*\[\/sticker\]$/i.test(canonicalMessage.trim())) {
@@ -1678,7 +1718,7 @@ function createChatService(options: ChatServiceOptions = {}) {
         echo: true,
         steamAccountId,
         id,
-        name: await selfName,
+        name: 'Me',
         message: canonicalMessage
       };
       if (isRecord(result)) {
@@ -1686,6 +1726,10 @@ function createChatService(options: ChatServiceOptions = {}) {
         if (result.server_timestamp instanceof Date) record.sentAt = result.server_timestamp.toISOString();
         record.steamEventKey = steamEventKey(steamAccountId, String(id), true, canonicalMessage, result.server_timestamp, result.ordinal);
       }
+      // Hand the SDK acknowledgement to the task before metadata or history
+      // work can fail. Final canonical history identity enriches it afterward.
+      confirmed?.(normalizeHistoryItem(record));
+      record.name = await selfName;
       return await persistSent(record);
     } catch (error) {
       // Steam accepted the send even if processing its acknowledgement or saving it fails.
@@ -1809,6 +1853,96 @@ function createChatService(options: ChatServiceOptions = {}) {
       }
       return currentSteamStatus().status === 'online';
     };
+  }
+
+  function textSendOwner(req: IncomingMessage): SendOwner {
+    if (!sessionManager || !authStore) throw Object.assign(new Error('Session authentication required'), { statusCode: 401 });
+    requirePermission(req, 'chat.use');
+    const access = requireSteamAccountAccess(req, false);
+    requireLevel(access, 'chat');
+    if (!access.session || !access.steamAccountId) throw steamAccountUnavailable();
+    return { userId: access.session.user.id, sessionId: access.session.sessionId, account: access.steamAccountId };
+  }
+
+  function textSendAuthorization(req: IncomingMessage, owner: SendOwner, peerId: string, message: string) {
+    return () => {
+      const live = textSendOwner(req);
+      const access = requireSteamAccountAccess(req, false);
+      requireLevel(access, requiresFullLevel(message) ? 'full' : 'chat');
+      requirePeer(access, peerId);
+      if (live.account !== owner.account || live.sessionId !== owner.sessionId || live.userId !== owner.userId) {
+        throw Object.assign(new Error('原账号或登录会话已改变。'), { statusCode: 409 });
+      }
+    };
+  }
+
+  async function handleTextSendOperations(req: IncomingMessage, res: ServerResponse, url: URL) {
+    if (!url.pathname.startsWith('/api/text-send-operations')) return false;
+    const began = Date.now();
+    let operationId: string | undefined;
+    let operationState: string | undefined;
+    const ray = req.headers['cf-ray'];
+    const cfRay = typeof ray === 'string' && /^[a-z0-9-]{1,80}$/i.test(ray) ? ray : undefined;
+    const log = (completed: boolean) => {
+      try {
+        logger.info?.('Text send request finished', { operationId, method: req.method,
+          action: url.pathname.endsWith('/retry') ? 'retry' : req.method === 'GET' ? 'query' : 'submit',
+          statusCode: res.headersSent ? res.statusCode : undefined, state: operationState, elapsedMs: Date.now() - began, completed, cfRay });
+      } catch { /* Diagnostics cannot change delivery or the response. */ }
+    };
+    res.once('finish', () => log(true));
+    res.once('close', () => { if (!res.writableFinished) log(false); });
+    const owner = textSendOwner(req);
+    if (url.pathname === '/api/text-send-operations') {
+      if (req.method !== 'POST') throw Object.assign(new Error('Method not allowed'), { statusCode: 405 });
+      const body = await readJsonBody(req);
+      if (typeof body.operationId !== 'string' || !/^[a-f0-9]{32}$/.test(body.operationId)
+        || typeof body.id !== 'string' || !/^\d{17}$/.test(body.id)
+        || typeof body.msg !== 'string' || !body.msg.trim()
+        || typeof body.steamAccountId !== 'string' || !/^\d{17}$/.test(body.steamAccountId)
+        || body.previousOperationId !== undefined && (typeof body.previousOperationId !== 'string' || !/^[a-f0-9]{32}$/.test(body.previousOperationId))) {
+        throw Object.assign(new Error('Invalid text send operation'), { statusCode: 400, uncertain: false });
+      }
+      operationId = body.operationId;
+      rejectGroupRecipient(body.id);
+      if (body.steamAccountId !== owner.account) throw Object.assign(new Error('Steam account changed before sending'), { statusCode: 409 });
+      const authorize = textSendAuthorization(req, owner, body.id, body.msg);
+      authorize();
+      const operation = textSendOperations.submit(owner, { operationId, peerId: body.id, msg: body.msg,
+        previousOperationId: body.previousOperationId as string | undefined }, () => {
+        authorize();
+        checkSend(owner.account);
+        if (currentSteamStatus().status !== 'online') throw Object.assign(new Error('Steam 尚未在线，暂不能创建发送任务。'), { statusCode: 503, uncertain: false });
+        validateTextMessage(body.msg as string, steamUser?.limitations?.limited === true);
+      });
+      authorize();
+      operationState = operation.state;
+      jsonResponse(res, 202, operation, { 'Cache-Control': 'private, no-store' });
+      return true;
+    }
+    const match = /^\/api\/text-send-operations\/([a-f0-9]{32})(?:\/(retry))?$/.exec(url.pathname);
+    if (!match) throw Object.assign(new Error('Not found'), { statusCode: 404 });
+    operationId = match[1];
+    const operation = textSendOperations.get(operationId, owner);
+    operationState = operation.state;
+    const authorize = textSendAuthorization(req, owner, operation.peerId, operation.originalText);
+    authorize();
+    if (req.method === 'GET' && !match[2]) {
+      jsonResponse(res, 200, operation, { 'Cache-Control': 'private, no-store' });
+    } else if (req.method === 'POST' && match[2] === 'retry') {
+      const body = await readJsonBody(req);
+      authorize();
+      if (!Number.isSafeInteger(body.expectedVersion)) throw Object.assign(new Error('expectedVersion required'), { statusCode: 400 });
+      const retried = textSendOperations.retry(operationId, owner, body.expectedVersion as number, () => {
+        authorize(); checkSend(owner.account);
+        if (currentSteamStatus().status !== 'online') throw Object.assign(new Error('Steam 暂时离线。'), { statusCode: 503, uncertain: false });
+        validateTextMessage(operation.originalText, steamUser?.limitations?.limited === true);
+      });
+      authorize();
+      operationState = retried.state;
+      jsonResponse(res, 202, retried, { 'Cache-Control': 'private, no-store' });
+    } else throw Object.assign(new Error('Method not allowed'), { statusCode: 405 });
+    return true;
   }
 
   async function operationImage(body: UnknownRecord): Promise<Buffer> {
@@ -1950,6 +2084,7 @@ function createChatService(options: ChatServiceOptions = {}) {
       if (await handleSteamApi(req, res, url)) return;
       if (await handleUsersApi(req, res, url)) return;
       if (await handleAuditApi(req, res, url)) return;
+      if (await handleTextSendOperations(req, res, url)) return;
       if (await handleSendOperations(req, res, url)) return;
 
       if (url.pathname === '/api/bilibili/resolve') {
@@ -2463,6 +2598,7 @@ function createChatService(options: ChatServiceOptions = {}) {
       stopping = true;
       if (heartbeat) clearInterval(heartbeat);
       await inventoryCache.close();
+      await textSendOperations.close();
       await sendOperations.close();
       disposeSteamEvents();
       for (const ws of clients) ws.terminate();
