@@ -1,7 +1,11 @@
-import test from 'node:test';
+import test, { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
-import { sendSteamImage, ImageUploadPhase } from '../src/server/image-upload';
+import { mkdtemp, rm, stat } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
+import { sendSteamImage, sendSteamImageAttempt, ImageUploadPhase } from '../src/server/image-upload';
 const SteamCommunity = require('steamcommunity');
 const { createChatService } = require('../src/server/chat-service');
 const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=', 'base64');
@@ -12,6 +16,7 @@ type Complete = (error: unknown, response?: unknown, body?: unknown) => void;
 function fixture(onRequest: (phase: ImageUploadPhase, complete: Complete) => boolean = () => false) {
   const community = new SteamCommunity();
   const calls: string[] = [], waits: number[] = [], logs: string[] = [];
+  const diagnostics: unknown[] = [];
   let authorizations = 0;
   community.getSessionID = () => 'PRIVATE_SESSION';
   // Exercise the installed SDK's real HTTP/error-processing methods. Nothing
@@ -29,9 +34,55 @@ function fixture(onRequest: (phase: ImageUploadPhase, complete: Complete) => boo
   const send = (receiver: typeof community) => new Promise((resolve, reject) => {
     community.sendImageToUser.call(receiver, peer, png, {}, (error: unknown, result: unknown) => error ? reject(error) : resolve(result));
   });
-  const options = { authorize() { authorizations++; }, logger: { warn(message: string) { logs.push(message); } },
+  const options = { authorize() { authorizations++; }, logger: { warn(message: string, info?: unknown) { logs.push(message); diagnostics.push(info); } },
     async wait(ms: number) { waits.push(ms); } };
-  return { community, calls, waits, logs, send, options, authorizations: () => authorizations };
+  return { community, calls, waits, logs, diagnostics, send, options, authorizations: () => authorizations };
+}
+
+function httpFailure(complete: Complete, statusCode = 500) {
+  complete(null, { statusCode, headers: { 'x-private': 'PRIVATE_HEADER' } }, {
+    error: 'PRIVATE_BODY', sessionid: 'PRIVATE_SESSION', hmac: 'PRIVATE_HMAC', url: 'https://upload.invalid/PRIVATE_UPLOAD_URL'
+  });
+}
+
+async function until(check: () => boolean | Promise<boolean>) {
+  for (let n = 0; n < 300; n++) { if (await check()) return; await delay(10); }
+  assert.fail('Timed out waiting for image operation');
+}
+
+async function operationFixture(t: TestContext, f: ReturnType<typeof fixture>) {
+  const { createAuthStore } = require('../src/auth/store');
+  const { createSessionManager } = require('../src/auth/session');
+  const dir = await mkdtemp(join(tmpdir(), 'image-upload-diagnostics-'));
+  const auth = createAuthStore({ dbPath: join(dir, 'auth.sqlite') });
+  const user = auth.createInitialAdmin({ username: 'admin', password: 'password123' });
+  const account = '76561198000000002';
+  auth.upsertSteamAccount({ steamId: account, setActive: true });
+  const sessions = createSessionManager({ store: auth });
+  const cookie = sessions.createSetCookie(user).split(';')[0];
+  const saved: unknown[] = [];
+  let onMessage: (item: object) => void;
+  let fetches = 0;
+  const service = createChatService({ authStore: auth, sessionManager: sessions, steamCommunity: f.community,
+    imageEmoteDir: join(dir, 'emotes'), sendReceiptDir: join(dir, 'receipts'), logger: f.options.logger,
+    steamLoginService: { getStatus: () => ({ status: 'online', steamId: account }), ensureOnline() {} },
+    sendOperationOptions: { tickMs: 2, windowMs: 2000, maxAttempts: 2, delaysMs: [5], random: () => 0.5 },
+    historyStorage: { canSend: () => true, append(item: unknown) { saved.push(item); return item; },
+      onMessage: (listener: typeof onMessage) => { onMessage = listener; return () => {}; },
+      onStatus: () => () => {}, onDurable: () => () => {} },
+    fetchImpl: async () => { fetches++; return new Response('', { status: 404 }); } });
+  t.after(async () => { await service.stop(); auth.close(); await rm(dir, { recursive: true, force: true }); });
+  service.server.listen(0, '127.0.0.1'); await once(service.server, 'listening');
+  const base = `http://127.0.0.1:${service.server.address().port}`;
+  const request = (path: string, body?: unknown) => fetch(base + path, { headers: { Cookie: cookie },
+    ...(body !== undefined ? { method: 'POST', body: JSON.stringify(body) } : {}) });
+  const status = async (id: string) => (await request(`/api/send-operations/${id}`)).json();
+  const start = () => request('/api/send-operations/upload', {
+    operationId: 'a'.repeat(32), kind: 'image', id: peer, steamAccountId: account, img: png.toString('base64')
+  });
+  const echo = () => onMessage({ id: peer, steamAccountId: account, echo: true, type: 'message',
+    message: `[img src=${image} thumbnail_src=${image}?imw=512][/img]`, date: new Date().toISOString(), ordinal: 0 });
+  return { request, status, start, saved, echo, dir, fetches: () => fetches };
 }
 
 function timeout(complete: Complete, phase: ImageUploadPhase) {
@@ -143,3 +194,143 @@ test('commit login rejection must not refresh and replay a possibly delivered up
   await assert.rejects(service.sendImageMessage(peer, { img: png.toString('base64') }), (error: any) => error.uncertain === true);
   assert.equal(refreshed, 0); assert.deepEqual(f.calls, ['begin', 'upload', 'commit']);
 });
+
+test('installed SDK commit HTTP 500 reports Steam submission uncertainty with a numeric upstream status', async () => {
+  const f = fixture((phase, complete) => { if (phase !== 'commit') return false; httpFailure(complete); return true; });
+  await assert.rejects(sendSteamImageAttempt(f.community, f.send), (error: any) => {
+    assert.equal(error.message, 'Steam 提交图片返回 HTTP 500，发送结果未确认，请先检查聊天记录。');
+    assert.equal(error.imageUploadPhase, 'commit'); assert.equal(error.uncertain, true); assert.equal(error.retryable, false);
+    assert.equal(error.upstreamStatus, 500); assert.equal(error.statusCode, 502);
+    assert.doesNotMatch(JSON.stringify(error), /PRIVATE_|upload.invalid|sessionid|hmac/); return true;
+  });
+  assert.deepEqual(f.calls, ['begin', 'upload', 'commit']);
+});
+
+for (const phase of ['begin', 'upload'] as const) {
+  test(`installed SDK ${phase} HTTP 503 remains a safely retryable precommit failure`, async () => {
+    const f = fixture((step, complete) => { if (step !== phase) return false; httpFailure(complete, 503); return true; });
+    await assert.rejects(sendSteamImageAttempt(f.community, f.send), (error: any) => {
+      assert.equal(error.message, `Steam ${phase === 'begin' ? '准备图片上传' : '上传图片'}返回 HTTP 503，尚未发送，请稍后重试。`);
+      assert.equal(error.imageUploadPhase, phase); assert.equal(error.uncertain, false); assert.equal(error.retryable, true);
+      assert.equal(error.upstreamStatus, 503); return true;
+    });
+    assert.equal(f.calls.includes('commit'), false);
+  });
+
+  test(`legacy installed SDK ${phase} HTTP 502 preserves bounded automatic retries`, async () => {
+    let failures = 0;
+    const f = fixture((step, complete) => {
+      if (step !== phase || failures++ >= 2) return false;
+      httpFailure(complete, 502); return true;
+    });
+    assert.equal(await sendSteamImage(f.community, f.send, f.options), image);
+    assert.deepEqual(f.waits, [1000, 2000]); assert.equal(f.calls.filter(step => step === 'commit').length, 1);
+    assert.ok(f.logs.every(line => line.includes('"httpStatus":502') && line.includes('"retry":true')));
+    assert.doesNotMatch(JSON.stringify([f.logs, f.diagnostics]), /PRIVATE_|upload.invalid|sessionid|hmac|76561198000000001/);
+  });
+
+  test(`image task ${phase} HTTP 503 exhausts safe retries and logs only allowlisted diagnostics`, async t => {
+    const f = fixture((step, complete) => { if (step !== phase) return false; httpFailure(complete, 503); return true; });
+    const api = await operationFixture(t, f);
+    const response = await api.start(); assert.equal(response.status, 202);
+    const op = await response.json(); await until(async () => (await api.status(op.id)).state === 'failed');
+    const view = await api.status(op.id);
+    assert.equal(view.phase, phase); assert.equal(view.retryable, true); assert.equal(view.attempts, 2);
+    assert.match(view.error, /HTTP 503，尚未发送，请稍后重试。/);
+    assert.equal(f.calls.filter(step => step === phase).length, 2); assert.equal(f.calls.includes('commit'), false);
+    assert.equal(api.saved.length, 0);
+    assert.equal(f.logs.length, 2);
+    for (let index = 0; index < f.logs.length; index++) {
+      const info = { operationId: op.id, attempt: index + 1, totalAttempts: index + 1,
+        phase, uncertain: false, upstreamStatus: 503 };
+      assert.deepEqual(f.diagnostics[index], { ...info, eresult: undefined });
+      assert.equal(f.logs[index], `Steam image operation attempt failed ${JSON.stringify(info)}`);
+    }
+    assert.doesNotMatch(JSON.stringify([f.logs, f.diagnostics]), /PRIVATE_|upload.invalid|sessionid|hmac|76561198000000001/);
+  });
+}
+
+test('commit HTTP 500 stays unknown after an image echo, with no success archive or automatic/manual replay', async t => {
+  let commit: Complete | undefined;
+  const f = fixture((phase, complete) => { if (phase !== 'commit') return false; commit = complete; return true; });
+  const api = await operationFixture(t, f);
+  const response = await api.start(); assert.equal(response.status, 202);
+  const op = await response.json(); await until(() => Boolean(commit));
+  api.echo();
+  assert.equal((await api.status(op.id)).state, 'sending', 'An echo cannot confirm a pending commit');
+  httpFailure(commit!);
+  await until(async () => (await api.status(op.id)).state === 'unknown');
+  const view = await api.status(op.id);
+  assert.equal(view.error, 'Steam 提交图片返回 HTTP 500，发送结果未确认，请先检查聊天记录。');
+  assert.equal(view.phase, 'commit'); assert.equal(view.retryable, false); assert.equal(view.item, undefined);
+  assert.equal((await api.request(`/api/send-operations/${op.id}/retry`, { expectedVersion: view.version })).status, 409);
+  assert.equal((await api.start()).status, 202, 'Duplicate activation must only return the existing unknown task');
+  await delay(30);
+  assert.equal((await api.status(op.id)).state, 'unknown');
+  assert.deepEqual(f.calls, ['begin', 'upload', 'commit']); assert.equal(api.saved.length, 0);
+  await assert.rejects(stat(join(api.dir, 'receipts')), { code: 'ENOENT' });
+  assert.equal(api.fetches(), 0, 'Resource GETs cannot establish delivery');
+  const info = { operationId: op.id, attempt: 1, totalAttempts: 1, phase: 'commit', uncertain: true, upstreamStatus: 500 };
+  assert.deepEqual(f.diagnostics, [{ ...info, eresult: undefined }]);
+  assert.deepEqual(f.logs, [`Steam image operation attempt failed ${JSON.stringify(info)}`]);
+  assert.doesNotMatch(JSON.stringify([f.logs, f.diagnostics]), /PRIVATE_|upload.invalid|sessionid|hmac|76561198000000001/);
+});
+
+test('legacy /image commit HTTP 500 exposes a constrained upstream status without persisting success', async t => {
+  const f = fixture((phase, complete) => { if (phase !== 'commit') return false; httpFailure(complete); return true; });
+  let saved = 0;
+  const service = createChatService({ steamCommunity: f.community, logger: f.options.logger,
+    steamLoginService: { getStatus: () => ({ status: 'online', steamId: '76561198000000002' }) },
+    historyStorage: { canSend: () => true, append() { saved++; },
+      onMessage: () => () => {}, onStatus: () => () => {}, onDurable: () => () => {} } });
+  t.after(() => service.stop()); service.server.listen(0, '127.0.0.1'); await once(service.server, 'listening');
+  const response = await fetch(`http://127.0.0.1:${service.server.address().port}/image`, {
+    method: 'POST', body: JSON.stringify({ id: peer, img: png.toString('base64') })
+  });
+  assert.equal(response.status, 502);
+  assert.deepEqual(await response.json(), { error: 'Steam 提交图片返回 HTTP 500，发送结果未确认，请先检查聊天记录。',
+    uncertain: true, upstreamStatus: 500, imageUploadPhase: 'commit' });
+  assert.deepEqual(f.calls, ['begin', 'upload', 'commit']); assert.equal(saved, 0);
+  assert.doesNotMatch(JSON.stringify([f.logs, f.diagnostics]), /PRIVATE_|upload.invalid|sessionid|hmac/);
+});
+
+test('opaque custom HTTP errors cannot supply a known phase or upstream HTTP status', async () => {
+  const community = { sendImageToUser() {} };
+  let sends = 0;
+  const send = async () => { sends++; throw Object.assign(new Error('HTTP error 500'), {
+    upstreamStatus: 500, httpStatus: 500, imageUploadPhase: 'commit', body: 'PRIVATE_BODY', url: 'PRIVATE_UPLOAD_URL'
+  }); };
+  for (const run of [() => sendSteamImageAttempt(community, send),
+    () => sendSteamImage(community, send, { authorize() {}, logger: { warn() {} } })]) {
+    await assert.rejects(run(), (error: any) => {
+      assert.equal(error.message, 'HTTP error 500'); assert.equal(error.imageUploadPhase, 'unknown');
+      assert.equal(error.uncertain, true); assert.equal(error.upstreamStatus, undefined);
+      assert.notEqual(error.retryable, true); return true;
+    });
+  }
+  assert.equal(sends, 2);
+});
+
+test('tracked upstream status accepts only integer HTTP status numbers', async () => {
+  for (const statusCode of ['500', 500.5, NaN, Infinity, 99, 600, undefined]) {
+    const f = fixture((_phase, complete) => {
+      complete(new Error('HTTP error 500'), { statusCode, headers: {} }, {}); return true;
+    });
+    await assert.rejects(sendSteamImageAttempt(f.community, f.send), (error: any) => {
+      assert.equal(error.upstreamStatus, undefined); assert.equal(error.message, 'HTTP error 500'); return true;
+    });
+  }
+});
+
+for (const eresult of [16, 84]) {
+  test(`attempt HTTP 500 preserves the existing EResult ${eresult} wording and classification`, async () => {
+    const f = fixture((_phase, complete) => {
+      complete(null, { statusCode: 500, headers: {} }, { success: eresult }); return true;
+    });
+    await assert.rejects(sendSteamImageAttempt(f.community, f.send), (error: any) => {
+      assert.equal(error.message, eresult === 16 ? 'Steam 处理图片超时（Timeout/16）。' : 'Steam 发送频率受限，请等待冷却后重试。');
+      assert.equal(error.upstreamStatus, 500); assert.equal(error.eresult, eresult);
+      assert.equal(error.uncertain, false); assert.equal(error.retryable, true); return true;
+    });
+  });
+}

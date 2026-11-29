@@ -7,6 +7,19 @@ const transportCodes = new Set(['ETIMEDOUT', 'ESOCKETTIMEDOUT', 'ECONNRESET', 'E
 export type ImageUploadPhase = 'prepare' | 'begin' | 'upload' | 'commit' | 'unknown';
 type Community = { sendImageToUser?: CallbackStyleFunction; httpRequestPost?: CallbackStyleFunction; httpRequest?: CallbackStyleFunction };
 
+function upstreamStatus(value: unknown): number | undefined {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 100 && value <= 599 ? value : undefined;
+}
+
+function httpFailureMessage(phase: ImageUploadPhase, status: number | undefined): string | undefined {
+  if (status === undefined || status < 500) return undefined;
+  if (phase === 'commit') return `Steam 提交图片返回 HTTP ${status}，发送结果未确认，请先检查聊天记录。`;
+  if (phase === 'begin' || phase === 'upload') {
+    return `Steam ${phase === 'begin' ? '准备图片上传' : '上传图片'}返回 HTTP ${status}，尚未发送，请稍后重试。`;
+  }
+  return undefined;
+}
+
 function resultCode(error: unknown): number | undefined {
   if (isRecord(error) && Number.isInteger(Number(error.eresult)) && Number(error.eresult) > 0) return Number(error.eresult);
   // Steam's HTML error page can lose the structured EResult in the SDK.
@@ -41,6 +54,8 @@ function trackedAttempt(community: Community, options: AttemptOptions = {}) {
   const receiver: Community = Object.create(community);
   const wrap = (method: CallbackStyleFunction, nextPhase: (options: unknown) => ImageUploadPhase): CallbackStyleFunction => (...args) => {
     const callback = args[1];
+    httpStatus = undefined;
+    retryAfterMs = undefined;
     try {
       if (options.signal?.aborted) throw options.signal.reason instanceof Error ? options.signal.reason : Object.assign(new Error('发送已停止。'), { statusCode: 409 });
       options.authorize?.();
@@ -53,7 +68,7 @@ function trackedAttempt(community: Community, options: AttemptOptions = {}) {
     if (options.timeoutMs && isRecord(args[0])) args[0].timeout = options.timeoutMs;
     if (typeof callback === 'function') args[1] = (...reply: unknown[]) => {
       const response = reply[1];
-      httpStatus = isRecord(response) && typeof response.statusCode === 'number' ? response.statusCode : undefined;
+      httpStatus = isRecord(response) ? upstreamStatus(response.statusCode) : undefined;
       const header = isRecord(response) && isRecord(response.headers) ? response.headers['retry-after'] : undefined;
       retryAfterMs = undefined;
       if (typeof header === 'string') {
@@ -95,12 +110,14 @@ export async function sendSteamImageAttempt(community: Community, send: (receive
   }
   catch (error) {
     const phase = tracked.phase(), uncertain = phase === 'commit' || phase === 'unknown';
-    const eresult = resultCode(error) || (tracked.httpStatus() === 429 ? 84 : undefined);
+    const status = tracked.httpStatus();
+    const eresult = resultCode(error) || (status === 429 ? 84 : undefined);
     const retryable = !uncertain && (eresult === 84 || transient(error) || (isRecord(error) && error.retryable === true));
     const message = eresult === 16 ? `Steam ${phase === 'commit' ? '提交' : phase === 'upload' ? '上传' : '处理'}图片超时（Timeout/16）。`
-      : eresult === 84 ? 'Steam 发送频率受限，请等待冷却后重试。' : errorMessage(error);
+      : eresult === 84 ? 'Steam 发送频率受限，请等待冷却后重试。' : httpFailureMessage(phase, status) || errorMessage(error);
     throw Object.assign(new Error(message), { imageUploadPhase: phase, uncertain, retryable,
       statusCode: isRecord(error) && typeof error.statusCode === 'number' ? error.statusCode : 502,
+      ...(status !== undefined ? { upstreamStatus: status } : {}),
       ...(tracked.retryAfterMs() !== undefined ? { retryAfterMs: tracked.retryAfterMs() } : {}),
       ...(eresult ? { eresult } : {}) });
   } finally { options.signal?.removeEventListener('abort', onAbort); }
@@ -120,12 +137,13 @@ export async function sendSteamImage(
       return await send(tracked.receiver);
     } catch (error) {
       const phase = tracked.phase();
+      const status = tracked.httpStatus();
       const uncertain = phase === 'commit' || phase === 'unknown';
       const eresult = resultCode(error);
       const code = isRecord(error) && transportCodes.has(String(error.code)) ? String(error.code) : undefined;
       const retry = (phase === 'begin' || phase === 'upload') && transient(error) && attempt < 3;
       const diagnostics = { phase, eresult, result: eresult ? results[eresult] : undefined, code,
-        httpStatus: tracked.httpStatus(), attempt, elapsedMs: Date.now() - started, uncertain, retry };
+        httpStatus: status, attempt, elapsedMs: Date.now() - started, uncertain, retry };
       // The production formatter omits metadata, so put only these allowlisted
       // fields in the message too. Never log upload URLs, cookies, HMAC or bodies.
       options.logger.warn?.(`Steam image upload failed ${JSON.stringify(diagnostics)}`, diagnostics);
@@ -133,8 +151,9 @@ export async function sendSteamImage(
       const message = eresult === 16
         ? uncertain ? `Steam ${phase === 'commit' ? '提交' : '处理'}图片超时（Timeout/16），结果未确认，请先检查聊天记录。`
           : `Steam ${phase === 'upload' ? '上传图片' : '准备图片上传'}超时（Timeout/16），${attempt > 1 ? '已自动重试 2 次，' : ''}请稍后重新发送。`
-        : errorMessage(error);
+        : httpFailureMessage(phase, status) || errorMessage(error);
       throw Object.assign(new Error(message), { statusCode: 502, imageUploadPhase: phase, uncertain,
+        ...(status !== undefined ? { upstreamStatus: status } : {}),
         ...(eresult ? { eresult } : {}), ...(code ? { code } : {}) });
     }
   }

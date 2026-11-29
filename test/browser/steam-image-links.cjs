@@ -13,6 +13,8 @@ const fixtures = process.env.STEAM_IMAGE_FIXTURE_URLS ? JSON.parse(process.env.S
   'https://images.steamusercontent.com/ugc/13627318694928895524/FEDCBA9876543210FEDCBA9876543210FEDCBA98/'
 ];
 const broken = 'https://images.steamusercontent.com/ugc/123/0000000000000000000000000000000000000000/';
+const recoverable = [broken, broken.replace('/123/', '/124/')];
+const available = new Set();
 const externalImage = 'https://i0.hdslb.com/bfs/new_dyn/6a841b92f5ed3d147101e51acb0343a43814977.jpg';
 const steamThumbnail = 'https://community.steamstatic.com/chat/image/screenshot-fixture/share_image.jpg';
 const proxiedImageMessage = `[img src=${externalImage} thumbnail_src=${steamThumbnail} proxied=true]${externalImage}[/img]`;
@@ -34,7 +36,8 @@ const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR
     steamLoginService: { getStatus: () => ({ status: 'online', steamId: account, activeAccount: active }), ensureOnline() {} },
     chatConfig: { host: '127.0.0.1', port: 0 }, logger: { info() {}, warn() {}, error() {} },
     fetchImpl: async (url, options) => {
-      if (String(url) === broken) return new Response('', { status: 404 });
+      if (recoverable.includes(String(url))) return available.has(String(url))
+        ? new Response(png, { headers: { 'Content-Type': 'image/png' } }) : new Response('', { status: 404 });
       if ([externalImage, steamThumbnail].includes(String(url))) return new Response(png, { headers: { 'Content-Type': 'image/png' } });
       assert.ok(fixtures.includes(String(url)), 'Only declared image fixtures may be downloaded');
       return process.env.STEAM_IMAGE_FIXTURE_URLS ? fetch(url, options) : new Response(png, { headers: { 'Content-Type': 'image/png' } });
@@ -48,9 +51,14 @@ const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR
       const context = await browser.newContext({ viewport: { width, height: 900 } });
       try {
         await context.addCookies([{ name: cookie.slice(0, separator), value: cookie.slice(separator + 1), url: base }]);
-        const page = await context.newPage(); const errors = [], writes = [];
+        const page = await context.newPage(); const errors = [], writes = [], imageReads = [];
+        const brokenImage = recoverable[width === 1440 ? 0 : 1];
         page.on('pageerror', error => errors.push(error.message));
-        page.on('request', request => { if (request.method() !== 'GET') writes.push(request.url()); });
+        page.on('request', request => {
+          if (request.method() !== 'GET') writes.push(request.url());
+          const url = new URL(request.url());
+          if (url.pathname === '/proxy/image' && url.searchParams.get('url') === brokenImage) imageReads.push(url.href);
+        });
         let socket;
         await page.routeWebSocket(/.*/, connection => {
           socket = connection;
@@ -103,12 +111,24 @@ const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR
         assert.equal(await liveProxied.getAttribute('src'), `/proxy/image?url=${encodeURIComponent(steamThumbnail)}`);
         socket.send(JSON.stringify({ ...history[0], eventId: 'live-image', type: 'message', sentAt: new Date().toISOString() }));
         const live = page.locator('[data-event-id="live-image"] .bbcode-image'); await live.scrollIntoViewIfNeeded(); await live.evaluate(node => node.decode());
-        socket.send(JSON.stringify({ ...history[0], eventId: 'broken-image', type: 'message', message: broken, sentAt: new Date().toISOString() }));
+        socket.send(JSON.stringify({ ...history[0], eventId: 'broken-image', type: 'message', message: brokenImage, sentAt: new Date().toISOString() }));
         const failed = page.locator('[data-event-id="broken-image"]'); await failed.scrollIntoViewIfNeeded();
-        await failed.locator('.bbcode-image-fallback').waitFor(); assert.equal(await failed.locator('a').getAttribute('href'), broken);
+        await failed.locator('.bbcode-image-fallback').waitFor(); assert.equal(await failed.locator('a').getAttribute('href'), brokenImage);
+        assert.match(await failed.innerText(), /图片暂时无法加载/);
+        await failed.getByRole('button', { name: '重新加载', exact: true }).click();
+        await failed.locator('.bbcode-image-fallback').waitFor();
+        assert.equal(imageReads.length, 2, 'a persistent 404 performs one read per explicit retry');
+        available.add(brokenImage);
+        await failed.getByRole('button', { name: '重新加载', exact: true }).click();
+        await failed.locator('.bbcode-image').evaluate(node => node.decode());
+        assert.equal(await failed.locator('.bbcode-image-error').count(), 0);
+        assert.equal(imageReads.length, 3);
+        assert.equal(new Set(imageReads).size, 3, 'retries do not reuse cached error responses');
+        assert.ok(await failed.locator('.bbcode-image').evaluate(node => node.naturalWidth > 0));
+        assert.equal(await page.locator('[data-event-id="broken-image"]').count(), 1);
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
         assert.deepEqual(errors, []); assert.deepEqual(writes, []);
-        console.log(`PASS ${width}px: two ${process.env.STEAM_IMAGE_FIXTURE_URLS ? 'real' : 'fixture'} PNGs and proxied external image wrappers decoded through authenticated image proxy, text history and WS images, lightbox, failed-image link and responsive layout`);
+        console.log(`PASS ${width}px: images through authenticated proxy, history/WS/lightbox, persistent 404 and explicit GET-only recovery, no message writes, responsive layout`);
       } finally { await context.close(); }
     }
   } finally { await browser.close(); await service.stop(); auth.close(); await rm(dir, { recursive: true, force: true }); }

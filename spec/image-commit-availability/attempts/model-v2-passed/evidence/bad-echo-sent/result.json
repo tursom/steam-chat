@@ -1,0 +1,36 @@
+{
+  "case": "bad-echo-sent",
+  "variant": "echo-sent",
+  "invariants": [
+    "SentRequiresAck"
+  ],
+  "properties": [],
+  "expected_exit": 12,
+  "actual_exit": 12,
+  "expected_violation": "SentRequiresAck",
+  "actual_violations": [
+    "SentRequiresAck"
+  ],
+  "trace_states": 4,
+  "passed": true,
+  "generated": 6,
+  "distinct": 6,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/root/dev/steam/steam-chat/spec/image-commit-availability/evidence/bad-echo-sent/java-c_3ubgqv",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-metadir",
+    "/root/dev/steam/steam-chat/spec/image-commit-availability/evidence/bad-echo-sent/java-c_3ubgqv/states",
+    "-config",
+    "ImageCommit.cfg",
+    "ImageCommit.tla"
+  ]
+}

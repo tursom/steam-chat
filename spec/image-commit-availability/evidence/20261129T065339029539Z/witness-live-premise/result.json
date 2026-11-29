@@ -1,0 +1,36 @@
+{
+  "case": "witness-live-premise",
+  "variant": "fixed",
+  "invariants": [
+    "NoLivePremise"
+  ],
+  "properties": [],
+  "expected_exit": 12,
+  "actual_exit": 12,
+  "expected_violation": "NoLivePremise",
+  "actual_violations": [
+    "NoLivePremise"
+  ],
+  "trace_states": 11,
+  "passed": true,
+  "generated": 711,
+  "distinct": 280,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/root/dev/steam/steam-chat/spec/image-commit-availability/evidence/20261129T065339029539Z/witness-live-premise/java-e3a51etl",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-metadir",
+    "/root/dev/steam/steam-chat/spec/image-commit-availability/evidence/20261129T065339029539Z/witness-live-premise/java-e3a51etl/states",
+    "-config",
+    "ImageCommit.cfg",
+    "ImageCommit.tla"
+  ]
+}

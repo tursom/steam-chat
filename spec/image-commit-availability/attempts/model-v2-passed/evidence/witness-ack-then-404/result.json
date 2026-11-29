@@ -1,0 +1,36 @@
+{
+  "case": "witness-ack-then-404",
+  "variant": "fixed",
+  "invariants": [
+    "NoAck404"
+  ],
+  "properties": [],
+  "expected_exit": 12,
+  "actual_exit": 12,
+  "expected_violation": "NoAck404",
+  "actual_violations": [
+    "NoAck404"
+  ],
+  "trace_states": 5,
+  "passed": true,
+  "generated": 16,
+  "distinct": 16,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/root/dev/steam/steam-chat/spec/image-commit-availability/evidence/witness-ack-then-404/java-7vkybjj4",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-metadir",
+    "/root/dev/steam/steam-chat/spec/image-commit-availability/evidence/witness-ack-then-404/java-7vkybjj4/states",
+    "-config",
+    "ImageCommit.cfg",
+    "ImageCommit.tla"
+  ]
+}

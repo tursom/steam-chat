@@ -1,0 +1,410 @@
+[
+  {
+    "case": "safety",
+    "variant": "fixed",
+    "invariants": [
+      "TypeOK",
+      "SentRequiresAck",
+      "UnknownAfter500",
+      "SingleSDKInvocation",
+      "NoAutomaticRetry",
+      "AckIsDurable",
+      "CommitDiagnostic"
+    ],
+    "properties": [],
+    "expected_exit": 0,
+    "actual_exit": 0,
+    "expected_violation": null,
+    "actual_violations": [],
+    "trace_states": 0,
+    "passed": true,
+    "generated": 1723,
+    "distinct": 546,
+    "command": [
+      "java",
+      "-Djava.io.tmpdir=/root/dev/steam/steam-chat/spec/image-commit-availability/evidence/20261129T065339029539Z/safety/java-nf1z51mv",
+      "-XX:+UseParallelGC",
+      "-Xmx512m",
+      "-cp",
+      "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+      "tlc2.TLC",
+      "-workers",
+      "1",
+      "-seed",
+      "1",
+      "-metadir",
+      "/root/dev/steam/steam-chat/spec/image-commit-availability/evidence/20261129T065339029539Z/safety/java-nf1z51mv/states",
+      "-config",
+      "ImageCommit.cfg",
+      "ImageCommit.tla"
+    ]
+  },
+  {
+    "case": "liveness",
+    "variant": "fixed",
+    "invariants": [
+      "TypeOK",
+      "SentRequiresAck",
+      "UnknownAfter500",
+      "SingleSDKInvocation",
+      "NoAutomaticRetry",
+      "AckIsDurable",
+      "CommitDiagnostic"
+    ],
+    "properties": [
+      "ConditionalLoad",
+      "GETPreservesSend",
+      "ReloadPreservesSend"
+    ],
+    "expected_exit": 0,
+    "actual_exit": 0,
+    "expected_violation": null,
+    "actual_violations": [],
+    "trace_states": 0,
+    "passed": true,
+    "generated": 723,
+    "distinct": 546,
+    "command": [
+      "java",
+      "-Djava.io.tmpdir=/root/dev/steam/steam-chat/spec/image-commit-availability/evidence/20261129T065339029539Z/liveness/java-1g3wifs2",
+      "-XX:+UseParallelGC",
+      "-Xmx512m",
+      "-cp",
+      "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+      "tlc2.TLC",
+      "-workers",
+      "1",
+      "-seed",
+      "1",
+      "-metadir",
+      "/root/dev/steam/steam-chat/spec/image-commit-availability/evidence/20261129T065339029539Z/liveness/java-1g3wifs2/states",
+      "-config",
+      "ImageCommit.cfg",
+      "ImageCommit.tla"
+    ]
+  },
+  {
+    "case": "witness-real-failure",
+    "variant": "fixed",
+    "invariants": [
+      "NoRealFailure"
+    ],
+    "properties": [],
+    "expected_exit": 12,
+    "actual_exit": 12,
+    "expected_violation": "NoRealFailure",
+    "actual_violations": [
+      "NoRealFailure"
+    ],
+    "trace_states": 6,
+    "passed": true,
+    "generated": 31,
+    "distinct": 22,
+    "command": [
+      "java",
+      "-Djava.io.tmpdir=/root/dev/steam/steam-chat/spec/image-commit-availability/evidence/20261129T065339029539Z/witness-real-failure/java-hvgk5rau",
+      "-XX:+UseParallelGC",
+      "-Xmx512m",
+      "-cp",
+      "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+      "tlc2.TLC",
+      "-workers",
+      "1",
+      "-seed",
+      "1",
+      "-metadir",
+      "/root/dev/steam/steam-chat/spec/image-commit-availability/evidence/20261129T065339029539Z/witness-real-failure/java-hvgk5rau/states",
+      "-config",
+      "ImageCommit.cfg",
+      "ImageCommit.tla"
+    ]
+  },
+  {
+    "case": "witness-reload-recovery",
+    "variant": "fixed",
+    "invariants": [
+      "NoReloadRecovery"
+    ],
+    "properties": [],
+    "expected_exit": 12,
+    "actual_exit": 12,
+    "expected_violation": "NoReloadRecovery",
+    "actual_violations": [
+      "NoReloadRecovery"
+    ],
+    "trace_states": 12,
+    "passed": true,
+    "generated": 971,
+    "distinct": 368,
+    "command": [
+      "java",
+      "-Djava.io.tmpdir=/root/dev/steam/steam-chat/spec/image-commit-availability/evidence/20261129T065339029539Z/witness-reload-recovery/java-apfbdy_t",
+      "-XX:+UseParallelGC",
+      "-Xmx512m",
+      "-cp",
+      "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+      "tlc2.TLC",
+      "-workers",
+      "1",
+      "-seed",
+      "1",
+      "-metadir",
+      "/root/dev/steam/steam-chat/spec/image-commit-availability/evidence/20261129T065339029539Z/witness-reload-recovery/java-apfbdy_t/states",
+      "-config",
+      "ImageCommit.cfg",
+      "ImageCommit.tla"
+    ]
+  },
+  {
+    "case": "witness-live-premise",
+    "variant": "fixed",
+    "invariants": [
+      "NoLivePremise"
+    ],
+    "properties": [],
+    "expected_exit": 12,
+    "actual_exit": 12,
+    "expected_violation": "NoLivePremise",
+    "actual_violations": [
+      "NoLivePremise"
+    ],
+    "trace_states": 11,
+    "passed": true,
+    "generated": 711,
+    "distinct": 280,
+    "command": [
+      "java",
+      "-Djava.io.tmpdir=/root/dev/steam/steam-chat/spec/image-commit-availability/evidence/20261129T065339029539Z/witness-live-premise/java-e3a51etl",
+      "-XX:+UseParallelGC",
+      "-Xmx512m",
+      "-cp",
+      "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+      "tlc2.TLC",
+      "-workers",
+      "1",
+      "-seed",
+      "1",
+      "-metadir",
+      "/root/dev/steam/steam-chat/spec/image-commit-availability/evidence/20261129T065339029539Z/witness-live-premise/java-e3a51etl/states",
+      "-config",
+      "ImageCommit.cfg",
+      "ImageCommit.tla"
+    ]
+  },
+  {
+    "case": "witness-ack-then-404",
+    "variant": "fixed",
+    "invariants": [
+      "NoAck404"
+    ],
+    "properties": [],
+    "expected_exit": 12,
+    "actual_exit": 12,
+    "expected_violation": "NoAck404",
+    "actual_violations": [
+      "NoAck404"
+    ],
+    "trace_states": 10,
+    "passed": true,
+    "generated": 610,
+    "distinct": 244,
+    "command": [
+      "java",
+      "-Djava.io.tmpdir=/root/dev/steam/steam-chat/spec/image-commit-availability/evidence/20261129T065339029539Z/witness-ack-then-404/java-h3miqoqw",
+      "-XX:+UseParallelGC",
+      "-Xmx512m",
+      "-cp",
+      "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+      "tlc2.TLC",
+      "-workers",
+      "1",
+      "-seed",
+      "1",
+      "-metadir",
+      "/root/dev/steam/steam-chat/spec/image-commit-availability/evidence/20261129T065339029539Z/witness-ack-then-404/java-h3miqoqw/states",
+      "-config",
+      "ImageCommit.cfg",
+      "ImageCommit.tla"
+    ]
+  },
+  {
+    "case": "bad-echo-sent",
+    "variant": "echo-sent",
+    "invariants": [
+      "SentRequiresAck"
+    ],
+    "properties": [],
+    "expected_exit": 12,
+    "actual_exit": 12,
+    "expected_violation": "SentRequiresAck",
+    "actual_violations": [
+      "SentRequiresAck"
+    ],
+    "trace_states": 4,
+    "passed": true,
+    "generated": 6,
+    "distinct": 6,
+    "command": [
+      "java",
+      "-Djava.io.tmpdir=/root/dev/steam/steam-chat/spec/image-commit-availability/evidence/20261129T065339029539Z/bad-echo-sent/java-nyyh4yfd",
+      "-XX:+UseParallelGC",
+      "-Xmx512m",
+      "-cp",
+      "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+      "tlc2.TLC",
+      "-workers",
+      "1",
+      "-seed",
+      "1",
+      "-metadir",
+      "/root/dev/steam/steam-chat/spec/image-commit-availability/evidence/20261129T065339029539Z/bad-echo-sent/java-nyyh4yfd/states",
+      "-config",
+      "ImageCommit.cfg",
+      "ImageCommit.tla"
+    ]
+  },
+  {
+    "case": "bad-resource-sent",
+    "variant": "resource-sent",
+    "invariants": [
+      "SentRequiresAck"
+    ],
+    "properties": [],
+    "expected_exit": 12,
+    "actual_exit": 12,
+    "expected_violation": "SentRequiresAck",
+    "actual_violations": [
+      "SentRequiresAck"
+    ],
+    "trace_states": 7,
+    "passed": true,
+    "generated": 80,
+    "distinct": 45,
+    "command": [
+      "java",
+      "-Djava.io.tmpdir=/root/dev/steam/steam-chat/spec/image-commit-availability/evidence/20261129T065339029539Z/bad-resource-sent/java-gmi3hazw",
+      "-XX:+UseParallelGC",
+      "-Xmx512m",
+      "-cp",
+      "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+      "tlc2.TLC",
+      "-workers",
+      "1",
+      "-seed",
+      "1",
+      "-metadir",
+      "/root/dev/steam/steam-chat/spec/image-commit-availability/evidence/20261129T065339029539Z/bad-resource-sent/java-gmi3hazw/states",
+      "-config",
+      "ImageCommit.cfg",
+      "ImageCommit.tla"
+    ]
+  },
+  {
+    "case": "bad-reload-resend",
+    "variant": "reload-resend",
+    "invariants": [
+      "SingleSDKInvocation"
+    ],
+    "properties": [],
+    "expected_exit": 12,
+    "actual_exit": 12,
+    "expected_violation": "SingleSDKInvocation",
+    "actual_violations": [
+      "SingleSDKInvocation"
+    ],
+    "trace_states": 6,
+    "passed": true,
+    "generated": 43,
+    "distinct": 28,
+    "command": [
+      "java",
+      "-Djava.io.tmpdir=/root/dev/steam/steam-chat/spec/image-commit-availability/evidence/20261129T065339029539Z/bad-reload-resend/java-an4ojna8",
+      "-XX:+UseParallelGC",
+      "-Xmx512m",
+      "-cp",
+      "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+      "tlc2.TLC",
+      "-workers",
+      "1",
+      "-seed",
+      "1",
+      "-metadir",
+      "/root/dev/steam/steam-chat/spec/image-commit-availability/evidence/20261129T065339029539Z/bad-reload-resend/java-an4ojna8/states",
+      "-config",
+      "ImageCommit.cfg",
+      "ImageCommit.tla"
+    ]
+  },
+  {
+    "case": "bad-500-retry",
+    "variant": "500-retry",
+    "invariants": [
+      "NoAutomaticRetry"
+    ],
+    "properties": [],
+    "expected_exit": 12,
+    "actual_exit": 12,
+    "expected_violation": "NoAutomaticRetry",
+    "actual_violations": [
+      "NoAutomaticRetry"
+    ],
+    "trace_states": 5,
+    "passed": true,
+    "generated": 13,
+    "distinct": 13,
+    "command": [
+      "java",
+      "-Djava.io.tmpdir=/root/dev/steam/steam-chat/spec/image-commit-availability/evidence/20261129T065339029539Z/bad-500-retry/java-sb6m1vl9",
+      "-XX:+UseParallelGC",
+      "-Xmx512m",
+      "-cp",
+      "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+      "tlc2.TLC",
+      "-workers",
+      "1",
+      "-seed",
+      "1",
+      "-metadir",
+      "/root/dev/steam/steam-chat/spec/image-commit-availability/evidence/20261129T065339029539Z/bad-500-retry/java-sb6m1vl9/states",
+      "-config",
+      "ImageCommit.cfg",
+      "ImageCommit.tla"
+    ]
+  },
+  {
+    "case": "bad-404-revoke",
+    "variant": "404-revoke",
+    "invariants": [
+      "AckIsDurable"
+    ],
+    "properties": [],
+    "expected_exit": 12,
+    "actual_exit": 12,
+    "expected_violation": "AckIsDurable",
+    "actual_violations": [
+      "AckIsDurable"
+    ],
+    "trace_states": 5,
+    "passed": true,
+    "generated": 16,
+    "distinct": 16,
+    "command": [
+      "java",
+      "-Djava.io.tmpdir=/root/dev/steam/steam-chat/spec/image-commit-availability/evidence/20261129T065339029539Z/bad-404-revoke/java-4ftk0vvh",
+      "-XX:+UseParallelGC",
+      "-Xmx512m",
+      "-cp",
+      "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+      "tlc2.TLC",
+      "-workers",
+      "1",
+      "-seed",
+      "1",
+      "-metadir",
+      "/root/dev/steam/steam-chat/spec/image-commit-availability/evidence/20261129T065339029539Z/bad-404-revoke/java-4ftk0vvh/states",
+      "-config",
+      "ImageCommit.cfg",
+      "ImageCommit.tla"
+    ]
+  }
+]

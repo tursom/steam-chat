@@ -14,6 +14,7 @@ const { createSessionManager } = require('../../dist/src/auth/session');
 const { createHistoryStorage } = require('../../dist/src/storage/history-storage');
 const { createChatService } = require('../../dist/src/server/chat-service');
 const account = '76561198000000009', peer = '76561198000000001';
+const unavailableImage = 'https://images.steamusercontent.com/ugc/456/5555555555555555555555555555555555555555/';
 const quiet = { info() {}, warn() {}, error() {} };
 async function until(check) { for (let n = 0; n < 1000; n++) { if (check()) return; await delay(5); } assert.fail('Timed out'); }
 
@@ -40,6 +41,12 @@ async function run(browser, width) {
       return reply(null, { statusCode: 200, headers: {} }, '');
     }
     commits++;
+    if (mode === 'commit-http-500') {
+      storage.append({ steamAccountId: account, id: peer, type: 'message', echo: true, imageSendSource: 'echo',
+        eventId: '5'.repeat(32), ordinal: 0, sentAt: new Date().toISOString(),
+        message: `[img src=${unavailableImage} thumbnail_src=${unavailableImage}?imw=512 srcset="" width=986 height=1280][url=${unavailableImage}]${unavailableImage}[/url][/img]` });
+      return reply(null, { statusCode: 500, headers: {} }, '<h1>Internal Server Error</h1>');
+    }
     if (mode === 'uncertain') return reply(null, { statusCode: 200, headers: {} }, { success: 16 });
     const complete = () => {
       committed++;
@@ -133,8 +140,40 @@ async function run(browser, width) {
     await row(created[3]).getByText('原发送状态已失效，请检查聊天记录。').waitFor();
     assert.equal(starts.length, startedBeforeReload);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+
+    // Steam can publish the message before commit fails while its image stays
+    // unreadable. Loading the resource later is independent of send certainty.
+    let resourceAvailable = false;
+    await page.route('**/proxy/image?**', route => {
+      const source = new URL(route.request().url()).searchParams.get('url');
+      if (source !== unavailableImage && source !== `${unavailableImage}?imw=512`) return route.fallback();
+      return resourceAvailable ? route.fulfill({ body: original, contentType: 'image/png' })
+        : route.fulfill({ status: 404, body: 'Image unavailable' });
+    });
+    mode = 'commit-http-500'; const commitsBefore500 = commits;
+    await send('commit-500.png'); await until(() => created.length === 7);
+    const uncertainRow = row(created[6]);
+    await uncertainRow.getByRole('button', { name: '检查发送结果', exact: true }).waitFor();
+    assert.match(await uncertainRow.innerText(), /Steam 提交图片返回 HTTP 500/);
+    assert.equal(await uncertainRow.getAttribute('data-send-state'), 'unknown');
+    assert.equal(await uncertainRow.getByRole('button', { name: '重试发送', exact: true }).count(), 0);
+    const remoteRow = page.locator(`[data-event-id="${'5'.repeat(32)}"]`);
+    await remoteRow.getByRole('button', { name: '重新加载', exact: true }).waitFor();
+    const startsAfter500 = starts.length;
+    await uncertainRow.getByRole('button', { name: '检查发送结果', exact: true }).click();
+    await remoteRow.getByRole('button', { name: '重新加载', exact: true }).click();
+    await remoteRow.getByRole('button', { name: '重新加载', exact: true }).waitFor();
+    resourceAvailable = true;
+    await remoteRow.getByRole('button', { name: '重新加载', exact: true }).click();
+    await remoteRow.locator('.bbcode-image').evaluate(node => node.decode());
+    assert.equal(await remoteRow.locator('.bbcode-image-error').count(), 0);
+    assert.equal(await uncertainRow.getAttribute('data-send-state'), 'unknown');
+    assert.equal(commits, commitsBefore500 + 1);
+    assert.equal(starts.length, startsAfter500, 'GET-only image recovery never starts another send');
+    assert.equal(await page.locator(`[data-event-id="${'5'.repeat(32)}"]`).count(), 1);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
     assert.deepEqual(errors, []);
-    console.log(`PASS ${width}px: auto recovery, manual same-task retry, reload without resend, late commit success, explicit new copy, cancel before commit, expired state and player preserved`);
+    console.log(`PASS ${width}px: auto/manual recovery, cancel, expired state, player preserved; commit 500 plus echo/404 stays unknown and image reload never resends`);
   } finally {
     if (held) { mode = 'success'; held(null, { statusCode: 200, headers: {} }, ''); }
     await context.close(); await service.stop(); await storage.close(); auth.close(); await rm(dir, { recursive: true, force: true });

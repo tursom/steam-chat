@@ -689,7 +689,7 @@ for (const [index, url] of bareSteamImages.entries()) {
         assert.equal(lightbox.hidden, false); assert.equal(lightboxImage.src, image.src);
         await image.dispatch('error');
         const fallback = rendered.findByClass('bbcode-image-fallback')!;
-        assert.equal(fallback.href, url); assert.equal(fallback.textContent, url);
+        assert.equal(fallback.href, url); assert.equal(fallback.textContent, '打开原图');
         assert.equal(rendered.findAllByTag('img').length, 0);
       }
     }
@@ -750,7 +750,39 @@ test('web chat renders HAR-style Steam image BBCode with proxying, aspect ratio,
   const fallback = shell.findByTag('a');
   assert.ok(fallback);
   assert.equal(fallback.href, fullUrl);
-  assert.equal(fallback.textContent, fullUrl);
+  assert.equal(fallback.textContent, '打开原图');
+  assert.match(shell.textContent, /图片暂时无法加载/);
+});
+
+test('unavailable Steam images retry the original through a fresh read proxy without stale thumbnail candidates', async () => {
+  const { renderMessage, lightboxImage } = loadWebTestApi();
+  const source = bareSteamImages[0], thumbnail = `${source}?imw=512`;
+  const row = renderMessage({ id: '1', eventId: 'image-event', type: 'message',
+    message: `[img src=${source} thumbnail_src=${thumbnail} srcset="${source}?imw=1024 1024w" width=986 height=1280][url=${source}]${source}[/url][/img]` });
+  const original = row.findByClass('bbcode-image')!;
+  await original.dispatch('error');
+  const retry = row.findByClass('bbcode-image-retry')!;
+  assert.equal(retry.textContent, '重新加载');
+  assert.match(retry.title, /不会重新发送消息/);
+  assert.equal(row.findByClass('bbcode-image-fallback')!.href, source);
+  await retry.dispatch('click');
+  const recovered = row.findByClass('bbcode-image')!;
+  const request = new URL(recovered.src, 'http://localhost');
+  assert.equal(request.pathname, '/proxy/image');
+  assert.equal(request.searchParams.get('url'), source);
+  assert.ok(request.searchParams.get('reload'));
+  assert.equal(recovered.srcset, '', 'retry cannot reuse cached failures in the old srcset');
+  assert.equal(row.findByClass('bbcode-image-error'), null);
+  await retry.dispatch('click');
+  await original.dispatch('error');
+  assert.equal(row.findByClass('bbcode-image'), recovered, 'detached callbacks cannot replace the new image');
+  await row.findByClass('bbcode-image-button')!.dispatch('click');
+  assert.equal(lightboxImage.src, `/proxy/image?url=${encodeURIComponent(source)}`);
+  await recovered.dispatch('error');
+  assert.match(row.textContent, /图片暂时无法加载/);
+  await row.findByClass('bbcode-image-retry')!.dispatch('click');
+  assert.notEqual(row.findByClass('bbcode-image')!.src, recovered.src, 'each explicit retry has a fresh local URL');
+  assert.equal(row.dataset.eventId, 'image-event', 'loading never invents or changes the message identity');
 });
 
 test('web chat renders proxied Steam image wrappers with a bare source URL and Steam thumbnail', async () => {

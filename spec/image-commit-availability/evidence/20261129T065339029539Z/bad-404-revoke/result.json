@@ -1,0 +1,36 @@
+{
+  "case": "bad-404-revoke",
+  "variant": "404-revoke",
+  "invariants": [
+    "AckIsDurable"
+  ],
+  "properties": [],
+  "expected_exit": 12,
+  "actual_exit": 12,
+  "expected_violation": "AckIsDurable",
+  "actual_violations": [
+    "AckIsDurable"
+  ],
+  "trace_states": 5,
+  "passed": true,
+  "generated": 16,
+  "distinct": 16,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/root/dev/steam/steam-chat/spec/image-commit-availability/evidence/20261129T065339029539Z/bad-404-revoke/java-4ftk0vvh",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-metadir",
+    "/root/dev/steam/steam-chat/spec/image-commit-availability/evidence/20261129T065339029539Z/bad-404-revoke/java-4ftk0vvh/states",
+    "-config",
+    "ImageCommit.cfg",
+    "ImageCommit.tla"
+  ]
+}

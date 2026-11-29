@@ -4706,30 +4706,43 @@ function stickerNode(type: string) {
 
 function steamImageNode(preview: SteamImagePreview) {
   const shell = create('span', 'bbcode-image-shell');
-  const button = create('button', 'image-button bbcode-image-button');
-  button.type = 'button';
-  button.title = '查看大图';
-  button.setAttribute('aria-label', '查看大图');
-  if (preview.width && preview.height) {
-    button.style.aspectRatio = `${preview.width} / ${preview.height}`;
-    button.style.width = `${Math.max(1, Math.min(420, Math.floor((420 * preview.width) / preview.height)))}px`;
-  }
-
-  const image = document.createElement('img');
-  image.className = 'bbcode-image';
-  image.src = proxiedImageUrl(preview.displayUrl);
-  if (preview.sourceSet) image.srcset = preview.sourceSet;
-  image.alt = '图片';
-  image.loading = 'lazy';
-  image.decoding = 'async';
-  image.addEventListener('error', () => {
-    const fallback = externalLink('bbcode-image-fallback', preview.sourceUrl, preview.sourceUrl);
-    fallback.title = '图片加载失败';
-    shell.replaceChildren(fallback);
-  });
-  button.addEventListener('click', () => openLightbox(proxiedImageUrl(preview.sourceUrl)));
-  button.append(image);
-  shell.append(button);
+  let generation = 0;
+  const load = (retry = false) => {
+    const current = ++generation;
+    const button = create('button', 'image-button bbcode-image-button');
+    button.type = 'button';
+    button.title = '查看大图';
+    button.setAttribute('aria-label', '查看大图');
+    if (preview.width && preview.height) {
+      button.style.aspectRatio = `${preview.width} / ${preview.height}`;
+      button.style.width = `${Math.max(1, Math.min(420, Math.floor((420 * preview.width) / preview.height)))}px`;
+    }
+    const image = document.createElement('img');
+    image.className = 'bbcode-image';
+    // Retry the original resource through the same authenticated read proxy.
+    // A fresh local URL also avoids cached failures of the old thumbnail/srcset.
+    image.src = retry ? `${proxiedImageUrl(preview.sourceUrl)}&reload=${Date.now()}-${current}` : proxiedImageUrl(preview.displayUrl);
+    if (!retry && preview.sourceSet) image.srcset = preview.sourceSet;
+    image.alt = '图片';
+    image.loading = 'lazy';
+    image.decoding = 'async';
+    image.addEventListener('error', () => {
+      if (current !== generation) return;
+      const failure = create('span', 'bbcode-image-error');
+      failure.append(create('span', 'bbcode-image-error-label', '图片暂时无法加载'));
+      const reload = create('button', 'ghost-btn bbcode-image-retry', '重新加载');
+      reload.type = 'button';
+      reload.title = '重新加载原图，不会重新发送消息';
+      reload.addEventListener('click', () => { if (current === generation) load(true); });
+      const fallback = externalLink('bbcode-image-fallback', preview.sourceUrl, '打开原图');
+      failure.append(reload, fallback);
+      shell.replaceChildren(failure);
+    });
+    button.addEventListener('click', () => openLightbox(proxiedImageUrl(preview.sourceUrl)));
+    button.append(image);
+    shell.replaceChildren(button);
+  };
+  load();
   return shell;
 }
 

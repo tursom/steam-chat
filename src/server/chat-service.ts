@@ -424,6 +424,8 @@ function errorPayload(error: unknown): UnknownRecord {
   }
   if (isRecord(error) && error.resetRequired === true) payload.resetRequired = true;
   if (isRecord(error) && typeof error.uncertain === 'boolean') payload.uncertain = error.uncertain;
+  if (isRecord(error) && typeof error.upstreamStatus === 'number' && Number.isInteger(error.upstreamStatus)
+    && error.upstreamStatus >= 100 && error.upstreamStatus <= 599) payload.upstreamStatus = error.upstreamStatus;
   if (isRecord(error) && error.code === 'steam_rate_limited') {
     for (const key of ['retryAt', 'retryAfterMs']) {
       if (typeof error[key] === 'number' && Number.isFinite(error[key]) && error[key] > 0) payload[key] = error[key];
@@ -650,7 +652,9 @@ function createChatService(options: ChatServiceOptions = {}) {
       } catch (error) {
         if (authorizationError) throw authorizationError;
         const info = { operationId: input.operationId, attempt: input.attempt, totalAttempts: input.totalAttempts,
-          ...(isRecord(error) ? { phase: error.imageUploadPhase, uncertain: error.uncertain, eresult: error.eresult } : { phase: 'unknown' }) };
+          ...(isRecord(error) ? { phase: error.imageUploadPhase, uncertain: error.uncertain, eresult: error.eresult,
+            ...(typeof error.upstreamStatus === 'number' && Number.isInteger(error.upstreamStatus)
+              && error.upstreamStatus >= 100 && error.upstreamStatus <= 599 ? { upstreamStatus: error.upstreamStatus } : {}) } : { phase: 'unknown' }) };
         logger.warn?.(`Steam image operation attempt failed ${JSON.stringify(info)}`, info);
         throw error;
       }
