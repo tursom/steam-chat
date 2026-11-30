@@ -1,0 +1,296 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Running breadth-first search Model-Checking with fp 0 and seed 1 with 1 worker on 12 cores with 491MB heap and 64MB offheap memory [pid: 973207] (Linux 7.0.14-4-pve amd64, Arch Linux 21.0.13.1 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file /root/dev/steam/steam-chat/spec/image-upload-recovery/evidence/20261130T075548116280Z/witness-early-missing-concurrent/ImageRecovery.tla
+Parsing file /tmp/image-recovery-jvm-1nux_dqo/Naturals.tla
+Parsing file /tmp/image-recovery-jvm-1nux_dqo/TLC.tla
+Parsing file /tmp/image-recovery-jvm-1nux_dqo/Sequences.tla
+Parsing file /tmp/image-recovery-jvm-1nux_dqo/FiniteSets.tla
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module ImageRecovery
+Starting... (2026-11-30 15:55:59)
+Computing initial states...
+Computed 2 initial states...
+Computed 4 initial states...
+Finished computing initial states: 6 distinct states generated at 2026-11-30 15:56:00.
+Error: Invariant WEarlyMissingConcurrent is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ phase = "query"
+/\ origin = "delayed"
+/\ stopReason = "none"
+/\ concurrent = FALSE
+/\ badPost = FALSE
+/\ answer = "none"
+/\ earlyMissing = FALSE
+/\ receipt = FALSE
+/\ collected = FALSE
+/\ intent = FALSE
+/\ req = <<"wire", "idle">>
+/\ polls = 0
+/\ errorsLeft = 2
+/\ crashed = FALSE
+/\ posts = 0
+/\ live = "none"
+/\ calls = 0
+/\ bytes = TRUE
+/\ context = "valid"
+
+State 2: <Arrive line 30, col 14 to line 32, col 115 of module ImageRecovery>
+/\ phase = "query"
+/\ origin = "delayed"
+/\ stopReason = "none"
+/\ concurrent = FALSE
+/\ badPost = FALSE
+/\ answer = "none"
+/\ earlyMissing = FALSE
+/\ receipt = FALSE
+/\ collected = FALSE
+/\ intent = FALSE
+/\ req = <<"loading", "idle">>
+/\ polls = 0
+/\ errorsLeft = 2
+/\ crashed = FALSE
+/\ posts = 0
+/\ live = "none"
+/\ calls = 0
+/\ bytes = TRUE
+/\ context = "valid"
+
+State 3: <Load line 33, col 12 to line 36, col 102 of module ImageRecovery>
+/\ phase = "query"
+/\ origin = "delayed"
+/\ stopReason = "none"
+/\ concurrent = FALSE
+/\ badPost = FALSE
+/\ answer = "none"
+/\ earlyMissing = FALSE
+/\ receipt = FALSE
+/\ collected = FALSE
+/\ intent = FALSE
+/\ req = <<"ready", "idle">>
+/\ polls = 0
+/\ errorsLeft = 2
+/\ crashed = FALSE
+/\ posts = 0
+/\ live = "none"
+/\ calls = 0
+/\ bytes = TRUE
+/\ context = "valid"
+
+State 4: <Get line 58, col 8 to line 63, col 79 of module ImageRecovery>
+/\ phase = "apply"
+/\ origin = "delayed"
+/\ stopReason = "none"
+/\ concurrent = FALSE
+/\ badPost = FALSE
+/\ answer = "missing410"
+/\ earlyMissing = TRUE
+/\ receipt = FALSE
+/\ collected = FALSE
+/\ intent = FALSE
+/\ req = <<"ready", "idle">>
+/\ polls = 1
+/\ errorsLeft = 2
+/\ crashed = FALSE
+/\ posts = 0
+/\ live = "none"
+/\ calls = 0
+/\ bytes = TRUE
+/\ context = "valid"
+
+State 5: <Apply line 71, col 10 to line 82, col 81 of module ImageRecovery>
+/\ phase = "post"
+/\ origin = "delayed"
+/\ stopReason = "none"
+/\ concurrent = FALSE
+/\ badPost = FALSE
+/\ answer = "missing410"
+/\ earlyMissing = TRUE
+/\ receipt = FALSE
+/\ collected = FALSE
+/\ intent = FALSE
+/\ req = <<"ready", "idle">>
+/\ polls = 1
+/\ errorsLeft = 2
+/\ crashed = FALSE
+/\ posts = 0
+/\ live = "none"
+/\ calls = 0
+/\ bytes = TRUE
+/\ context = "valid"
+
+State 6: <AutoPost line 83, col 13 to line 90, col 95 of module ImageRecovery>
+/\ phase = "query"
+/\ origin = "delayed"
+/\ stopReason = "none"
+/\ concurrent = FALSE
+/\ badPost = FALSE
+/\ answer = "missing410"
+/\ earlyMissing = TRUE
+/\ receipt = FALSE
+/\ collected = FALSE
+/\ intent = FALSE
+/\ req = <<"ready", "wire">>
+/\ polls = 1
+/\ errorsLeft = 2
+/\ crashed = FALSE
+/\ posts = 1
+/\ live = "none"
+/\ calls = 0
+/\ bytes = TRUE
+/\ context = "valid"
+
+State 7: <Arrive line 30, col 14 to line 32, col 115 of module ImageRecovery>
+/\ phase = "query"
+/\ origin = "delayed"
+/\ stopReason = "none"
+/\ concurrent = FALSE
+/\ badPost = FALSE
+/\ answer = "missing410"
+/\ earlyMissing = TRUE
+/\ receipt = FALSE
+/\ collected = FALSE
+/\ intent = FALSE
+/\ req = <<"ready", "loading">>
+/\ polls = 1
+/\ errorsLeft = 2
+/\ crashed = FALSE
+/\ posts = 1
+/\ live = "none"
+/\ calls = 0
+/\ bytes = TRUE
+/\ context = "valid"
+
+State 8: <Load line 33, col 12 to line 36, col 102 of module ImageRecovery>
+/\ phase = "query"
+/\ origin = "delayed"
+/\ stopReason = "none"
+/\ concurrent = TRUE
+/\ badPost = FALSE
+/\ answer = "missing410"
+/\ earlyMissing = TRUE
+/\ receipt = FALSE
+/\ collected = FALSE
+/\ intent = FALSE
+/\ req = <<"ready", "ready">>
+/\ polls = 1
+/\ errorsLeft = 2
+/\ crashed = FALSE
+/\ posts = 1
+/\ live = "none"
+/\ calls = 0
+/\ bytes = TRUE
+/\ context = "valid"
+
+State 9: <Handle line 37, col 14 to line 41, col 104 of module ImageRecovery>
+/\ phase = "query"
+/\ origin = "delayed"
+/\ stopReason = "none"
+/\ concurrent = TRUE
+/\ badPost = FALSE
+/\ answer = "missing410"
+/\ earlyMissing = TRUE
+/\ receipt = FALSE
+/\ collected = FALSE
+/\ intent = TRUE
+/\ req = <<"done", "ready">>
+/\ polls = 1
+/\ errorsLeft = 2
+/\ crashed = FALSE
+/\ posts = 1
+/\ live = "queued"
+/\ calls = 0
+/\ bytes = TRUE
+/\ context = "valid"
+
+State 10: <Invoke line 46, col 11 to line 48, col 101 of module ImageRecovery>
+/\ phase = "query"
+/\ origin = "delayed"
+/\ stopReason = "none"
+/\ concurrent = TRUE
+/\ badPost = FALSE
+/\ answer = "missing410"
+/\ earlyMissing = TRUE
+/\ receipt = FALSE
+/\ collected = FALSE
+/\ intent = TRUE
+/\ req = <<"done", "ready">>
+/\ polls = 1
+/\ errorsLeft = 2
+/\ crashed = FALSE
+/\ posts = 1
+/\ live = "sending"
+/\ calls = 1
+/\ bytes = TRUE
+/\ context = "valid"
+
+State 11: <Ack line 49, col 8 to line 51, col 98 of module ImageRecovery>
+/\ phase = "query"
+/\ origin = "delayed"
+/\ stopReason = "none"
+/\ concurrent = TRUE
+/\ badPost = FALSE
+/\ answer = "missing410"
+/\ earlyMissing = TRUE
+/\ receipt = FALSE
+/\ collected = FALSE
+/\ intent = TRUE
+/\ req = <<"done", "ready">>
+/\ polls = 1
+/\ errorsLeft = 2
+/\ crashed = FALSE
+/\ posts = 1
+/\ live = "sent"
+/\ calls = 1
+/\ bytes = TRUE
+/\ context = "valid"
+
+State 12: <Get line 58, col 8 to line 63, col 79 of module ImageRecovery>
+/\ phase = "apply"
+/\ origin = "delayed"
+/\ stopReason = "none"
+/\ concurrent = TRUE
+/\ badPost = FALSE
+/\ answer = "sent"
+/\ earlyMissing = TRUE
+/\ receipt = FALSE
+/\ collected = FALSE
+/\ intent = TRUE
+/\ req = <<"done", "ready">>
+/\ polls = 2
+/\ errorsLeft = 2
+/\ crashed = FALSE
+/\ posts = 1
+/\ live = "sent"
+/\ calls = 1
+/\ bytes = TRUE
+/\ context = "valid"
+
+State 13: <Apply line 71, col 10 to line 82, col 81 of module ImageRecovery>
+/\ phase = "sent"
+/\ origin = "delayed"
+/\ stopReason = "none"
+/\ concurrent = TRUE
+/\ badPost = FALSE
+/\ answer = "sent"
+/\ earlyMissing = TRUE
+/\ receipt = FALSE
+/\ collected = FALSE
+/\ intent = TRUE
+/\ req = <<"done", "ready">>
+/\ polls = 2
+/\ errorsLeft = 2
+/\ crashed = FALSE
+/\ posts = 1
+/\ live = "sent"
+/\ calls = 1
+/\ bytes = TRUE
+/\ context = "valid"
+
+3958 states generated, 2000 distinct states found, 529 states left on queue.
+The depth of the complete state graph search is 13.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 4 and the 95th percentile is 3).
+Finished in 00s at (2026-11-30 15:56:00)

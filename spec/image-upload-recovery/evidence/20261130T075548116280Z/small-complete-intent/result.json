@@ -1,0 +1,45 @@
+{
+  "name": "small-complete-intent",
+  "module": "ImageIntent",
+  "constants": {
+    "Bug": "none",
+    "Faults": false
+  },
+  "invariants": [
+    "AtMostOnce",
+    "IntentBeforeStart",
+    "ContentBound",
+    "ReceiptSound"
+  ],
+  "exitCode": 0,
+  "matched": true,
+  "traceStates": 0,
+  "traceActions": [],
+  "traceOrderMatched": true,
+  "generated": "560",
+  "distinct": "202",
+  "seconds": 0.76,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/image-recovery-jvm-jyumun6t",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/image-recovery-jvm-jyumun6t/states",
+    "-config",
+    "ImageIntent.cfg",
+    "ImageIntent"
+  ],
+  "modelSha256": "847cd8bcdec59e29b33e845c1d5c0ac65746934d94dc68005a219d83999b58f0",
+  "configSha256": "4713ed207dda0ad44f221753693454fc228430757eb19689c8aeb1b4d896073c",
+  "logSha256": "98ed474897d964f0c4a69770c0b82bf923d4cb70421956805876519c7bb1119c"
+}

@@ -1,0 +1,51 @@
+{
+  "name": "witness-read-error-not-missing",
+  "module": "ImageIntent",
+  "constants": {
+    "Bug": "none",
+    "Faults": true
+  },
+  "invariants": [
+    "WReadError"
+  ],
+  "expect": "WReadError",
+  "traceContains": [
+    "snapshot = \"missing404\"",
+    "readResult = \"error503\""
+  ],
+  "exitCode": 12,
+  "matched": true,
+  "traceStates": 3,
+  "traceActions": [
+    "Initial",
+    "Get",
+    "ReadError"
+  ],
+  "traceOrderMatched": true,
+  "generated": "79",
+  "distinct": "73",
+  "seconds": 0.78,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/image-recovery-jvm-i5brp41_",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/image-recovery-jvm-i5brp41_/states",
+    "-config",
+    "ImageIntent.cfg",
+    "ImageIntent"
+  ],
+  "modelSha256": "847cd8bcdec59e29b33e845c1d5c0ac65746934d94dc68005a219d83999b58f0",
+  "configSha256": "c1e99775c47f32fe58140e94ff11e2452dea3f2acbb2ca0955139b6aef07aae8",
+  "logSha256": "4a621fe778351abb924293b06513e3461ce3e529670c5e695b9a656c91097604"
+}

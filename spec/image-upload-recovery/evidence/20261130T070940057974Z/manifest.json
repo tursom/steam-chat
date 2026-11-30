@@ -1,0 +1,59 @@
+{
+  "success": true,
+  "inputsUnchanged": true,
+  "inputs": {
+    "ImageIntent.tla": "53c595a7af26575f89eeb709935a99b01ee0a3d72e32fff11fd0cabff8a28064",
+    "cases.json": "28480f095a06c7d7976659b307d89ec5740fd47fc9e3fb025b6f041264e85828",
+    "check.py": "dce89552e479eba28ecf4239948e124fe32d9ac59095f8d2c99b88205937632d"
+  },
+  "jar": "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+  "jarSha256": "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88",
+  "results": [
+    {
+      "name": "small-complete-intent",
+      "module": "ImageIntent",
+      "constants": {
+        "Bug": "none",
+        "Faults": false
+      },
+      "invariants": [
+        "AtMostOnce",
+        "IntentBeforeStart",
+        "ContentBound",
+        "ReceiptSound"
+      ],
+      "exitCode": 0,
+      "matched": true,
+      "traceStates": 0,
+      "generated": "415",
+      "distinct": "159",
+      "seconds": 0.7,
+      "command": [
+        "java",
+        "-Djava.io.tmpdir=/tmp/image-recovery-jvm-rf2dv4vf",
+        "-XX:+UseParallelGC",
+        "-Xmx512m",
+        "-cp",
+        "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+        "tlc2.TLC",
+        "-workers",
+        "1",
+        "-seed",
+        "1",
+        "-fp",
+        "0",
+        "-metadir",
+        "/tmp/image-recovery-jvm-rf2dv4vf/states",
+        "-config",
+        "ImageIntent.cfg",
+        "ImageIntent"
+      ],
+      "modelSha256": "53c595a7af26575f89eeb709935a99b01ee0a3d72e32fff11fd0cabff8a28064",
+      "configSha256": "4713ed207dda0ad44f221753693454fc228430757eb19689c8aeb1b4d896073c",
+      "logSha256": "e8727898bf9cd4d6204366e79758e1b57eb8c800eac52f6745be235a65d5bb8b"
+    }
+  ],
+  "gitHead": "ad86aea265a387d435201b9968ec4ce973e693ae",
+  "javaVersion": "openjdk version \"21.0.13.1\" 2026-11-17\nOpenJDK Runtime Environment (build 21.0.13.1+2)\nOpenJDK 64-Bit Server VM (build 21.0.13.1+2, mixed mode, sharing)\n",
+  "scope": "finite abstract protocol only; no product execution"
+}

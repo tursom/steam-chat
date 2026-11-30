@@ -1,0 +1,57 @@
+{
+  "name": "mutation-budget",
+  "module": "ImageRecovery",
+  "constants": {
+    "Bug": "budget",
+    "Faults": true,
+    "PostBudget": 1
+  },
+  "invariants": [
+    "BudgetBound"
+  ],
+  "expect": "BudgetBound",
+  "traceContains": [
+    "posts = 2",
+    "<DropReplay"
+  ],
+  "exitCode": 12,
+  "matched": true,
+  "traceStates": 8,
+  "traceActions": [
+    "Initial",
+    "Get",
+    "Apply",
+    "AutoPost",
+    "Get",
+    "Apply",
+    "DropReplay",
+    "AutoPost"
+  ],
+  "traceOrderMatched": true,
+  "generated": "6515",
+  "distinct": "3280",
+  "seconds": 0.75,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/image-recovery-jvm-mhnzxm7o",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/image-recovery-jvm-mhnzxm7o/states",
+    "-config",
+    "ImageRecovery.cfg",
+    "ImageRecovery"
+  ],
+  "modelSha256": "8d85fddadeb8dd91e4a6ca40043a8b3de5b21f9e5cf3119a0179e5a8c3602624",
+  "configSha256": "6af41b9c973629737addce5288acff8dc48ad17750ea23ebe3df6733a9946a14",
+  "logSha256": "b534b31a098f3fb2ee8053b1993be2b1ff86989d1a036c31dde57c2a16394aaf"
+}

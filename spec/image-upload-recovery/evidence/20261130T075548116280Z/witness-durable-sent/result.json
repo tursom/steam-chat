@@ -1,0 +1,64 @@
+{
+  "name": "witness-durable-sent",
+  "module": "ImageIntent",
+  "constants": {
+    "Bug": "none",
+    "Faults": true
+  },
+  "invariants": [
+    "WDurableSent"
+  ],
+  "expect": "WDurableSent",
+  "traceContains": [
+    "<SaveReceipt",
+    "<Crash",
+    "readResult = \"sent\""
+  ],
+  "traceOrder": [
+    "Ack",
+    "SaveReceipt",
+    "Crash",
+    "Get"
+  ],
+  "exitCode": 12,
+  "matched": true,
+  "traceStates": 9,
+  "traceActions": [
+    "Initial",
+    "Arrive",
+    "Load",
+    "Post",
+    "Invoke",
+    "Ack",
+    "SaveReceipt",
+    "Crash",
+    "Get"
+  ],
+  "traceOrderMatched": true,
+  "generated": "24793",
+  "distinct": "8364",
+  "seconds": 0.9,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/image-recovery-jvm-09z5dkny",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/image-recovery-jvm-09z5dkny/states",
+    "-config",
+    "ImageIntent.cfg",
+    "ImageIntent"
+  ],
+  "modelSha256": "847cd8bcdec59e29b33e845c1d5c0ac65746934d94dc68005a219d83999b58f0",
+  "configSha256": "dd4508f4002979983bdb5c5d703ac3a5cf5f47a6195ab1c0948a8f91ccb3dcb7",
+  "logSha256": "e3c446a1d28b25f368551cea18aacd84be1abbd0d5b416ecd52742a609d2df9c"
+}

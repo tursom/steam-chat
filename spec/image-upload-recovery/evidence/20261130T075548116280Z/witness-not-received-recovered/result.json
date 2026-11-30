@@ -1,0 +1,61 @@
+{
+  "name": "witness-not-received-recovered",
+  "module": "ImageRecovery",
+  "constants": {
+    "Bug": "none",
+    "Faults": false,
+    "PostBudget": 1
+  },
+  "invariants": [
+    "WLostRecovered"
+  ],
+  "expect": "WLostRecovered",
+  "traceContains": [
+    "origin = \"not-received\"",
+    "<AutoPost",
+    "phase = \"sent\""
+  ],
+  "exitCode": 12,
+  "matched": true,
+  "traceStates": 11,
+  "traceActions": [
+    "Initial",
+    "Get",
+    "Apply",
+    "AutoPost",
+    "Arrive",
+    "Load",
+    "Handle",
+    "Invoke",
+    "Ack",
+    "Get",
+    "Apply"
+  ],
+  "traceOrderMatched": true,
+  "generated": "1353",
+  "distinct": "762",
+  "seconds": 0.72,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/image-recovery-jvm-16e3c32n",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/image-recovery-jvm-16e3c32n/states",
+    "-config",
+    "ImageRecovery.cfg",
+    "ImageRecovery"
+  ],
+  "modelSha256": "8d85fddadeb8dd91e4a6ca40043a8b3de5b21f9e5cf3119a0179e5a8c3602624",
+  "configSha256": "ee013f4d550686a45a77edb1207ddc1915c4b71c3fab8e13c1ca0470db404492",
+  "logSha256": "958a1f18cdec722dbac482aabf8c0e9766a530630e1a00cfaf63fa2cab060659"
+}

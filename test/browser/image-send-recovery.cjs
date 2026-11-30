@@ -149,7 +149,7 @@ async function run(browser, width, manual) {
       missing = true;
       let before = gets.filter(value => value === id).length;
       await row(id).getByRole('button', { name: '检查发送结果', exact: true }).click();
-      await row(id).getByText('原发送状态已失效，请检查聊天记录。', { exact: true }).waitFor();
+      await row(id).getByText('暂时无法查询发送结果，连接恢复后会继续核对。', { exact: true }).waitFor();
       assert.ok(gets.filter(value => value === id).length > before, 'manual check must GET');
       before = gets.filter(value => value === id).length;
       await page.unroute(operationRoute, hideResult);
@@ -169,7 +169,8 @@ async function run(browser, width, manual) {
     await until(async () => (await getOperation(unknownId)).state === 'unknown', 'second commit remains unconfirmed');
     await row(unknownId).getByRole('button', { name: '检查发送结果', exact: true }).waitFor();
     await restart(); await page.reload();
-    await row(unknownId).getByText('原发送状态已失效，请检查聊天记录。', { exact: true }).waitFor();
+    await row(unknownId).getByText('原图片任务已登记，发送结果尚未确认，请稍后检查。', { exact: true }).waitFor();
+    assert.equal(await row(unknownId).getAttribute('data-send-state'), 'unknown');
     await page.locator(`#messages [data-event-id="${original.item.eventId}"]`).waitFor();
     const before = gets.filter(value => value === unknownId).length;
     await row(unknownId).getByRole('button', { name: '检查发送结果', exact: true }).click();

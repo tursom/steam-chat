@@ -1,0 +1,68 @@
+{
+  "name": "mutation-split-start",
+  "module": "ImageIntent",
+  "constants": {
+    "Bug": "split-start",
+    "Faults": false
+  },
+  "invariants": [
+    "AtMostOnce"
+  ],
+  "expect": "AtMostOnce",
+  "traceContains": [
+    "<SplitLookup",
+    "req = <<\"won\", \"won\">>",
+    "calls = 2"
+  ],
+  "traceOrder": [
+    "SplitLookup",
+    "SplitLookup",
+    "Post",
+    "Invoke",
+    "Post",
+    "Invoke"
+  ],
+  "exitCode": 12,
+  "matched": true,
+  "traceStates": 11,
+  "traceActions": [
+    "Initial",
+    "Arrive",
+    "Load",
+    "SplitLookup",
+    "Arrive",
+    "Load",
+    "SplitLookup",
+    "Post",
+    "Invoke",
+    "Post",
+    "Invoke"
+  ],
+  "traceOrderMatched": true,
+  "generated": "585",
+  "distinct": "238",
+  "seconds": 0.7,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/image-recovery-jvm-zojslon1",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/image-recovery-jvm-zojslon1/states",
+    "-config",
+    "ImageIntent.cfg",
+    "ImageIntent"
+  ],
+  "modelSha256": "847cd8bcdec59e29b33e845c1d5c0ac65746934d94dc68005a219d83999b58f0",
+  "configSha256": "b3833404bc2525847d543b2ef0a37ac428d588c83ee0814fd4bf47da464dc9c2",
+  "logSha256": "19b7fab557b014c0c7488c61d6414b1c7d01d756b02fce5c38512a47f1e0e3ad"
+}

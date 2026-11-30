@@ -1,0 +1,54 @@
+{
+  "name": "witness-registration-uncertain",
+  "module": "ImageIntent",
+  "constants": {
+    "Bug": "none",
+    "Faults": true
+  },
+  "invariants": [
+    "WRegisterUnknown"
+  ],
+  "expect": "WRegisterUnknown",
+  "traceContains": [
+    "<UncertainRegistration",
+    "calls = 0",
+    "readResult = \"recovered-unknown\""
+  ],
+  "exitCode": 12,
+  "matched": true,
+  "traceStates": 5,
+  "traceActions": [
+    "Initial",
+    "Arrive",
+    "Load",
+    "UncertainRegistration",
+    "Get"
+  ],
+  "traceOrderMatched": true,
+  "generated": "1194",
+  "distinct": "561",
+  "seconds": 0.92,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/image-recovery-jvm-ff1h_1d4",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/image-recovery-jvm-ff1h_1d4/states",
+    "-config",
+    "ImageIntent.cfg",
+    "ImageIntent"
+  ],
+  "modelSha256": "847cd8bcdec59e29b33e845c1d5c0ac65746934d94dc68005a219d83999b58f0",
+  "configSha256": "555fa307f387542cdcaa4e6a5d376000482ccc5702bde06af9a797c16a42511f",
+  "logSha256": "0488dca1cee81cb64ae959422e39a09ed8cd04e2479469789450ca720d24b8bf"
+}

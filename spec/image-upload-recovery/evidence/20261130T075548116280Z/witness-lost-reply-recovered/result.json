@@ -1,0 +1,60 @@
+{
+  "name": "witness-lost-reply-recovered",
+  "module": "ImageRecovery",
+  "constants": {
+    "Bug": "none",
+    "Faults": false,
+    "PostBudget": 1
+  },
+  "invariants": [
+    "WReplyRecovered"
+  ],
+  "expect": "WReplyRecovered",
+  "traceContains": [
+    "origin = \"lost-reply\"",
+    "<LoseReply",
+    "posts = 0",
+    "phase = \"sent\""
+  ],
+  "exitCode": 12,
+  "matched": true,
+  "traceStates": 9,
+  "traceActions": [
+    "Initial",
+    "Arrive",
+    "Load",
+    "Handle",
+    "LoseReply",
+    "Invoke",
+    "Ack",
+    "Get",
+    "Apply"
+  ],
+  "traceOrderMatched": true,
+  "generated": "844",
+  "distinct": "488",
+  "seconds": 0.71,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/image-recovery-jvm-8dss8gnn",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/image-recovery-jvm-8dss8gnn/states",
+    "-config",
+    "ImageRecovery.cfg",
+    "ImageRecovery"
+  ],
+  "modelSha256": "8d85fddadeb8dd91e4a6ca40043a8b3de5b21f9e5cf3119a0179e5a8c3602624",
+  "configSha256": "d660d73705f511ee17133d03fc31970dbde0bcf3b459107fd81a11f966b465ca",
+  "logSha256": "0452aa1c5ef37c4d14f114bc877b57476907052a8f3c58b9c85bb3a99dcb00fc"
+}

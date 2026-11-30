@@ -1,0 +1,65 @@
+{
+  "name": "boundary-finite-poll-budget",
+  "module": "ImageRecovery",
+  "constants": {
+    "Bug": "finite-polls",
+    "Faults": false,
+    "PostBudget": 1
+  },
+  "spec": "HealthySpec",
+  "properties": [
+    "EventuallySent"
+  ],
+  "expect": "EventuallySent",
+  "temporalFailure": true,
+  "traceContains": [
+    "polls = 3",
+    "phase = \"stop\""
+  ],
+  "exitCode": 13,
+  "matched": true,
+  "traceStates": 15,
+  "traceActions": [
+    "Initial",
+    "Get",
+    "Apply",
+    "AutoPost",
+    "Get",
+    "Apply",
+    "Arrive",
+    "Load",
+    "Get",
+    "Handle",
+    "Apply",
+    "Invoke",
+    "Ack",
+    "Save"
+  ],
+  "traceOrderMatched": true,
+  "generated": "7,242",
+  "distinct": "3,263",
+  "seconds": 0.93,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/image-recovery-jvm-bx7se_5w",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/image-recovery-jvm-bx7se_5w/states",
+    "-config",
+    "ImageRecovery.cfg",
+    "ImageRecovery"
+  ],
+  "modelSha256": "8d85fddadeb8dd91e4a6ca40043a8b3de5b21f9e5cf3119a0179e5a8c3602624",
+  "configSha256": "96ca75414035b4bc2f116d7414f1986a135ea9951c0be9906e31bf7315b14080",
+  "logSha256": "ca8d3427cda855f33410d8b7d3a9c788d2b16fb1b643e4f723366216153f5de4"
+}

@@ -104,7 +104,7 @@ type MeResponse = {
   permissions: Permission[];
   permissionDetails?: Array<{ permission: Permission; effective: boolean; source: string }>;
   steam: SteamStatus;
-  config?: { wsPath?: string; sendOperations?: boolean; textSendOperations?: boolean; imageOperationUpload?: boolean; imageBatchEpoch?: string };
+  config?: { wsPath?: string; sendOperations?: boolean; textSendOperations?: boolean; imageOperationUpload?: boolean; imageUploadRecovery?: boolean; imageBatchEpoch?: string };
 };
 
 type ListEntry = Record<string, unknown> & {
@@ -214,6 +214,7 @@ type AppState = {
   sendOperations: boolean;
   textSendOperations?: boolean;
   imageOperationUpload: boolean;
+  imageUploadRecovery: boolean;
   imageBatchEpoch: string;
   ws: WebSocket | null;
   reconnectTimer: ReturnType<typeof setTimeout> | null;
@@ -275,6 +276,7 @@ const state: AppState = {
   sendOperations: false,
   textSendOperations: false,
   imageOperationUpload: false,
+  imageUploadRecovery: false,
   imageBatchEpoch: '',
   ws: null,
   reconnectTimer: null,
@@ -306,7 +308,9 @@ type ImageOperation = { id: string; peerId: string; steamAccountId: string; stat
   batchId?: string; batchIndex?: number; batchSize?: number; waitingForOperationId?: string; recovered?: boolean };
 type ImageOperationEntry = OutgoingMessage & { operation?: ImageOperation; imagePayload?: Record<string, string>; transfer?: ImageTransfer;
   operationBusy?: boolean; operationCancelBusy?: boolean; operationQueryBusy?: boolean; operationQueryError?: boolean; lastOperationQuery?: number; operationMissing?: boolean; operationCreatingFailed?: boolean;
-  uploadRejection?: string; imageReading?: boolean };
+  uploadRejection?: string; imageReading?: boolean; uploadRecovery?: ImageUploadRecovery };
+type ImageUploadRecovery = { generation: number; owner: string; authorization: string; deadline: number;
+  posts: number; stopped: boolean; recovering: boolean; exhausted: boolean };
 const outgoingMessages = new Map<number, OutgoingMessage>();
 const textAccountCooldowns = new Map<string, number>();
 let textCooldownTimer: ReturnType<typeof setTimeout> | null = null;
@@ -827,6 +831,7 @@ async function api(path: string, options: RequestInit = {}, onUploadProgress?: (
       }
       throw Object.assign(new Error(isRecord(payload) && typeof payload.error === 'string' ? payload.error : `HTTP ${response.status}`), {
         status: response.status, ...(isRecord(payload) && typeof payload.uncertain === 'boolean' ? { uncertain: payload.uncertain } : {}),
+        ...(isRecord(payload) && typeof payload.safeToUpload === 'boolean' ? { safeToUpload: payload.safeToUpload } : {}),
         ...(isRecord(payload) ? { operation: payload.operation, replacementId: payload.replacementId, code: payload.code } : {}),
         ...cooldown
       });
@@ -844,14 +849,18 @@ function uploadRequest(path: string, options: RequestInit, onProgress: (percent:
     new Headers(options.headers || {}).forEach((value, name) => xhr.setRequestHeader(name, value));
     xhr.upload.onprogress = (event) => onProgress(event.lengthComputable && event.total > 0 ? Math.min(99, Math.floor(event.loaded / event.total * 100)) : null);
     xhr.upload.onload = () => onProgress(100);
-    xhr.onload = () => resolve({ ok: xhr.status >= 200 && xhr.status < 300, status: xhr.status,
+    const abort = () => xhr.abort();
+    const cleanup = () => options.signal?.removeEventListener('abort', abort);
+    xhr.onload = () => { cleanup(); resolve({ ok: xhr.status >= 200 && xhr.status < 300, status: xhr.status,
       headers: new Headers({ 'Retry-After': xhr.getResponseHeader('Retry-After') || '' }),
-      json: async () => JSON.parse(xhr.responseText) });
-    const uncertain = () => reject(Object.assign(new Error('发送结果未确认，请先检查聊天记录。'), { uncertain: true }));
+      json: async () => JSON.parse(xhr.responseText) }); };
+    const uncertain = () => { cleanup(); reject(Object.assign(new Error('发送结果未确认，请先检查聊天记录。'), { uncertain: true })); };
     xhr.onerror = uncertain;
     xhr.ontimeout = uncertain;
     xhr.onabort = uncertain;
     if (typeof options.body !== 'string') { reject(new Error('Invalid image upload body')); return; }
+    if (options.signal?.aborted) { uncertain(); return; }
+    options.signal?.addEventListener('abort', abort, { once: true });
     xhr.send(options.body);
   });
 }
@@ -1174,6 +1183,7 @@ function refreshMyAuthorization(): Promise<void> {
   authorizationRefresh = (async () => {
     const payload = await api('/api/auth/me') as MeResponse;
     state.me = payload.user; state.permissions = payload.permissions || []; state.permissionDetails = payload.permissionDetails || [];
+    state.imageUploadRecovery = payload.config?.imageUploadRecovery === true;
     // Purge cached content when a peer scope changes, including changes that keep accessAllowed true.
     invalidateChat(); state.conversations = []; state.friends = []; state.groups = [];
     updateSteamStatus(payload.steam || defaultSteamStatus);
@@ -3661,7 +3671,7 @@ function renderHistory(items: MessageItem[]) {
     const operationEntry = entry as ImageOperationEntry;
     if (operationEntry.operation || entry.textOperation) row.dataset.operationId = operationEntry.operation?.id || entry.textOperation!.id;
     const status = create('span', 'message-send-state');
-    if (operationEntry.operation) status.append(create('span', 'outgoing-status-label', imageOperationLabel(operationEntry.operation, operationEntry.uploadRejection)));
+    if (operationEntry.operation) status.append(create('span', 'outgoing-status-label', imageOperationLabel(operationEntry.operation, operationEntry.uploadRejection, operationEntry.uploadRecovery)));
     else status.textContent = entry.state === 'unknown' && entry.retryText !== undefined ? '结果未确认' : labels[entry.state];
     if (entry.textBatch) {
       status.textContent = `第 ${entry.textBatchIndex! + 1}/${entry.textBatch.entries.length} 段 · ${entry.textQueued
@@ -5568,7 +5578,8 @@ function saveImageOperationMetadata() {
       .slice(-100).map(item => ({ operationId: item.operation!.id, peerId: item.item.id, createdAt: item.item.sentAt,
         uploadRejection: item.uploadRejection,
         thread: state.chatPanel === 'thread' && state.activeId === item.item.id })), ...pending].slice(-100)));
-  } catch { /* Browser storage may be disabled. Current-page retry still works. */ }
+    return true;
+  } catch { return false; }
 }
 function stopImageOperationPolling() {
   if (imageOperationTimer) clearInterval(imageOperationTimer);
@@ -5576,7 +5587,9 @@ function stopImageOperationPolling() {
   for (const controller of imageOperationRequests) controller.abort();
   imageOperationRequests.clear();
 }
-function imageOperationLabel(op: ImageOperation, uploadRejection?: string) {
+function imageOperationLabel(op: ImageOperation, uploadRejection?: string, recovery?: ImageUploadRecovery) {
+  if (op.state !== 'sent' && recovery?.recovering && !recovery.stopped) return '连接中断，正在自动恢复发送…';
+  if (op.state !== 'sent' && recovery?.exhausted) return '自动恢复已暂停，正在继续核对发送结果…';
   const count = `第 ${op.attempts}/${op.maxAttempts} 次`;
   if (op.state === 'prepared' && uploadRejection) return '图片上传失败';
   if (op.state === 'retry_wait') return `${Math.max(0, Math.ceil((op.nextRetryAt - Date.now()) / 1000))} 秒后重试 · ${count}`;
@@ -5591,26 +5604,37 @@ function imageOperationLabel(op: ImageOperation, uploadRejection?: string) {
   return '已发送';
 }
 function applyImageOperation(entry: ImageOperationEntry, value: unknown) {
-  const recovered = isRecord(value) && value.recovered === true && value.state === 'sent'
+  const recoveredSent = isRecord(value) && value.recovered === true && value.state === 'sent'
     && isRecord(value.item) && value.item.id === entry.item.id && value.item.echo === true
     && value.item.steamAccountId === (state.steam.activeAccount?.steamId || state.steam.steamId)
     && typeof value.item.message === 'string' && Boolean(value.item.message)
     && (value.item.type === 'image' || value.item.type === 'message'
       && (/^\[img\b[^\]]*\][\s\S]*\[\/img\]$/i.test(value.item.message) || Boolean(steamUgcImageUrl(value.item.message))));
+  const recoveredUnknown = isRecord(value) && value.recovered === true && value.state === 'unknown'
+    && value.hasImage === false && value.retryable === false;
+  const recovered = recoveredSent || recoveredUnknown;
   if (entry.context !== chatContext() || !outgoingMessages.has(entry.localId) || !isRecord(value)
     || typeof value.id !== 'string' || value.peerId !== entry.item.id || value.steamAccountId !== (state.steam.activeAccount?.steamId || state.steam.steamId)
-    || typeof value.version !== 'number' || (entry.operation && value.id !== entry.operation.id)
+    || !Number.isInteger(value.version) || Number(value.version) < 1
+    || (entry.operation && (value.id !== entry.operation.id || value.steamAccountId !== entry.operation.steamAccountId))
     || (value.recovered === true && !recovered) || (entry.state === 'sent' && value.state !== 'sent')
-    || (entry.operation && value.version <= entry.operation.version && !recovered)) return;
+    || (entry.operation?.recovered && value.recovered !== true && value.state !== 'sent')
+    || (entry.operation && (Number(value.version) < entry.operation.version
+      || value.version === entry.operation.version && value.state !== entry.operation.state) && !recovered && value.state !== 'sent')) return false;
   entry.operation = value as ImageOperation;
   const op = entry.operation;
+  if (op.recovered) op.retryable = false;
+  if (entry.uploadRecovery) {
+    if (['sent', 'unknown', 'cancelled', 'failed'].includes(op.state)) entry.uploadRecovery.stopped = true;
+    entry.uploadRecovery.exhausted = false;
+  }
   if (!op.hasImage && ['failed', 'cancelled', 'unknown'].includes(op.state)) entry.imagePayload = undefined;
   entry.operationMissing = false; entry.error = op.error;
   if (op.state === 'prepared' && entry.uploadRejection) {
     entry.state = 'failed'; entry.error = entry.uploadRejection;
     if (entry.transfer) updateImageTransfer(entry.transfer, 'failed', null, entry.error);
     refreshOutgoing(); saveImageOperationMetadata();
-    return;
+    return true;
   }
   if (op.state !== 'prepared') entry.uploadRejection = undefined;
   if (op.state === 'prepared' && !entry.imagePayload && !entry.imageReading) entry.error = '原图尚未上传。请先停止此任务，再重新选择图片。';
@@ -5628,27 +5652,39 @@ function applyImageOperation(entry: ImageOperationEntry, value: unknown) {
     refreshOutgoing();
   }
   saveImageOperationMetadata();
+  return true;
 }
-async function queryImageOperation(entry: ImageOperationEntry, force = false) {
-  if (!entry.operation || !outgoingMessages.has(entry.localId) || entry.operationQueryBusy || entry.operationBusy || (entry.operationMissing && !force) || entry.context !== chatContext()) return;
+async function queryImageOperation(entry: ImageOperationEntry, force = false, recoveryRead = false): Promise<'prepared' | 'missing' | 'observed' | 'unavailable' | undefined> {
+  if (!entry.operation || !outgoingMessages.has(entry.localId) || entry.operationQueryBusy || entry.operationBusy && !recoveryRead || (entry.operationMissing && !force && !state.imageUploadRecovery) || entry.context !== chatContext()) return;
   const now = Date.now();
   const interval = document.visibilityState !== 'visible' ? 60000
     : state.ws?.readyState === WebSocket.OPEN ? 15000 : entry.state === 'sending' ? 5000 : 15000;
   if (!force && now - (entry.lastOperationQuery || 0) < interval) return;
   entry.lastOperationQuery = now; entry.operationQueryBusy = true;
   const controller = new AbortController(); imageOperationRequests.add(controller);
-  const deadline = setTimeout(() => controller.abort(), networkDeadlineMs);
+  const deadline = setTimeout(() => controller.abort(), recoveryRead
+    ? Math.max(1, Math.min(networkDeadlineMs, (entry.uploadRecovery?.deadline || Date.now()) - Date.now())) : networkDeadlineMs);
   try {
     const payload = await api(`/api/send-operations/${entry.operation.id}`, { signal: controller.signal });
     const wasUnavailable = entry.operationQueryError; entry.operationQueryError = false;
-    applyImageOperation(entry, payload);
+    const accepted = applyImageOperation(entry, payload);
     if (wasUnavailable && entry.context === chatContext() && outgoingMessages.has(entry.localId)) refreshOutgoing();
+    return accepted ? entry.operation.state === 'prepared' ? 'prepared' : 'observed' : 'unavailable';
   }
   catch (error) {
     if (entry.context !== chatContext() || !outgoingMessages.has(entry.localId)) return;
     // A confirmed row without a history event ID can remain visible. Neither
     // task collection nor a late query failure can revoke that confirmation.
     if (entry.state === 'sent') return;
+    if (state.imageUploadRecovery) {
+      // Only a successful intent lookup can authorize another upload. Keep
+      // polling through bare HTTP missing responses and storage failures.
+      entry.operationMissing = false;
+      if (isRecord(error) && [404, 410].includes(Number(error.status))
+        && error.code === 'image_operation_missing' && error.safeToUpload === true) return 'missing';
+      if (!recoveryRead) { entry.operationQueryError = true; refreshOutgoing(); }
+      return 'unavailable';
+    }
     if (isRecord(error) && [404, 410].includes(Number(error.status))) {
       entry.operationMissing = true; entry.state = entry.uploadRejection ? 'failed' : 'unknown';
       entry.error = entry.uploadRejection || '原发送状态已失效，请检查聊天记录。';
@@ -5665,9 +5701,9 @@ function startImageOperationPolling() {
       const entry = item as ImageOperationEntry;
       if (!entry.operation || entry.context !== chatContext()) continue;
       const label = document.querySelector<HTMLElement>(`[data-outgoing-id="${entry.localId}"] .outgoing-status-label`);
-      if (label) label.textContent = imageOperationLabel(entry.operation, entry.uploadRejection);
+      if (label) label.textContent = imageOperationLabel(entry.operation, entry.uploadRejection, entry.uploadRecovery);
       const transferLabel = entry.transfer && document.querySelector<HTMLElement>(`[data-transfer-id="${entry.transfer.id}"] .image-transfer-status`);
-      if (transferLabel) transferLabel.textContent = imageOperationLabel(entry.operation, entry.uploadRejection);
+      if (transferLabel) transferLabel.textContent = imageOperationLabel(entry.operation, entry.uploadRejection, entry.uploadRecovery);
       void queryImageOperation(entry);
     }
   }, 1000);
@@ -5695,6 +5731,9 @@ function restoreImageOperations() {
 async function imageOperationAction(entry: ImageOperationEntry, action: string) {
   const cancelling = action === 'cancel';
   if (!entry.operation || (cancelling ? entry.operationCancelBusy : entry.operationBusy) || entry.context !== chatContext()) return;
+  if (action === 'retry' && (entry.operation.state !== 'failed' || !entry.operation.retryable
+    || entry.operation.recovered || entry.operationMissing)) return;
+  if (cancelling && entry.uploadRecovery) { entry.uploadRecovery.stopped = true; entry.uploadRecovery.recovering = false; }
   if (cancelling) entry.operationCancelBusy = true;
   else entry.operationBusy = true;
   try { applyImageOperation(entry, await api(`/api/send-operations/${entry.operation.id}/${action}`, jsonBody({ expectedVersion: entry.operation.version }))); }
@@ -5709,6 +5748,7 @@ async function imageOperationAction(entry: ImageOperationEntry, action: string) 
 }
 async function dismissImageOperation(entry: ImageOperationEntry) {
   if (!entry.operation || entry.context !== chatContext()) return;
+  if (entry.uploadRecovery) { entry.uploadRecovery.stopped = true; entry.uploadRecovery.recovering = false; }
   await api(`/api/send-operations/${entry.operation.id}/cancel`, jsonBody({})).catch((): null => null);
 }
 async function resendImageOperation(entry: ImageOperationEntry) {
@@ -5807,9 +5847,24 @@ async function uploadImageOperation(entry: ImageOperationEntry, payload: Record<
   entry.operationBusy = true; entry.imagePayload = { ...payload }; entry.transfer = transfer;
   entry.operation = { id: operationId, peerId: entry.item.id, steamAccountId, state: 'queued', version: 0,
     attempts: 0, maxAttempts: 6, nextRetryAt: 0, phase: 'prepare', retryable: false, hasImage: false };
-  // Persist identity before any bytes leave the browser. A lost response is queried, never resent automatically.
-  saveImageOperationMetadata();
+  // Only the identity is stored; the immutable replay body stays in memory.
+  const identitySaved = saveImageOperationMetadata();
+  if (state.imageUploadRecovery && !identitySaved) {
+    entry.operation = undefined; entry.operationBusy = false; entry.operationCreatingFailed = true;
+    entry.state = 'failed'; entry.error = '无法保存图片发送任务，请允许浏览器会话存储后手动重试。';
+    if (transfer) updateImageTransfer(transfer, 'failed', null, entry.error);
+    refreshOutgoing();
+    return;
+  }
+  entry.operationCreatingFailed = false;
   startImageOperationPolling();
+  if (state.imageUploadRecovery) {
+    try {
+      await recoverImageUpload(entry, JSON.stringify({ ...payload, operationId, kind: 'image', id: entry.item.id,
+        steamAccountId, name: transfer?.name || '图片', previousOperationId }));
+    } finally { entry.operationBusy = false; }
+    return;
+  }
   try {
     const result = await api('/api/send-operations/upload', jsonBody({ ...payload, operationId, kind: 'image', id: entry.item.id,
       steamAccountId, name: transfer?.name || '图片', previousOperationId }), percent => {
@@ -5831,6 +5886,101 @@ async function uploadImageOperation(entry: ImageOperationEntry, payload: Record<
   } finally {
     entry.operationBusy = false;
     if (entry.operation.version === 0) void queryImageOperation(entry, true);
+  }
+}
+
+function imageUploadAuthorization() {
+  return JSON.stringify([state.me?.id, state.me?.sessionVersion, state.permissions,
+    state.steam.steamGrant, state.steam.accessRevision, steamAccessAllowed()]);
+}
+
+async function recoverImageUpload(entry: ImageOperationEntry, body: string) {
+  const recovery: ImageUploadRecovery = { generation: textContextGeneration, owner: textBatchOwner(),
+    authorization: imageUploadAuthorization(), deadline: Date.now() + 120000,
+    posts: 0, stopped: false, recovering: false, exhausted: false };
+  entry.uploadRecovery = recovery;
+  const operationId = entry.operation!.id, account = entry.operation!.steamAccountId;
+  const current = () => !recovery.stopped && state.imageUploadRecovery && entry.context === chatContext()
+    && recovery.generation === textContextGeneration && recovery.owner === textBatchOwner()
+    && recovery.authorization === imageUploadAuthorization() && grantAtLeast('full') && steamAccessAllowed()
+    && state.activeId === entry.item.id && (state.steam.activeAccount?.steamId || state.steam.steamId) === account
+    && outgoingMessages.get(entry.localId) === entry && entry.operation?.id === operationId
+    && !['sent', 'unknown', 'failed', 'cancelled'].includes(entry.operation.state);
+  const showRecovery = () => {
+    recovery.recovering = true; entry.state = 'sending'; entry.error = undefined; entry.operationQueryError = false;
+    if (entry.transfer) updateImageTransfer(entry.transfer, 'processing', null);
+    refreshOutgoing();
+  };
+  let write = true, backoff = 1000;
+  try {
+    while (current()) {
+      if (Date.now() >= recovery.deadline) break;
+      if (write) {
+        // Recheck permission and the latest receipt at the actual write point,
+        // including after every backoff. Never turn an accepted task into POST.
+        if (recovery.posts >= 6 || !current()
+          || entry.operation!.version > 0 && entry.operation!.state !== 'prepared') break;
+        recovery.posts++;
+        const controller = new AbortController(); imageOperationRequests.add(controller);
+        // Preserve the existing upload transport's 120s allowance: this timer
+        // includes transmitting the image, not just waiting for a reply.
+        const timeout = setTimeout(() => controller.abort(), Math.min(120000, recovery.deadline - Date.now()));
+        let idleTimeout: ReturnType<typeof setTimeout> | undefined;
+        const progress = () => {
+          if (idleTimeout !== undefined) clearTimeout(idleTimeout);
+          idleTimeout = setTimeout(() => controller.abort(), Math.max(1,
+            Math.min(networkDeadlineMs, recovery.deadline - Date.now())));
+        };
+        progress();
+        try {
+          const result = await api('/api/send-operations/upload', { method: 'POST', body, signal: controller.signal }, percent => {
+            if (current()) {
+              progress();
+              if (entry.transfer) updateImageTransfer(entry.transfer,
+                percent === 100 ? 'processing' : 'uploading', percent === 100 ? null : percent);
+            }
+          });
+          if (applyImageOperation(entry, result) && entry.operation!.state !== 'prepared') return;
+        } catch (error) {
+          if (!current()) return;
+          if (isRecord(error) && isRecord(error.operation)) applyImageOperation(entry, error.operation);
+          if (!current()) return;
+          if (isRecord(error) && [400, 401, 403, 409, 413, 415, 422].includes(Number(error.status))) {
+            entry.uploadRejection = errorMessage(error); entry.error = entry.uploadRejection; entry.state = 'failed';
+            recovery.stopped = true;
+            if (entry.transfer) updateImageTransfer(entry.transfer, 'failed', null, entry.error);
+            refreshOutgoing(); saveImageOperationMetadata();
+            return;
+          }
+        } finally {
+          clearTimeout(timeout);
+          if (idleTimeout !== undefined) clearTimeout(idleTimeout);
+          imageOperationRequests.delete(controller);
+        }
+        if (!current()) return;
+        showRecovery();
+      }
+      // A timeout, proxy error, or lost reply only grants permission to GET.
+      // The server's durable intent lookup is the only authority for replay.
+      const result = await queryImageOperation(entry, true, true);
+      if (!current() || result === 'observed') return;
+      if (recovery.posts >= 6 || Date.now() >= recovery.deadline) break;
+      await new Promise<void>(resolve => setTimeout(resolve, Math.min(backoff, recovery.deadline - Date.now())));
+      backoff = Math.min(8000, backoff * 2);
+      if (!current()) return;
+      if (entry.operation!.version > 0 && entry.operation!.state !== 'prepared') return;
+      write = result === 'prepared' || result === 'missing';
+    }
+    if (current()) {
+      recovery.exhausted = true; recovery.stopped = true; entry.state = 'unknown'; entry.error = undefined;
+      entry.operationMissing = false;
+      if (entry.transfer) updateImageTransfer(entry.transfer, 'unknown', null);
+      saveImageOperationMetadata();
+    }
+  } finally {
+    recovery.recovering = false;
+    if (entry.context === chatContext() && outgoingMessages.has(entry.localId)) refreshOutgoing();
+    // The regular poller remains read-only after the write budget/deadline.
   }
 }
 
@@ -6716,6 +6866,7 @@ async function bootstrap() {
   state.sendOperations = isRecord(config) && config.sendOperations === true;
   state.textSendOperations = configKnown && isRecord(config) ? config.textSendOperations === true : undefined;
   state.imageOperationUpload = isRecord(config) && config.imageOperationUpload === true;
+  state.imageUploadRecovery = isRecord(config) && config.imageUploadRecovery === true;
   state.imageBatchEpoch = isRecord(config) && typeof config.imageBatchEpoch === 'string' ? config.imageBatchEpoch : '';
   renderShell();
   void restoreChatCache();

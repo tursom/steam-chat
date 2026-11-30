@@ -1,0 +1,4 @@
+[
+  {"name":"small-complete-intent","module":"ImageIntent","constants":{"Bug":"none","Faults":false},"invariants":["AtMostOnce","IntentBeforeStart","ContentBound","ReceiptSound"]},
+  {"name":"fault-intent","module":"ImageIntent","constants":{"Bug":"none","Faults":true},"invariants":["AtMostOnce","IntentBeforeStart","ContentBound","ReceiptSound","NoUnknownExecution","SentSurvivesReceiptError"]}
+]

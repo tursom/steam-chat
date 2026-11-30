@@ -1,0 +1,54 @@
+{
+  "name": "mutation-error-missing",
+  "module": "ImageRecovery",
+  "constants": {
+    "Bug": "error-missing",
+    "Faults": true,
+    "PostBudget": 1
+  },
+  "invariants": [
+    "SafeAutoPost"
+  ],
+  "expect": "SafeAutoPost",
+  "traceContains": [
+    "<GetError",
+    "answer = \"error503\"",
+    "<AutoPost"
+  ],
+  "exitCode": 12,
+  "matched": true,
+  "traceStates": 4,
+  "traceActions": [
+    "Initial",
+    "GetError",
+    "Apply",
+    "AutoPost"
+  ],
+  "traceOrderMatched": true,
+  "generated": "295",
+  "distinct": "195",
+  "seconds": 0.67,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/image-recovery-jvm-f3vagt8i",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/image-recovery-jvm-f3vagt8i/states",
+    "-config",
+    "ImageRecovery.cfg",
+    "ImageRecovery"
+  ],
+  "modelSha256": "8d85fddadeb8dd91e4a6ca40043a8b3de5b21f9e5cf3119a0179e5a8c3602624",
+  "configSha256": "b8f9680304c0967989223154bead03e0963b738e9f0a9e7558eb183de52bac53",
+  "logSha256": "f1783bc87acbaf7f8c4b2f6646fbd4e37e59d7fbec6677a53a8d9eeaf3bbd315"
+}

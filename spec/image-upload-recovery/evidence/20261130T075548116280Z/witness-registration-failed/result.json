@@ -1,0 +1,53 @@
+{
+  "name": "witness-registration-failed",
+  "module": "ImageIntent",
+  "constants": {
+    "Bug": "none",
+    "Faults": true
+  },
+  "invariants": [
+    "WWriteFailure"
+  ],
+  "expect": "WWriteFailure",
+  "traceContains": [
+    "<WriteFailure",
+    "calls = 0",
+    "intent = FALSE"
+  ],
+  "exitCode": 12,
+  "matched": true,
+  "traceStates": 4,
+  "traceActions": [
+    "Initial",
+    "Arrive",
+    "Load",
+    "WriteFailure"
+  ],
+  "traceOrderMatched": true,
+  "generated": "339",
+  "distinct": "203",
+  "seconds": 0.68,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/image-recovery-jvm-gcu987fl",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/image-recovery-jvm-gcu987fl/states",
+    "-config",
+    "ImageIntent.cfg",
+    "ImageIntent"
+  ],
+  "modelSha256": "847cd8bcdec59e29b33e845c1d5c0ac65746934d94dc68005a219d83999b58f0",
+  "configSha256": "03a78d24f0482759f6ebb2173bc67aece55b841ca51f586906b5f20dafd5837f",
+  "logSha256": "a36473b40682789cb984f9e1bef508054e2252b89189a5f80764e769df7d36e0"
+}

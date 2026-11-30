@@ -1,0 +1,64 @@
+{
+  "name": "witness-early-missing-concurrent",
+  "module": "ImageRecovery",
+  "constants": {
+    "Bug": "none",
+    "Faults": false,
+    "PostBudget": 1
+  },
+  "invariants": [
+    "WEarlyMissingConcurrent"
+  ],
+  "expect": "WEarlyMissingConcurrent",
+  "traceContains": [
+    "answer = \"missing410\"",
+    "earlyMissing = TRUE",
+    "concurrent = TRUE",
+    "phase = \"sent\""
+  ],
+  "exitCode": 12,
+  "matched": true,
+  "traceStates": 13,
+  "traceActions": [
+    "Initial",
+    "Arrive",
+    "Load",
+    "Get",
+    "Apply",
+    "AutoPost",
+    "Arrive",
+    "Load",
+    "Handle",
+    "Invoke",
+    "Ack",
+    "Get",
+    "Apply"
+  ],
+  "traceOrderMatched": true,
+  "generated": "3958",
+  "distinct": "2000",
+  "seconds": 0.7,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/image-recovery-jvm-1nux_dqo",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/image-recovery-jvm-1nux_dqo/states",
+    "-config",
+    "ImageRecovery.cfg",
+    "ImageRecovery"
+  ],
+  "modelSha256": "8d85fddadeb8dd91e4a6ca40043a8b3de5b21f9e5cf3119a0179e5a8c3602624",
+  "configSha256": "c3823ce2d53ca3dda62ff6148cdffc4b0f5989f234aa9d94d6abeef60d7c48c1",
+  "logSha256": "f83968e481038f9ff4ceb0b25e0f6421866466072a79502e5ba47b7feda33d78"
+}

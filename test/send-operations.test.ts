@@ -15,6 +15,87 @@ async function until(check: () => boolean) {
 const transient = (extra = {}) => Object.assign(new Error('Temporary failure'), { uncertain: false, retryable: true, imageUploadPhase: 'begin', ...extra });
 const config = { tickMs: 2, windowMs: 1000, delaysMs: [2, 3, 4, 5, 6], random: () => 0.5 };
 
+test('synchronous intent reservation precedes bytes, queue publication and SDK and receives independent objects', async t => {
+  let reservations = 0, calls = 0;
+  const payload = Buffer.from(image);
+  const manager = new SendOperations({ ...config, refreshWebSession: async () => {},
+    reserveIntent: (savedOwner, view, digest) => {
+      reservations++;
+      assert.deepEqual(savedOwner, owner); assert.equal(view.state, 'prepared'); assert.equal(view.hasImage, false);
+      assert.match(digest, /^[a-f0-9]{64}$/);
+      assert.equal(manager.get(view.id, owner).hasImage, false);
+      assert.throws(() => manager.image(view.id, owner), (e: any) => e.statusCode === 410);
+      savedOwner.account = peer; view.peerId = owner.account; view.name = 'mutated';
+      payload.fill(0);
+    },
+    onChange: (_owner, view) => { if (view.state === 'queued') assert.equal(reservations, 1); },
+    send: async input => {
+      calls++; assert.equal(reservations, 1); assert.equal(input.account, owner.account);
+      assert.equal(input.peerId, peer); assert.deepEqual(input.buffer, image); return sent;
+    }
+  });
+  t.after(() => manager.close());
+  const op = manager.prepare(owner, peer, 'original', () => true);
+  manager.start(op.id, owner, payload);
+  assert.equal(manager.get(op.id, owner).name, 'original');
+  manager.start(op.id, owner, image);
+  await until(() => manager.get(op.id, owner).state === 'sent');
+  manager.start(op.id, owner, image);
+  assert.equal(reservations, 1); assert.equal(calls, 1);
+});
+
+test('intent reservation failures propagate synchronously without retaining bytes, queueing or SDK work', async t => {
+  for (const statusCode of [409, 503]) {
+    let reservations = 0, calls = 0;
+    const failure = Object.assign(new Error('Intent unavailable'), { statusCode, uncertain: true });
+    const manager = new SendOperations({ ...config, refreshWebSession: async () => {},
+      reserveIntent: () => { reservations++; throw failure; }, send: async () => { calls++; return sent; } });
+    t.after(() => manager.close());
+    const op = manager.prepare(owner, peer, 'photo', () => true);
+    for (let i = 0; i < 2; i++) assert.throws(() => manager.start(op.id, owner, image), error => error === failure);
+    await delay(15);
+    assert.equal(reservations, 2); assert.equal(calls, 0);
+    const view = manager.get(op.id, owner);
+    assert.equal(view.state, 'prepared'); assert.equal(view.hasImage, false); assert.equal(view.version, op.version);
+    assert.equal((manager as any).operations.get(op.id).digest, undefined);
+  }
+});
+
+test('intent reservation runs once across automatic and explicit safe precommit retry rounds', async t => {
+  let reservations = 0, calls = 0;
+  const manager = new SendOperations({ ...config, maxAttempts: 2, refreshWebSession: async () => {},
+    reserveIntent: () => { reservations++; }, send: async () => { if (++calls <= 2) throw transient(); return sent; } });
+  t.after(() => manager.close());
+  const op = manager.prepare(owner, peer, 'photo', () => true); manager.start(op.id, owner, image);
+  await until(() => manager.get(op.id, owner).state === 'failed');
+  assert.equal(manager.start(op.id, owner, image).state, 'failed');
+  manager.retry(op.id, owner, manager.get(op.id, owner).version);
+  await until(() => manager.get(op.id, owner).state === 'sent');
+  assert.equal(calls, 3); assert.equal(reservations, 1);
+});
+
+test('batch reservations keep immutable ordering metadata and a failed reservation cannot bypass predecessors', async t => {
+  const calls: string[] = [], reserved: SendOperationView[] = [];
+  let denyFirst = true;
+  const manager = new SendOperations({ ...config, refreshWebSession: async () => {},
+    reserveIntent: (_owner, view) => {
+      if (view.batchIndex === 0 && denyFirst) throw Object.assign(new Error('disk failure'), { statusCode: 503 });
+      reserved.push({ ...view }); view.batchIndex = 0; view.batchSize = 1; view.batchId = 'mutated';
+    }, send: async input => { calls.push(input.operationId); return sent; } });
+  t.after(() => manager.close());
+  const [one, two] = manager.prepareBatch(owner, peer, ['One', 'Two'], () => true, manager.instanceId).operations;
+  manager.start(two.id, owner, image);
+  assert.throws(() => manager.start(one.id, owner, image), (e: any) => e.statusCode === 503);
+  await delay(15); assert.deepEqual(calls, []);
+  assert.equal(manager.get(two.id, owner).waitingForOperationId, one.id);
+  denyFirst = false; manager.start(one.id, owner, image);
+  await until(() => manager.get(two.id, owner).state === 'sent');
+  assert.deepEqual(calls, [one.id, two.id]);
+  assert.deepEqual(reserved.map(view => [view.id, view.batchId, view.batchIndex, view.batchSize]),
+    [[two.id, two.batchId, 1, 2], [one.id, one.batchId, 0, 2]]);
+  assert.equal(manager.get(two.id, owner).batchIndex, 1);
+});
+
 test('confirmed success awaits receipt publication before notifying sent and shutdown drains it', async () => {
   let publish!: () => void;
   let persisted = false, observedBeforePersistence = false, calls = 0;

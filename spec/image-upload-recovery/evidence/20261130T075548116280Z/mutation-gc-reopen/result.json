@@ -1,0 +1,65 @@
+{
+  "name": "mutation-gc-reopen",
+  "module": "ImageIntent",
+  "constants": {
+    "Bug": "gc-reopen",
+    "Faults": true
+  },
+  "invariants": [
+    "AtMostOnce"
+  ],
+  "expect": "AtMostOnce",
+  "traceContains": [
+    "<GC",
+    "calls = 2"
+  ],
+  "traceOrder": [
+    "Invoke",
+    "GC",
+    "Post",
+    "Invoke"
+  ],
+  "exitCode": 12,
+  "matched": true,
+  "traceStates": 11,
+  "traceActions": [
+    "Initial",
+    "Arrive",
+    "Load",
+    "Post",
+    "Arrive",
+    "Load",
+    "Invoke",
+    "Unknown",
+    "GC",
+    "Post",
+    "Invoke"
+  ],
+  "traceOrderMatched": true,
+  "generated": "55626",
+  "distinct": "16388",
+  "seconds": 0.89,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/image-recovery-jvm-nv1uk8li",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/image-recovery-jvm-nv1uk8li/states",
+    "-config",
+    "ImageIntent.cfg",
+    "ImageIntent"
+  ],
+  "modelSha256": "847cd8bcdec59e29b33e845c1d5c0ac65746934d94dc68005a219d83999b58f0",
+  "configSha256": "f9af6fbba0a32a506788433f4d40f27f39f2ba62f04ae30c5403b19324db565d",
+  "logSha256": "6fba717e50e35bd4ca2a15cace1c0c094d881a6a6761835cca4ee3bdfffb4de6"
+}

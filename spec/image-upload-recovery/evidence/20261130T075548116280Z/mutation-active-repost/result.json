@@ -1,0 +1,56 @@
+{
+  "name": "mutation-active-repost",
+  "module": "ImageRecovery",
+  "constants": {
+    "Bug": "active-repost",
+    "Faults": false,
+    "PostBudget": 1
+  },
+  "invariants": [
+    "SafeAutoPost"
+  ],
+  "expect": "SafeAutoPost",
+  "traceContains": [
+    "answer = \"queued\"",
+    "<AutoPost"
+  ],
+  "exitCode": 12,
+  "matched": true,
+  "traceStates": 7,
+  "traceActions": [
+    "Initial",
+    "Arrive",
+    "Load",
+    "Handle",
+    "Get",
+    "Apply",
+    "AutoPost"
+  ],
+  "traceOrderMatched": true,
+  "generated": "240",
+  "distinct": "168",
+  "seconds": 0.69,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/image-recovery-jvm-v18_ajgy",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/image-recovery-jvm-v18_ajgy/states",
+    "-config",
+    "ImageRecovery.cfg",
+    "ImageRecovery"
+  ],
+  "modelSha256": "8d85fddadeb8dd91e4a6ca40043a8b3de5b21f9e5cf3119a0179e5a8c3602624",
+  "configSha256": "cc750b1773b4fd3178f35407d3b0e392ec98f0a2ddaa806bc885a1a31b28c76e",
+  "logSha256": "8ea7219313f9b0d2088846c78bf998f22e987624d00861a781eb49d6a294a577"
+}

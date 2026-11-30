@@ -1,0 +1,58 @@
+{
+  "name": "witness-recovered-unknown-stop",
+  "module": "ImageRecovery",
+  "constants": {
+    "Bug": "none",
+    "Faults": true,
+    "PostBudget": 1
+  },
+  "invariants": [
+    "WUnknownStops"
+  ],
+  "expect": "WUnknownStops",
+  "traceContains": [
+    "answer = \"recovered-unknown\"",
+    "phase = \"stop\"",
+    "calls = 1"
+  ],
+  "exitCode": 12,
+  "matched": true,
+  "traceStates": 8,
+  "traceActions": [
+    "Initial",
+    "Arrive",
+    "Load",
+    "Handle",
+    "Invoke",
+    "Crash",
+    "Get",
+    "Apply"
+  ],
+  "traceOrderMatched": true,
+  "generated": "8277",
+  "distinct": "4080",
+  "seconds": 0.77,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/image-recovery-jvm-d5emy4jc",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/image-recovery-jvm-d5emy4jc/states",
+    "-config",
+    "ImageRecovery.cfg",
+    "ImageRecovery"
+  ],
+  "modelSha256": "8d85fddadeb8dd91e4a6ca40043a8b3de5b21f9e5cf3119a0179e5a8c3602624",
+  "configSha256": "bb48de26860a57cefcb0aee400e226df7b73fb6935e3b455841a58b256ef30de",
+  "logSha256": "b4a86deb878675794686d4c03f8d420d7a52bd1e136967a21bde3d1d554cff0b"
+}

@@ -125,16 +125,19 @@ test('short result retention GC still recovers from the default sibling receipt 
   assert.equal(f.calls.filter(phase => phase === 'commit').length, 1);
 });
 
-test('unknown without a receipt stays missing after restart even when the same image succeeded elsewhere', async t => {
+test('unknown intent stays readonly after restart even when the same image succeeded elsewhere', async t => {
   const f = await fixture(t), successful = await f.sent(), unknown = newId();
   f.setMode('unknown'); assert.equal((await f.upload(unknown)).status, 202);
   await until(async () => (await f.status(unknown)).state === 'unknown', 'unconfirmed commit');
   await f.restart();
   assertRecovered(await f.status(successful.id), successful);
-  assert.equal((await f.get(unknown)).status, 410);
+  const recovered = await f.status(unknown);
+  assert.equal(recovered.state, 'unknown'); assert.equal(recovered.recovered, true);
+  assert.equal(recovered.retryable, false); assert.equal(recovered.item, undefined);
   for (const action of ['start', 'retry']) assert.equal((await f.request(`/api/send-operations/${unknown}/${action}`, {
     img: png.toString('base64'), expectedVersion: 1 })).status, 410);
-  await delay(30); assert.equal((await f.get(unknown)).status, 410);
+  assert.equal((await f.upload(unknown)).status, 202, 'same ID reads the durable intent without sending');
+  await delay(30); assert.equal((await f.status(unknown)).state, 'unknown');
   assert.equal(f.calls.filter(phase => phase === 'commit').length, 2); assert.equal(f.saved.length, 1);
 });
 
@@ -266,11 +269,15 @@ test('receipt write failure warns but keeps SDK success sent without Steam retry
   await rm(f.receiptDir, { recursive: true, force: true }); await writeFile(f.receiptDir, 'not a directory');
   f.release(); await until(async () => (await f.status(id)).state === 'sent', 'success despite receipt write failure');
   assert.equal(f.saved.length, 1);
-  await until(async () => (await f.get(id)).status === 503, 'expired live state and unreadable receipt directory');
+  await delay(90);
+  assert.equal((await f.status(id)).state, 'sent', 'unpersisted success cannot be collected in this process');
   assert.equal((await f.upload(id)).status, 503);
   assert.deepEqual(f.calls, ['begin', 'upload', 'commit']);
   await rm(f.receiptDir); await mkdir(f.receiptDir);
-  await f.restart(); assert.equal((await f.get(id)).status, 410);
+  await f.restart();
+  assert.equal((await f.status(id)).state, 'unknown');
+  assert.equal((await f.status(id)).recovered, true);
+  assert.equal((await f.upload(id)).status, 202, 'missing success proof must never reopen this intent');
   assert.equal((await f.request(`/api/send-operations/${id}/retry`, { expectedVersion: 1 })).status, 410);
   assert.deepEqual(f.calls, ['begin', 'upload', 'commit']);
   assert.ok(f.warnings.length, 'receipt persistence failure must use logger.warn while keeping the confirmed send sent');

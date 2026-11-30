@@ -1,0 +1,64 @@
+{
+  "name": "mutation-unknown-repost",
+  "module": "ImageIntent",
+  "constants": {
+    "Bug": "unknown-repost",
+    "Faults": true
+  },
+  "invariants": [
+    "AtMostOnce"
+  ],
+  "expect": "AtMostOnce",
+  "traceContains": [
+    "live = \"unknown\"",
+    "calls = 2"
+  ],
+  "traceOrder": [
+    "Invoke",
+    "Unknown",
+    "Post",
+    "Invoke"
+  ],
+  "exitCode": 12,
+  "matched": true,
+  "traceStates": 10,
+  "traceActions": [
+    "Initial",
+    "Arrive",
+    "Load",
+    "Post",
+    "Arrive",
+    "Load",
+    "Invoke",
+    "Unknown",
+    "Post",
+    "Invoke"
+  ],
+  "traceOrderMatched": true,
+  "generated": "38296",
+  "distinct": "12155",
+  "seconds": 0.84,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/image-recovery-jvm-iedks3ab",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/image-recovery-jvm-iedks3ab/states",
+    "-config",
+    "ImageIntent.cfg",
+    "ImageIntent"
+  ],
+  "modelSha256": "847cd8bcdec59e29b33e845c1d5c0ac65746934d94dc68005a219d83999b58f0",
+  "configSha256": "ae0e99cb943c34de0d3f85328289e6276449e0a35dc8252e00668b6ed8b7afe6",
+  "logSha256": "50643d613c63079e1970543164393f12a986ca00d39fce038757fe27cab83d49"
+}

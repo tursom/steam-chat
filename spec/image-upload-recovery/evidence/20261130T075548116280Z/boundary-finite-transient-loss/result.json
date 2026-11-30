@@ -1,0 +1,61 @@
+{
+  "name": "boundary-finite-transient-loss",
+  "module": "ImageRecovery",
+  "constants": {
+    "Bug": "none",
+    "Faults": true,
+    "PostBudget": 1
+  },
+  "spec": "ExhaustionSpec",
+  "properties": [
+    "EventuallySent"
+  ],
+  "expect": "EventuallySent",
+  "temporalFailure": true,
+  "traceContains": [
+    "<DropReplay",
+    "posts = 1",
+    "req = <<\"lost\", \"lost\">>"
+  ],
+  "exitCode": 13,
+  "matched": true,
+  "traceStates": 9,
+  "traceActions": [
+    "Initial",
+    "Get",
+    "Apply",
+    "AutoPost",
+    "Get",
+    "Apply",
+    "DropReplay",
+    "Get",
+    "Apply"
+  ],
+  "traceOrderMatched": true,
+  "generated": "237",
+  "distinct": "121",
+  "seconds": 0.71,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/image-recovery-jvm-flhplsnb",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/image-recovery-jvm-flhplsnb/states",
+    "-config",
+    "ImageRecovery.cfg",
+    "ImageRecovery"
+  ],
+  "modelSha256": "8d85fddadeb8dd91e4a6ca40043a8b3de5b21f9e5cf3119a0179e5a8c3602624",
+  "configSha256": "6c3b830b9589c5a0782661c21ffa85a531c2ea3ccdd507e500f4e096762dee6c",
+  "logSha256": "993b9e216c6b3cfcdf87042ac1a34fe8497698382f6122389834b2776e41467d"
+}

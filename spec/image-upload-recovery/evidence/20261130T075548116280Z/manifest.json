@@ -1,0 +1,1840 @@
+{
+  "success": true,
+  "inputsUnchanged": true,
+  "inputs": {
+    "ImageRecovery.tla": "8d85fddadeb8dd91e4a6ca40043a8b3de5b21f9e5cf3119a0179e5a8c3602624",
+    "ImageIntent.tla": "847cd8bcdec59e29b33e845c1d5c0ac65746934d94dc68005a219d83999b58f0",
+    "cases.json": "f6ba6ed4f3979aac6c5cb6dd5bdc9b9ff6ad92e4c423ab13486aaefaf72f1861",
+    "check.py": "dfca09f4d685aa00733c3b26cd0fee29737f534b5d718d02f45876012b623b51",
+    "README.md": "645295ebbdd434e32cf091da672377cd2604bd0e49a3dcb516cb7661af579a05"
+  },
+  "jar": "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+  "jarSha256": "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88",
+  "results": [
+    {
+      "name": "small-complete-intent",
+      "module": "ImageIntent",
+      "constants": {
+        "Bug": "none",
+        "Faults": false
+      },
+      "invariants": [
+        "AtMostOnce",
+        "IntentBeforeStart",
+        "ContentBound",
+        "ReceiptSound"
+      ],
+      "exitCode": 0,
+      "matched": true,
+      "traceStates": 0,
+      "traceActions": [],
+      "traceOrderMatched": true,
+      "generated": "560",
+      "distinct": "202",
+      "seconds": 0.76,
+      "command": [
+        "java",
+        "-Djava.io.tmpdir=/tmp/image-recovery-jvm-jyumun6t",
+        "-XX:+UseParallelGC",
+        "-Xmx512m",
+        "-cp",
+        "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+        "tlc2.TLC",
+        "-workers",
+        "1",
+        "-seed",
+        "1",
+        "-fp",
+        "0",
+        "-metadir",
+        "/tmp/image-recovery-jvm-jyumun6t/states",
+        "-config",
+        "ImageIntent.cfg",
+        "ImageIntent"
+      ],
+      "modelSha256": "847cd8bcdec59e29b33e845c1d5c0ac65746934d94dc68005a219d83999b58f0",
+      "configSha256": "4713ed207dda0ad44f221753693454fc228430757eb19689c8aeb1b4d896073c",
+      "logSha256": "98ed474897d964f0c4a69770c0b82bf923d4cb70421956805876519c7bb1119c"
+    },
+    {
+      "name": "fault-intent",
+      "module": "ImageIntent",
+      "constants": {
+        "Bug": "none",
+        "Faults": true
+      },
+      "invariants": [
+        "AtMostOnce",
+        "IntentBeforeStart",
+        "ContentBound",
+        "ReceiptSound",
+        "NoUnknownExecution",
+        "UncertainNeverExecutes",
+        "NoGCRestart",
+        "SentSurvivesReceiptError"
+      ],
+      "exitCode": 0,
+      "matched": true,
+      "traceStates": 0,
+      "traceActions": [],
+      "traceOrderMatched": true,
+      "generated": "81832",
+      "distinct": "20252",
+      "seconds": 1.0,
+      "command": [
+        "java",
+        "-Djava.io.tmpdir=/tmp/image-recovery-jvm-4_nbgg8r",
+        "-XX:+UseParallelGC",
+        "-Xmx512m",
+        "-cp",
+        "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+        "tlc2.TLC",
+        "-workers",
+        "1",
+        "-seed",
+        "1",
+        "-fp",
+        "0",
+        "-metadir",
+        "/tmp/image-recovery-jvm-4_nbgg8r/states",
+        "-config",
+        "ImageIntent.cfg",
+        "ImageIntent"
+      ],
+      "modelSha256": "847cd8bcdec59e29b33e845c1d5c0ac65746934d94dc68005a219d83999b58f0",
+      "configSha256": "0b48536a8ac90fd06f79c09154b5ca002c4ef59c1050428c836bf941f95bd0d5",
+      "logSha256": "21f6fa8776e9325a7ad6162af302395fd1079de266decd806d8db1ee030c96b4"
+    },
+    {
+      "name": "healthy-recovery",
+      "module": "ImageRecovery",
+      "constants": {
+        "Bug": "none",
+        "Faults": false,
+        "PostBudget": 1
+      },
+      "spec": "HealthySpec",
+      "invariants": [
+        "AtMostOnce",
+        "SafeAutoPost",
+        "BudgetBound",
+        "ConfirmedSent"
+      ],
+      "properties": [
+        "EventuallySent"
+      ],
+      "exitCode": 0,
+      "matched": true,
+      "traceStates": 0,
+      "traceActions": [],
+      "traceOrderMatched": true,
+      "generated": "7,935",
+      "distinct": "3,263",
+      "seconds": 0.93,
+      "command": [
+        "java",
+        "-Djava.io.tmpdir=/tmp/image-recovery-jvm-wvoybqp8",
+        "-XX:+UseParallelGC",
+        "-Xmx512m",
+        "-cp",
+        "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+        "tlc2.TLC",
+        "-workers",
+        "1",
+        "-seed",
+        "1",
+        "-fp",
+        "0",
+        "-metadir",
+        "/tmp/image-recovery-jvm-wvoybqp8/states",
+        "-config",
+        "ImageRecovery.cfg",
+        "ImageRecovery"
+      ],
+      "modelSha256": "8d85fddadeb8dd91e4a6ca40043a8b3de5b21f9e5cf3119a0179e5a8c3602624",
+      "configSha256": "40c70aef2237e6d84e652530e3f95e002cafeeee7fa411082d433b56da8637a3",
+      "logSha256": "c67917932099284b3c94891e0ffa352fdca97a69f663b50968bc7be333d9530c"
+    },
+    {
+      "name": "fault-recovery",
+      "module": "ImageRecovery",
+      "constants": {
+        "Bug": "none",
+        "Faults": true,
+        "PostBudget": 1
+      },
+      "invariants": [
+        "AtMostOnce",
+        "SafeAutoPost",
+        "BudgetBound",
+        "ConfirmedSent"
+      ],
+      "exitCode": 0,
+      "matched": true,
+      "traceStates": 0,
+      "traceActions": [],
+      "traceOrderMatched": true,
+      "generated": "1207199",
+      "distinct": "352434",
+      "seconds": 2.59,
+      "command": [
+        "java",
+        "-Djava.io.tmpdir=/tmp/image-recovery-jvm-45g58ppz",
+        "-XX:+UseParallelGC",
+        "-Xmx512m",
+        "-cp",
+        "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+        "tlc2.TLC",
+        "-workers",
+        "1",
+        "-seed",
+        "1",
+        "-fp",
+        "0",
+        "-metadir",
+        "/tmp/image-recovery-jvm-45g58ppz/states",
+        "-config",
+        "ImageRecovery.cfg",
+        "ImageRecovery"
+      ],
+      "modelSha256": "8d85fddadeb8dd91e4a6ca40043a8b3de5b21f9e5cf3119a0179e5a8c3602624",
+      "configSha256": "26658963ae0591b7b67f00dc8660a7140824f76b60104de3deaf0b634c8d01a3",
+      "logSha256": "fc8da0619997ce1e12910831273eb2d2b52550d6e0103f11661bda369613f2cf"
+    },
+    {
+      "name": "mutation-no-intent",
+      "module": "ImageIntent",
+      "constants": {
+        "Bug": "no-intent",
+        "Faults": true
+      },
+      "invariants": [
+        "IntentBeforeStart"
+      ],
+      "expect": "IntentBeforeStart",
+      "traceContains": [
+        "<Post",
+        "live = \"queued\"",
+        "intent = FALSE"
+      ],
+      "exitCode": 12,
+      "matched": true,
+      "traceStates": 4,
+      "traceActions": [
+        "Initial",
+        "Arrive",
+        "Load",
+        "Post"
+      ],
+      "traceOrderMatched": true,
+      "generated": "337",
+      "distinct": "201",
+      "seconds": 0.68,
+      "command": [
+        "java",
+        "-Djava.io.tmpdir=/tmp/image-recovery-jvm-by6dgphz",
+        "-XX:+UseParallelGC",
+        "-Xmx512m",
+        "-cp",
+        "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+        "tlc2.TLC",
+        "-workers",
+        "1",
+        "-seed",
+        "1",
+        "-fp",
+        "0",
+        "-metadir",
+        "/tmp/image-recovery-jvm-by6dgphz/states",
+        "-config",
+        "ImageIntent.cfg",
+        "ImageIntent"
+      ],
+      "modelSha256": "847cd8bcdec59e29b33e845c1d5c0ac65746934d94dc68005a219d83999b58f0",
+      "configSha256": "675ad9949dc707852dc826b72f1fa5396ea5ed7ccdfbbc90d929cbf748776c27",
+      "logSha256": "0ffda26d6c82a06539bcf1b8fdb423cea7b8f3c887f809c391ce2c33a2e38cff"
+    },
+    {
+      "name": "mutation-split-start",
+      "module": "ImageIntent",
+      "constants": {
+        "Bug": "split-start",
+        "Faults": false
+      },
+      "invariants": [
+        "AtMostOnce"
+      ],
+      "expect": "AtMostOnce",
+      "traceContains": [
+        "<SplitLookup",
+        "req = <<\"won\", \"won\">>",
+        "calls = 2"
+      ],
+      "traceOrder": [
+        "SplitLookup",
+        "SplitLookup",
+        "Post",
+        "Invoke",
+        "Post",
+        "Invoke"
+      ],
+      "exitCode": 12,
+      "matched": true,
+      "traceStates": 11,
+      "traceActions": [
+        "Initial",
+        "Arrive",
+        "Load",
+        "SplitLookup",
+        "Arrive",
+        "Load",
+        "SplitLookup",
+        "Post",
+        "Invoke",
+        "Post",
+        "Invoke"
+      ],
+      "traceOrderMatched": true,
+      "generated": "585",
+      "distinct": "238",
+      "seconds": 0.7,
+      "command": [
+        "java",
+        "-Djava.io.tmpdir=/tmp/image-recovery-jvm-zojslon1",
+        "-XX:+UseParallelGC",
+        "-Xmx512m",
+        "-cp",
+        "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+        "tlc2.TLC",
+        "-workers",
+        "1",
+        "-seed",
+        "1",
+        "-fp",
+        "0",
+        "-metadir",
+        "/tmp/image-recovery-jvm-zojslon1/states",
+        "-config",
+        "ImageIntent.cfg",
+        "ImageIntent"
+      ],
+      "modelSha256": "847cd8bcdec59e29b33e845c1d5c0ac65746934d94dc68005a219d83999b58f0",
+      "configSha256": "b3833404bc2525847d543b2ef0a37ac428d588c83ee0814fd4bf47da464dc9c2",
+      "logSha256": "19b7fab557b014c0c7488c61d6414b1c7d01d756b02fce5c38512a47f1e0e3ad"
+    },
+    {
+      "name": "mutation-gc-reopen",
+      "module": "ImageIntent",
+      "constants": {
+        "Bug": "gc-reopen",
+        "Faults": true
+      },
+      "invariants": [
+        "AtMostOnce"
+      ],
+      "expect": "AtMostOnce",
+      "traceContains": [
+        "<GC",
+        "calls = 2"
+      ],
+      "traceOrder": [
+        "Invoke",
+        "GC",
+        "Post",
+        "Invoke"
+      ],
+      "exitCode": 12,
+      "matched": true,
+      "traceStates": 11,
+      "traceActions": [
+        "Initial",
+        "Arrive",
+        "Load",
+        "Post",
+        "Arrive",
+        "Load",
+        "Invoke",
+        "Unknown",
+        "GC",
+        "Post",
+        "Invoke"
+      ],
+      "traceOrderMatched": true,
+      "generated": "55626",
+      "distinct": "16388",
+      "seconds": 0.89,
+      "command": [
+        "java",
+        "-Djava.io.tmpdir=/tmp/image-recovery-jvm-nv1uk8li",
+        "-XX:+UseParallelGC",
+        "-Xmx512m",
+        "-cp",
+        "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+        "tlc2.TLC",
+        "-workers",
+        "1",
+        "-seed",
+        "1",
+        "-fp",
+        "0",
+        "-metadir",
+        "/tmp/image-recovery-jvm-nv1uk8li/states",
+        "-config",
+        "ImageIntent.cfg",
+        "ImageIntent"
+      ],
+      "modelSha256": "847cd8bcdec59e29b33e845c1d5c0ac65746934d94dc68005a219d83999b58f0",
+      "configSha256": "f9af6fbba0a32a506788433f4d40f27f39f2ba62f04ae30c5403b19324db565d",
+      "logSha256": "6fba717e50e35bd4ca2a15cace1c0c094d881a6a6761835cca4ee3bdfffb4de6"
+    },
+    {
+      "name": "mutation-unknown-repost",
+      "module": "ImageIntent",
+      "constants": {
+        "Bug": "unknown-repost",
+        "Faults": true
+      },
+      "invariants": [
+        "AtMostOnce"
+      ],
+      "expect": "AtMostOnce",
+      "traceContains": [
+        "live = \"unknown\"",
+        "calls = 2"
+      ],
+      "traceOrder": [
+        "Invoke",
+        "Unknown",
+        "Post",
+        "Invoke"
+      ],
+      "exitCode": 12,
+      "matched": true,
+      "traceStates": 10,
+      "traceActions": [
+        "Initial",
+        "Arrive",
+        "Load",
+        "Post",
+        "Arrive",
+        "Load",
+        "Invoke",
+        "Unknown",
+        "Post",
+        "Invoke"
+      ],
+      "traceOrderMatched": true,
+      "generated": "38296",
+      "distinct": "12155",
+      "seconds": 0.84,
+      "command": [
+        "java",
+        "-Djava.io.tmpdir=/tmp/image-recovery-jvm-iedks3ab",
+        "-XX:+UseParallelGC",
+        "-Xmx512m",
+        "-cp",
+        "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+        "tlc2.TLC",
+        "-workers",
+        "1",
+        "-seed",
+        "1",
+        "-fp",
+        "0",
+        "-metadir",
+        "/tmp/image-recovery-jvm-iedks3ab/states",
+        "-config",
+        "ImageIntent.cfg",
+        "ImageIntent"
+      ],
+      "modelSha256": "847cd8bcdec59e29b33e845c1d5c0ac65746934d94dc68005a219d83999b58f0",
+      "configSha256": "ae0e99cb943c34de0d3f85328289e6276449e0a35dc8252e00668b6ed8b7afe6",
+      "logSha256": "50643d613c63079e1970543164393f12a986ca00d39fce038757fe27cab83d49"
+    },
+    {
+      "name": "mutation-uncertain-repost",
+      "module": "ImageIntent",
+      "constants": {
+        "Bug": "unknown-repost",
+        "Faults": true
+      },
+      "invariants": [
+        "UncertainNeverExecutes"
+      ],
+      "expect": "UncertainNeverExecutes",
+      "traceContains": [
+        "<UncertainRegistration",
+        "calls = 1"
+      ],
+      "traceOrder": [
+        "UncertainRegistration",
+        "Post",
+        "Invoke"
+      ],
+      "exitCode": 12,
+      "matched": true,
+      "traceStates": 8,
+      "traceActions": [
+        "Initial",
+        "Arrive",
+        "Load",
+        "UncertainRegistration",
+        "Arrive",
+        "Load",
+        "Post",
+        "Invoke"
+      ],
+      "traceOrderMatched": true,
+      "generated": "14622",
+      "distinct": "5198",
+      "seconds": 0.79,
+      "command": [
+        "java",
+        "-Djava.io.tmpdir=/tmp/image-recovery-jvm-uiewehvu",
+        "-XX:+UseParallelGC",
+        "-Xmx512m",
+        "-cp",
+        "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+        "tlc2.TLC",
+        "-workers",
+        "1",
+        "-seed",
+        "1",
+        "-fp",
+        "0",
+        "-metadir",
+        "/tmp/image-recovery-jvm-uiewehvu/states",
+        "-config",
+        "ImageIntent.cfg",
+        "ImageIntent"
+      ],
+      "modelSha256": "847cd8bcdec59e29b33e845c1d5c0ac65746934d94dc68005a219d83999b58f0",
+      "configSha256": "9b5b54388d3b6e191c8cae32ef83f455561325df3c39b7620530d1b718fdb775",
+      "logSha256": "40874c5361afb626caac7499e95a6b5b1e9234df13087d44de17f64e94087595"
+    },
+    {
+      "name": "mutation-digest-binding",
+      "module": "ImageIntent",
+      "constants": {
+        "Bug": "digest",
+        "Faults": true
+      },
+      "invariants": [
+        "ContentBound"
+      ],
+      "expect": "ContentBound",
+      "traceContains": [
+        "badBinding = TRUE",
+        "<<0, 0, 0, 0, 0, 0, 1>>"
+      ],
+      "exitCode": 12,
+      "matched": true,
+      "traceStates": 7,
+      "traceActions": [
+        "Initial",
+        "Arrive",
+        "Load",
+        "Post",
+        "Arrive",
+        "Load",
+        "Post"
+      ],
+      "traceOrderMatched": true,
+      "generated": "8142",
+      "distinct": "3034",
+      "seconds": 0.75,
+      "command": [
+        "java",
+        "-Djava.io.tmpdir=/tmp/image-recovery-jvm-c_5oh2rg",
+        "-XX:+UseParallelGC",
+        "-Xmx512m",
+        "-cp",
+        "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+        "tlc2.TLC",
+        "-workers",
+        "1",
+        "-seed",
+        "1",
+        "-fp",
+        "0",
+        "-metadir",
+        "/tmp/image-recovery-jvm-c_5oh2rg/states",
+        "-config",
+        "ImageIntent.cfg",
+        "ImageIntent"
+      ],
+      "modelSha256": "847cd8bcdec59e29b33e845c1d5c0ac65746934d94dc68005a219d83999b58f0",
+      "configSha256": "9852bed9815359956b00c06ad54a2c410afcb7a703f9921e464753e5fce761c4",
+      "logSha256": "17fbd75408e23b4fd68b04f0f637c004a2b7cf804e802db9f4b5b252fb40cedf"
+    },
+    {
+      "name": "mutation-sent-downgrade",
+      "module": "ImageIntent",
+      "constants": {
+        "Bug": "sent-downgrade",
+        "Faults": true
+      },
+      "invariants": [
+        "SentSurvivesReceiptError"
+      ],
+      "expect": "SentSurvivesReceiptError",
+      "traceContains": [
+        "<ReceiptFailure",
+        "writeResult = \"receipt-error\""
+      ],
+      "exitCode": 12,
+      "matched": true,
+      "traceStates": 7,
+      "traceActions": [
+        "Initial",
+        "Arrive",
+        "Load",
+        "Post",
+        "Invoke",
+        "Ack",
+        "ReceiptFailure"
+      ],
+      "traceOrderMatched": true,
+      "generated": "7303",
+      "distinct": "2782",
+      "seconds": 0.76,
+      "command": [
+        "java",
+        "-Djava.io.tmpdir=/tmp/image-recovery-jvm-hwi1n6_0",
+        "-XX:+UseParallelGC",
+        "-Xmx512m",
+        "-cp",
+        "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+        "tlc2.TLC",
+        "-workers",
+        "1",
+        "-seed",
+        "1",
+        "-fp",
+        "0",
+        "-metadir",
+        "/tmp/image-recovery-jvm-hwi1n6_0/states",
+        "-config",
+        "ImageIntent.cfg",
+        "ImageIntent"
+      ],
+      "modelSha256": "847cd8bcdec59e29b33e845c1d5c0ac65746934d94dc68005a219d83999b58f0",
+      "configSha256": "16a1a9737a2f7fb0047222dabea26e7a47c582ad23e4716132d0357906408e24",
+      "logSha256": "28752d4188a25eb1d904d552d7cddc1ff5d4b5a7f430b73058704d65af818000"
+    },
+    {
+      "name": "mutation-context",
+      "module": "ImageRecovery",
+      "constants": {
+        "Bug": "context",
+        "Faults": true,
+        "PostBudget": 1
+      },
+      "invariants": [
+        "SafeAutoPost"
+      ],
+      "expect": "SafeAutoPost",
+      "traceContains": [
+        "<ChangeContext",
+        "<AutoPost",
+        "badPost = TRUE"
+      ],
+      "exitCode": 12,
+      "matched": true,
+      "traceStates": 5,
+      "traceActions": [
+        "Initial",
+        "Get",
+        "Apply",
+        "ChangeContext",
+        "AutoPost"
+      ],
+      "traceOrderMatched": true,
+      "generated": "778",
+      "distinct": "417",
+      "seconds": 0.71,
+      "command": [
+        "java",
+        "-Djava.io.tmpdir=/tmp/image-recovery-jvm-erf2jkpk",
+        "-XX:+UseParallelGC",
+        "-Xmx512m",
+        "-cp",
+        "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+        "tlc2.TLC",
+        "-workers",
+        "1",
+        "-seed",
+        "1",
+        "-fp",
+        "0",
+        "-metadir",
+        "/tmp/image-recovery-jvm-erf2jkpk/states",
+        "-config",
+        "ImageRecovery.cfg",
+        "ImageRecovery"
+      ],
+      "modelSha256": "8d85fddadeb8dd91e4a6ca40043a8b3de5b21f9e5cf3119a0179e5a8c3602624",
+      "configSha256": "8cf97400357e2b12d0dd69d64c43c9399e7c5a3d96843b28c00a2df8a43fd1d9",
+      "logSha256": "fd22128470d0331da1665ca46e17a8be51ec6ef2195c5c31876f16d8bdbafb75"
+    },
+    {
+      "name": "mutation-error-missing",
+      "module": "ImageRecovery",
+      "constants": {
+        "Bug": "error-missing",
+        "Faults": true,
+        "PostBudget": 1
+      },
+      "invariants": [
+        "SafeAutoPost"
+      ],
+      "expect": "SafeAutoPost",
+      "traceContains": [
+        "<GetError",
+        "answer = \"error503\"",
+        "<AutoPost"
+      ],
+      "exitCode": 12,
+      "matched": true,
+      "traceStates": 4,
+      "traceActions": [
+        "Initial",
+        "GetError",
+        "Apply",
+        "AutoPost"
+      ],
+      "traceOrderMatched": true,
+      "generated": "295",
+      "distinct": "195",
+      "seconds": 0.67,
+      "command": [
+        "java",
+        "-Djava.io.tmpdir=/tmp/image-recovery-jvm-f3vagt8i",
+        "-XX:+UseParallelGC",
+        "-Xmx512m",
+        "-cp",
+        "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+        "tlc2.TLC",
+        "-workers",
+        "1",
+        "-seed",
+        "1",
+        "-fp",
+        "0",
+        "-metadir",
+        "/tmp/image-recovery-jvm-f3vagt8i/states",
+        "-config",
+        "ImageRecovery.cfg",
+        "ImageRecovery"
+      ],
+      "modelSha256": "8d85fddadeb8dd91e4a6ca40043a8b3de5b21f9e5cf3119a0179e5a8c3602624",
+      "configSha256": "b8f9680304c0967989223154bead03e0963b738e9f0a9e7558eb183de52bac53",
+      "logSha256": "f1783bc87acbaf7f8c4b2f6646fbd4e37e59d7fbec6677a53a8d9eeaf3bbd315"
+    },
+    {
+      "name": "mutation-unknown-auto",
+      "module": "ImageRecovery",
+      "constants": {
+        "Bug": "unknown-auto",
+        "Faults": true,
+        "PostBudget": 1
+      },
+      "invariants": [
+        "SafeAutoPost"
+      ],
+      "expect": "SafeAutoPost",
+      "traceContains": [
+        "answer = \"recovered-unknown\"",
+        "<AutoPost"
+      ],
+      "exitCode": 12,
+      "matched": true,
+      "traceStates": 5,
+      "traceActions": [
+        "Initial",
+        "Crash",
+        "Get",
+        "Apply",
+        "AutoPost"
+      ],
+      "traceOrderMatched": true,
+      "generated": "1650",
+      "distinct": "922",
+      "seconds": 0.67,
+      "command": [
+        "java",
+        "-Djava.io.tmpdir=/tmp/image-recovery-jvm-vrmyvsih",
+        "-XX:+UseParallelGC",
+        "-Xmx512m",
+        "-cp",
+        "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+        "tlc2.TLC",
+        "-workers",
+        "1",
+        "-seed",
+        "1",
+        "-fp",
+        "0",
+        "-metadir",
+        "/tmp/image-recovery-jvm-vrmyvsih/states",
+        "-config",
+        "ImageRecovery.cfg",
+        "ImageRecovery"
+      ],
+      "modelSha256": "8d85fddadeb8dd91e4a6ca40043a8b3de5b21f9e5cf3119a0179e5a8c3602624",
+      "configSha256": "d42d8fada273d75762d02103baa19ba8625b8fa7bd6820551926019d0c013eda",
+      "logSha256": "d035b58dc4a0ef8dda105194082254379b2cfe1a2600ab7e9f8083e183e5267a"
+    },
+    {
+      "name": "mutation-active-repost",
+      "module": "ImageRecovery",
+      "constants": {
+        "Bug": "active-repost",
+        "Faults": false,
+        "PostBudget": 1
+      },
+      "invariants": [
+        "SafeAutoPost"
+      ],
+      "expect": "SafeAutoPost",
+      "traceContains": [
+        "answer = \"queued\"",
+        "<AutoPost"
+      ],
+      "exitCode": 12,
+      "matched": true,
+      "traceStates": 7,
+      "traceActions": [
+        "Initial",
+        "Arrive",
+        "Load",
+        "Handle",
+        "Get",
+        "Apply",
+        "AutoPost"
+      ],
+      "traceOrderMatched": true,
+      "generated": "240",
+      "distinct": "168",
+      "seconds": 0.69,
+      "command": [
+        "java",
+        "-Djava.io.tmpdir=/tmp/image-recovery-jvm-v18_ajgy",
+        "-XX:+UseParallelGC",
+        "-Xmx512m",
+        "-cp",
+        "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+        "tlc2.TLC",
+        "-workers",
+        "1",
+        "-seed",
+        "1",
+        "-fp",
+        "0",
+        "-metadir",
+        "/tmp/image-recovery-jvm-v18_ajgy/states",
+        "-config",
+        "ImageRecovery.cfg",
+        "ImageRecovery"
+      ],
+      "modelSha256": "8d85fddadeb8dd91e4a6ca40043a8b3de5b21f9e5cf3119a0179e5a8c3602624",
+      "configSha256": "cc750b1773b4fd3178f35407d3b0e392ec98f0a2ddaa806bc885a1a31b28c76e",
+      "logSha256": "8ea7219313f9b0d2088846c78bf998f22e987624d00861a781eb49d6a294a577"
+    },
+    {
+      "name": "mutation-budget",
+      "module": "ImageRecovery",
+      "constants": {
+        "Bug": "budget",
+        "Faults": true,
+        "PostBudget": 1
+      },
+      "invariants": [
+        "BudgetBound"
+      ],
+      "expect": "BudgetBound",
+      "traceContains": [
+        "posts = 2",
+        "<DropReplay"
+      ],
+      "exitCode": 12,
+      "matched": true,
+      "traceStates": 8,
+      "traceActions": [
+        "Initial",
+        "Get",
+        "Apply",
+        "AutoPost",
+        "Get",
+        "Apply",
+        "DropReplay",
+        "AutoPost"
+      ],
+      "traceOrderMatched": true,
+      "generated": "6515",
+      "distinct": "3280",
+      "seconds": 0.75,
+      "command": [
+        "java",
+        "-Djava.io.tmpdir=/tmp/image-recovery-jvm-mhnzxm7o",
+        "-XX:+UseParallelGC",
+        "-Xmx512m",
+        "-cp",
+        "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+        "tlc2.TLC",
+        "-workers",
+        "1",
+        "-seed",
+        "1",
+        "-fp",
+        "0",
+        "-metadir",
+        "/tmp/image-recovery-jvm-mhnzxm7o/states",
+        "-config",
+        "ImageRecovery.cfg",
+        "ImageRecovery"
+      ],
+      "modelSha256": "8d85fddadeb8dd91e4a6ca40043a8b3de5b21f9e5cf3119a0179e5a8c3602624",
+      "configSha256": "6af41b9c973629737addce5288acff8dc48ad17750ea23ebe3df6733a9946a14",
+      "logSha256": "b534b31a098f3fb2ee8053b1993be2b1ff86989d1a036c31dde57c2a16394aaf"
+    },
+    {
+      "name": "boundary-finite-poll-budget",
+      "module": "ImageRecovery",
+      "constants": {
+        "Bug": "finite-polls",
+        "Faults": false,
+        "PostBudget": 1
+      },
+      "spec": "HealthySpec",
+      "properties": [
+        "EventuallySent"
+      ],
+      "expect": "EventuallySent",
+      "temporalFailure": true,
+      "traceContains": [
+        "polls = 3",
+        "phase = \"stop\""
+      ],
+      "exitCode": 13,
+      "matched": true,
+      "traceStates": 15,
+      "traceActions": [
+        "Initial",
+        "Get",
+        "Apply",
+        "AutoPost",
+        "Get",
+        "Apply",
+        "Arrive",
+        "Load",
+        "Get",
+        "Handle",
+        "Apply",
+        "Invoke",
+        "Ack",
+        "Save"
+      ],
+      "traceOrderMatched": true,
+      "generated": "7,242",
+      "distinct": "3,263",
+      "seconds": 0.93,
+      "command": [
+        "java",
+        "-Djava.io.tmpdir=/tmp/image-recovery-jvm-bx7se_5w",
+        "-XX:+UseParallelGC",
+        "-Xmx512m",
+        "-cp",
+        "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+        "tlc2.TLC",
+        "-workers",
+        "1",
+        "-seed",
+        "1",
+        "-fp",
+        "0",
+        "-metadir",
+        "/tmp/image-recovery-jvm-bx7se_5w/states",
+        "-config",
+        "ImageRecovery.cfg",
+        "ImageRecovery"
+      ],
+      "modelSha256": "8d85fddadeb8dd91e4a6ca40043a8b3de5b21f9e5cf3119a0179e5a8c3602624",
+      "configSha256": "96ca75414035b4bc2f116d7414f1986a135ea9951c0be9906e31bf7315b14080",
+      "logSha256": "ca8d3427cda855f33410d8b7d3a9c788d2b16fb1b643e4f723366216153f5de4"
+    },
+    {
+      "name": "boundary-finite-transient-loss",
+      "module": "ImageRecovery",
+      "constants": {
+        "Bug": "none",
+        "Faults": true,
+        "PostBudget": 1
+      },
+      "spec": "ExhaustionSpec",
+      "properties": [
+        "EventuallySent"
+      ],
+      "expect": "EventuallySent",
+      "temporalFailure": true,
+      "traceContains": [
+        "<DropReplay",
+        "posts = 1",
+        "req = <<\"lost\", \"lost\">>"
+      ],
+      "exitCode": 13,
+      "matched": true,
+      "traceStates": 9,
+      "traceActions": [
+        "Initial",
+        "Get",
+        "Apply",
+        "AutoPost",
+        "Get",
+        "Apply",
+        "DropReplay",
+        "Get",
+        "Apply"
+      ],
+      "traceOrderMatched": true,
+      "generated": "237",
+      "distinct": "121",
+      "seconds": 0.71,
+      "command": [
+        "java",
+        "-Djava.io.tmpdir=/tmp/image-recovery-jvm-flhplsnb",
+        "-XX:+UseParallelGC",
+        "-Xmx512m",
+        "-cp",
+        "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+        "tlc2.TLC",
+        "-workers",
+        "1",
+        "-seed",
+        "1",
+        "-fp",
+        "0",
+        "-metadir",
+        "/tmp/image-recovery-jvm-flhplsnb/states",
+        "-config",
+        "ImageRecovery.cfg",
+        "ImageRecovery"
+      ],
+      "modelSha256": "8d85fddadeb8dd91e4a6ca40043a8b3de5b21f9e5cf3119a0179e5a8c3602624",
+      "configSha256": "6c3b830b9589c5a0782661c21ffa85a531c2ea3ccdd507e500f4e096762dee6c",
+      "logSha256": "993b9e216c6b3cfcdf87042ac1a34fe8497698382f6122389834b2776e41467d"
+    },
+    {
+      "name": "witness-concurrent-loads",
+      "module": "ImageIntent",
+      "constants": {
+        "Bug": "none",
+        "Faults": true
+      },
+      "invariants": [
+        "WConcurrent"
+      ],
+      "expect": "WConcurrent",
+      "traceContains": [
+        "req = <<\"ready\", \"ready\">>"
+      ],
+      "exitCode": 12,
+      "matched": true,
+      "traceStates": 5,
+      "traceActions": [
+        "Initial",
+        "Arrive",
+        "Load",
+        "Arrive",
+        "Load"
+      ],
+      "traceOrderMatched": true,
+      "generated": "1200",
+      "distinct": "563",
+      "seconds": 0.69,
+      "command": [
+        "java",
+        "-Djava.io.tmpdir=/tmp/image-recovery-jvm-x_r2oyv4",
+        "-XX:+UseParallelGC",
+        "-Xmx512m",
+        "-cp",
+        "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+        "tlc2.TLC",
+        "-workers",
+        "1",
+        "-seed",
+        "1",
+        "-fp",
+        "0",
+        "-metadir",
+        "/tmp/image-recovery-jvm-x_r2oyv4/states",
+        "-config",
+        "ImageIntent.cfg",
+        "ImageIntent"
+      ],
+      "modelSha256": "847cd8bcdec59e29b33e845c1d5c0ac65746934d94dc68005a219d83999b58f0",
+      "configSha256": "ad119c7d07cd30bc85046427b19512a0fea7349fc2c607e6293641948cadf500",
+      "logSha256": "702a760ce94b4ad065c991a9be12193c9895a0f865b6e219e40549416400f5ee"
+    },
+    {
+      "name": "witness-crash-unknown",
+      "module": "ImageIntent",
+      "constants": {
+        "Bug": "none",
+        "Faults": true
+      },
+      "invariants": [
+        "WCrashUnknown"
+      ],
+      "expect": "WCrashUnknown",
+      "traceContains": [
+        "<Crash",
+        "readResult = \"recovered-unknown\"",
+        "calls = 1"
+      ],
+      "exitCode": 12,
+      "matched": true,
+      "traceStates": 7,
+      "traceActions": [
+        "Initial",
+        "Arrive",
+        "Load",
+        "Post",
+        "Invoke",
+        "Crash",
+        "Get"
+      ],
+      "traceOrderMatched": true,
+      "generated": "7313",
+      "distinct": "2789",
+      "seconds": 0.77,
+      "command": [
+        "java",
+        "-Djava.io.tmpdir=/tmp/image-recovery-jvm-a6zv5a3m",
+        "-XX:+UseParallelGC",
+        "-Xmx512m",
+        "-cp",
+        "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+        "tlc2.TLC",
+        "-workers",
+        "1",
+        "-seed",
+        "1",
+        "-fp",
+        "0",
+        "-metadir",
+        "/tmp/image-recovery-jvm-a6zv5a3m/states",
+        "-config",
+        "ImageIntent.cfg",
+        "ImageIntent"
+      ],
+      "modelSha256": "847cd8bcdec59e29b33e845c1d5c0ac65746934d94dc68005a219d83999b58f0",
+      "configSha256": "8819c33417c79603b2f50cf41ef7cab9862878581aabc434a46bcf41d188fcc9",
+      "logSha256": "e1c1520a18f937e06d93256dfa048ec0c0fcc7b3f1ecc9b9d274bce59eac6922"
+    },
+    {
+      "name": "witness-sent-receipt-failure",
+      "module": "ImageIntent",
+      "constants": {
+        "Bug": "none",
+        "Faults": true
+      },
+      "invariants": [
+        "WSentWriteFailure"
+      ],
+      "expect": "WSentWriteFailure",
+      "traceContains": [
+        "<ReceiptFailure",
+        "readResult = \"sent\""
+      ],
+      "exitCode": 12,
+      "matched": true,
+      "traceStates": 8,
+      "traceActions": [
+        "Initial",
+        "Arrive",
+        "Load",
+        "Post",
+        "Invoke",
+        "Ack",
+        "ReceiptFailure",
+        "Get"
+      ],
+      "traceOrderMatched": true,
+      "generated": "14404",
+      "distinct": "5129",
+      "seconds": 0.82,
+      "command": [
+        "java",
+        "-Djava.io.tmpdir=/tmp/image-recovery-jvm-mui2cf0b",
+        "-XX:+UseParallelGC",
+        "-Xmx512m",
+        "-cp",
+        "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+        "tlc2.TLC",
+        "-workers",
+        "1",
+        "-seed",
+        "1",
+        "-fp",
+        "0",
+        "-metadir",
+        "/tmp/image-recovery-jvm-mui2cf0b/states",
+        "-config",
+        "ImageIntent.cfg",
+        "ImageIntent"
+      ],
+      "modelSha256": "847cd8bcdec59e29b33e845c1d5c0ac65746934d94dc68005a219d83999b58f0",
+      "configSha256": "9c877a99e6a3c99a36d3848a1213327ab905cd662b035f3f3b546ca2d686b63f",
+      "logSha256": "dde9159bff2eeed8f4c697c146e61da7e5b6333ee78e8c8611b842b09dbb02f8"
+    },
+    {
+      "name": "witness-durable-sent",
+      "module": "ImageIntent",
+      "constants": {
+        "Bug": "none",
+        "Faults": true
+      },
+      "invariants": [
+        "WDurableSent"
+      ],
+      "expect": "WDurableSent",
+      "traceContains": [
+        "<SaveReceipt",
+        "<Crash",
+        "readResult = \"sent\""
+      ],
+      "traceOrder": [
+        "Ack",
+        "SaveReceipt",
+        "Crash",
+        "Get"
+      ],
+      "exitCode": 12,
+      "matched": true,
+      "traceStates": 9,
+      "traceActions": [
+        "Initial",
+        "Arrive",
+        "Load",
+        "Post",
+        "Invoke",
+        "Ack",
+        "SaveReceipt",
+        "Crash",
+        "Get"
+      ],
+      "traceOrderMatched": true,
+      "generated": "24793",
+      "distinct": "8364",
+      "seconds": 0.9,
+      "command": [
+        "java",
+        "-Djava.io.tmpdir=/tmp/image-recovery-jvm-09z5dkny",
+        "-XX:+UseParallelGC",
+        "-Xmx512m",
+        "-cp",
+        "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+        "tlc2.TLC",
+        "-workers",
+        "1",
+        "-seed",
+        "1",
+        "-fp",
+        "0",
+        "-metadir",
+        "/tmp/image-recovery-jvm-09z5dkny/states",
+        "-config",
+        "ImageIntent.cfg",
+        "ImageIntent"
+      ],
+      "modelSha256": "847cd8bcdec59e29b33e845c1d5c0ac65746934d94dc68005a219d83999b58f0",
+      "configSha256": "dd4508f4002979983bdb5c5d703ac3a5cf5f47a6195ab1c0948a8f91ccb3dcb7",
+      "logSha256": "e3c446a1d28b25f368551cea18aacd84be1abbd0d5b416ecd52742a609d2df9c"
+    },
+    {
+      "name": "witness-registration-uncertain",
+      "module": "ImageIntent",
+      "constants": {
+        "Bug": "none",
+        "Faults": true
+      },
+      "invariants": [
+        "WRegisterUnknown"
+      ],
+      "expect": "WRegisterUnknown",
+      "traceContains": [
+        "<UncertainRegistration",
+        "calls = 0",
+        "readResult = \"recovered-unknown\""
+      ],
+      "exitCode": 12,
+      "matched": true,
+      "traceStates": 5,
+      "traceActions": [
+        "Initial",
+        "Arrive",
+        "Load",
+        "UncertainRegistration",
+        "Get"
+      ],
+      "traceOrderMatched": true,
+      "generated": "1194",
+      "distinct": "561",
+      "seconds": 0.92,
+      "command": [
+        "java",
+        "-Djava.io.tmpdir=/tmp/image-recovery-jvm-ff1h_1d4",
+        "-XX:+UseParallelGC",
+        "-Xmx512m",
+        "-cp",
+        "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+        "tlc2.TLC",
+        "-workers",
+        "1",
+        "-seed",
+        "1",
+        "-fp",
+        "0",
+        "-metadir",
+        "/tmp/image-recovery-jvm-ff1h_1d4/states",
+        "-config",
+        "ImageIntent.cfg",
+        "ImageIntent"
+      ],
+      "modelSha256": "847cd8bcdec59e29b33e845c1d5c0ac65746934d94dc68005a219d83999b58f0",
+      "configSha256": "555fa307f387542cdcaa4e6a5d376000482ccc5702bde06af9a797c16a42511f",
+      "logSha256": "0488dca1cee81cb64ae959422e39a09ed8cd04e2479469789450ca720d24b8bf"
+    },
+    {
+      "name": "witness-read-error-not-missing",
+      "module": "ImageIntent",
+      "constants": {
+        "Bug": "none",
+        "Faults": true
+      },
+      "invariants": [
+        "WReadError"
+      ],
+      "expect": "WReadError",
+      "traceContains": [
+        "snapshot = \"missing404\"",
+        "readResult = \"error503\""
+      ],
+      "exitCode": 12,
+      "matched": true,
+      "traceStates": 3,
+      "traceActions": [
+        "Initial",
+        "Get",
+        "ReadError"
+      ],
+      "traceOrderMatched": true,
+      "generated": "79",
+      "distinct": "73",
+      "seconds": 0.78,
+      "command": [
+        "java",
+        "-Djava.io.tmpdir=/tmp/image-recovery-jvm-i5brp41_",
+        "-XX:+UseParallelGC",
+        "-Xmx512m",
+        "-cp",
+        "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+        "tlc2.TLC",
+        "-workers",
+        "1",
+        "-seed",
+        "1",
+        "-fp",
+        "0",
+        "-metadir",
+        "/tmp/image-recovery-jvm-i5brp41_/states",
+        "-config",
+        "ImageIntent.cfg",
+        "ImageIntent"
+      ],
+      "modelSha256": "847cd8bcdec59e29b33e845c1d5c0ac65746934d94dc68005a219d83999b58f0",
+      "configSha256": "c1e99775c47f32fe58140e94ff11e2452dea3f2acbb2ca0955139b6aef07aae8",
+      "logSha256": "4a621fe778351abb924293b06513e3461ce3e529670c5e695b9a656c91097604"
+    },
+    {
+      "name": "witness-registration-failed",
+      "module": "ImageIntent",
+      "constants": {
+        "Bug": "none",
+        "Faults": true
+      },
+      "invariants": [
+        "WWriteFailure"
+      ],
+      "expect": "WWriteFailure",
+      "traceContains": [
+        "<WriteFailure",
+        "calls = 0",
+        "intent = FALSE"
+      ],
+      "exitCode": 12,
+      "matched": true,
+      "traceStates": 4,
+      "traceActions": [
+        "Initial",
+        "Arrive",
+        "Load",
+        "WriteFailure"
+      ],
+      "traceOrderMatched": true,
+      "generated": "339",
+      "distinct": "203",
+      "seconds": 0.68,
+      "command": [
+        "java",
+        "-Djava.io.tmpdir=/tmp/image-recovery-jvm-gcu987fl",
+        "-XX:+UseParallelGC",
+        "-Xmx512m",
+        "-cp",
+        "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+        "tlc2.TLC",
+        "-workers",
+        "1",
+        "-seed",
+        "1",
+        "-fp",
+        "0",
+        "-metadir",
+        "/tmp/image-recovery-jvm-gcu987fl/states",
+        "-config",
+        "ImageIntent.cfg",
+        "ImageIntent"
+      ],
+      "modelSha256": "847cd8bcdec59e29b33e845c1d5c0ac65746934d94dc68005a219d83999b58f0",
+      "configSha256": "03a78d24f0482759f6ebb2173bc67aece55b841ca51f586906b5f20dafd5837f",
+      "logSha256": "a36473b40682789cb984f9e1bef508054e2252b89189a5f80764e769df7d36e0"
+    },
+    {
+      "name": "witness-gc-unknown",
+      "module": "ImageIntent",
+      "constants": {
+        "Bug": "none",
+        "Faults": true
+      },
+      "invariants": [
+        "WGCUnknown"
+      ],
+      "expect": "WGCUnknown",
+      "traceContains": [
+        "<GC",
+        "readResult = \"recovered-unknown\"",
+        "intent = TRUE"
+      ],
+      "exitCode": 12,
+      "matched": true,
+      "traceStates": 8,
+      "traceActions": [
+        "Initial",
+        "Arrive",
+        "Load",
+        "Post",
+        "Invoke",
+        "Unknown",
+        "GC",
+        "Get"
+      ],
+      "traceOrderMatched": true,
+      "generated": "14420",
+      "distinct": "5133",
+      "seconds": 0.81,
+      "command": [
+        "java",
+        "-Djava.io.tmpdir=/tmp/image-recovery-jvm-zp3wtoqy",
+        "-XX:+UseParallelGC",
+        "-Xmx512m",
+        "-cp",
+        "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+        "tlc2.TLC",
+        "-workers",
+        "1",
+        "-seed",
+        "1",
+        "-fp",
+        "0",
+        "-metadir",
+        "/tmp/image-recovery-jvm-zp3wtoqy/states",
+        "-config",
+        "ImageIntent.cfg",
+        "ImageIntent"
+      ],
+      "modelSha256": "847cd8bcdec59e29b33e845c1d5c0ac65746934d94dc68005a219d83999b58f0",
+      "configSha256": "b56e025f2acb3d71548eef6d14c3a0d6faded2d8d8ef0c4c6c31a7caee254cdf",
+      "logSha256": "693ad6703b2352629b5503f27a359532d8cee1048962badb8156907210b9f438"
+    },
+    {
+      "name": "witness-not-received-recovered",
+      "module": "ImageRecovery",
+      "constants": {
+        "Bug": "none",
+        "Faults": false,
+        "PostBudget": 1
+      },
+      "invariants": [
+        "WLostRecovered"
+      ],
+      "expect": "WLostRecovered",
+      "traceContains": [
+        "origin = \"not-received\"",
+        "<AutoPost",
+        "phase = \"sent\""
+      ],
+      "exitCode": 12,
+      "matched": true,
+      "traceStates": 11,
+      "traceActions": [
+        "Initial",
+        "Get",
+        "Apply",
+        "AutoPost",
+        "Arrive",
+        "Load",
+        "Handle",
+        "Invoke",
+        "Ack",
+        "Get",
+        "Apply"
+      ],
+      "traceOrderMatched": true,
+      "generated": "1353",
+      "distinct": "762",
+      "seconds": 0.72,
+      "command": [
+        "java",
+        "-Djava.io.tmpdir=/tmp/image-recovery-jvm-16e3c32n",
+        "-XX:+UseParallelGC",
+        "-Xmx512m",
+        "-cp",
+        "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+        "tlc2.TLC",
+        "-workers",
+        "1",
+        "-seed",
+        "1",
+        "-fp",
+        "0",
+        "-metadir",
+        "/tmp/image-recovery-jvm-16e3c32n/states",
+        "-config",
+        "ImageRecovery.cfg",
+        "ImageRecovery"
+      ],
+      "modelSha256": "8d85fddadeb8dd91e4a6ca40043a8b3de5b21f9e5cf3119a0179e5a8c3602624",
+      "configSha256": "ee013f4d550686a45a77edb1207ddc1915c4b71c3fab8e13c1ca0470db404492",
+      "logSha256": "958a1f18cdec722dbac482aabf8c0e9766a530630e1a00cfaf63fa2cab060659"
+    },
+    {
+      "name": "witness-lost-reply-recovered",
+      "module": "ImageRecovery",
+      "constants": {
+        "Bug": "none",
+        "Faults": false,
+        "PostBudget": 1
+      },
+      "invariants": [
+        "WReplyRecovered"
+      ],
+      "expect": "WReplyRecovered",
+      "traceContains": [
+        "origin = \"lost-reply\"",
+        "<LoseReply",
+        "posts = 0",
+        "phase = \"sent\""
+      ],
+      "exitCode": 12,
+      "matched": true,
+      "traceStates": 9,
+      "traceActions": [
+        "Initial",
+        "Arrive",
+        "Load",
+        "Handle",
+        "LoseReply",
+        "Invoke",
+        "Ack",
+        "Get",
+        "Apply"
+      ],
+      "traceOrderMatched": true,
+      "generated": "844",
+      "distinct": "488",
+      "seconds": 0.71,
+      "command": [
+        "java",
+        "-Djava.io.tmpdir=/tmp/image-recovery-jvm-8dss8gnn",
+        "-XX:+UseParallelGC",
+        "-Xmx512m",
+        "-cp",
+        "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+        "tlc2.TLC",
+        "-workers",
+        "1",
+        "-seed",
+        "1",
+        "-fp",
+        "0",
+        "-metadir",
+        "/tmp/image-recovery-jvm-8dss8gnn/states",
+        "-config",
+        "ImageRecovery.cfg",
+        "ImageRecovery"
+      ],
+      "modelSha256": "8d85fddadeb8dd91e4a6ca40043a8b3de5b21f9e5cf3119a0179e5a8c3602624",
+      "configSha256": "d660d73705f511ee17133d03fc31970dbde0bcf3b459107fd81a11f966b465ca",
+      "logSha256": "0452aa1c5ef37c4d14f114bc877b57476907052a8f3c58b9c85bb3a99dcb00fc"
+    },
+    {
+      "name": "witness-early-missing-concurrent",
+      "module": "ImageRecovery",
+      "constants": {
+        "Bug": "none",
+        "Faults": false,
+        "PostBudget": 1
+      },
+      "invariants": [
+        "WEarlyMissingConcurrent"
+      ],
+      "expect": "WEarlyMissingConcurrent",
+      "traceContains": [
+        "answer = \"missing410\"",
+        "earlyMissing = TRUE",
+        "concurrent = TRUE",
+        "phase = \"sent\""
+      ],
+      "exitCode": 12,
+      "matched": true,
+      "traceStates": 13,
+      "traceActions": [
+        "Initial",
+        "Arrive",
+        "Load",
+        "Get",
+        "Apply",
+        "AutoPost",
+        "Arrive",
+        "Load",
+        "Handle",
+        "Invoke",
+        "Ack",
+        "Get",
+        "Apply"
+      ],
+      "traceOrderMatched": true,
+      "generated": "3958",
+      "distinct": "2000",
+      "seconds": 0.7,
+      "command": [
+        "java",
+        "-Djava.io.tmpdir=/tmp/image-recovery-jvm-1nux_dqo",
+        "-XX:+UseParallelGC",
+        "-Xmx512m",
+        "-cp",
+        "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+        "tlc2.TLC",
+        "-workers",
+        "1",
+        "-seed",
+        "1",
+        "-fp",
+        "0",
+        "-metadir",
+        "/tmp/image-recovery-jvm-1nux_dqo/states",
+        "-config",
+        "ImageRecovery.cfg",
+        "ImageRecovery"
+      ],
+      "modelSha256": "8d85fddadeb8dd91e4a6ca40043a8b3de5b21f9e5cf3119a0179e5a8c3602624",
+      "configSha256": "c3823ce2d53ca3dda62ff6148cdffc4b0f5989f234aa9d94d6abeef60d7c48c1",
+      "logSha256": "f83968e481038f9ff4ceb0b25e0f6421866466072a79502e5ba47b7feda33d78"
+    },
+    {
+      "name": "witness-prepared-recovered",
+      "module": "ImageRecovery",
+      "constants": {
+        "Bug": "none",
+        "Faults": false,
+        "PostBudget": 1
+      },
+      "invariants": [
+        "WPreparedRecovered"
+      ],
+      "expect": "WPreparedRecovered",
+      "traceContains": [
+        "origin = \"prepared\"",
+        "<AutoPost",
+        "phase = \"sent\""
+      ],
+      "exitCode": 12,
+      "matched": true,
+      "traceStates": 11,
+      "traceActions": [
+        "Initial",
+        "Get",
+        "Apply",
+        "AutoPost",
+        "Arrive",
+        "Load",
+        "Handle",
+        "Invoke",
+        "Ack",
+        "Get",
+        "Apply"
+      ],
+      "traceOrderMatched": true,
+      "generated": "2039",
+      "distinct": "1114",
+      "seconds": 0.69,
+      "command": [
+        "java",
+        "-Djava.io.tmpdir=/tmp/image-recovery-jvm-39opmqe3",
+        "-XX:+UseParallelGC",
+        "-Xmx512m",
+        "-cp",
+        "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+        "tlc2.TLC",
+        "-workers",
+        "1",
+        "-seed",
+        "1",
+        "-fp",
+        "0",
+        "-metadir",
+        "/tmp/image-recovery-jvm-39opmqe3/states",
+        "-config",
+        "ImageRecovery.cfg",
+        "ImageRecovery"
+      ],
+      "modelSha256": "8d85fddadeb8dd91e4a6ca40043a8b3de5b21f9e5cf3119a0179e5a8c3602624",
+      "configSha256": "93b3d0345a7f5b7feca14cb2a901e0684dc97997f846c06b9a70fa232d603993",
+      "logSha256": "c3f87401e65c4a625cdd867a0fc7c6ff8618c1dc5e0e2e46992e38456356bd21"
+    },
+    {
+      "name": "witness-recovered-unknown-stop",
+      "module": "ImageRecovery",
+      "constants": {
+        "Bug": "none",
+        "Faults": true,
+        "PostBudget": 1
+      },
+      "invariants": [
+        "WUnknownStops"
+      ],
+      "expect": "WUnknownStops",
+      "traceContains": [
+        "answer = \"recovered-unknown\"",
+        "phase = \"stop\"",
+        "calls = 1"
+      ],
+      "exitCode": 12,
+      "matched": true,
+      "traceStates": 8,
+      "traceActions": [
+        "Initial",
+        "Arrive",
+        "Load",
+        "Handle",
+        "Invoke",
+        "Crash",
+        "Get",
+        "Apply"
+      ],
+      "traceOrderMatched": true,
+      "generated": "8277",
+      "distinct": "4080",
+      "seconds": 0.77,
+      "command": [
+        "java",
+        "-Djava.io.tmpdir=/tmp/image-recovery-jvm-d5emy4jc",
+        "-XX:+UseParallelGC",
+        "-Xmx512m",
+        "-cp",
+        "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+        "tlc2.TLC",
+        "-workers",
+        "1",
+        "-seed",
+        "1",
+        "-fp",
+        "0",
+        "-metadir",
+        "/tmp/image-recovery-jvm-d5emy4jc/states",
+        "-config",
+        "ImageRecovery.cfg",
+        "ImageRecovery"
+      ],
+      "modelSha256": "8d85fddadeb8dd91e4a6ca40043a8b3de5b21f9e5cf3119a0179e5a8c3602624",
+      "configSha256": "bb48de26860a57cefcb0aee400e226df7b73fb6935e3b455841a58b256ef30de",
+      "logSha256": "b4a86deb878675794686d4c03f8d420d7a52bd1e136967a21bde3d1d554cff0b"
+    },
+    {
+      "name": "witness-context-stop",
+      "module": "ImageRecovery",
+      "constants": {
+        "Bug": "none",
+        "Faults": true,
+        "PostBudget": 1
+      },
+      "invariants": [
+        "WContextStops"
+      ],
+      "expect": "WContextStops",
+      "traceContains": [
+        "<ChangeContext",
+        "<StopChanged",
+        "phase = \"stop\"",
+        "posts = 0"
+      ],
+      "traceOrder": [
+        "Get",
+        "Apply",
+        "ChangeContext",
+        "StopChanged"
+      ],
+      "exitCode": 12,
+      "matched": true,
+      "traceStates": 5,
+      "traceActions": [
+        "Initial",
+        "Get",
+        "Apply",
+        "ChangeContext",
+        "StopChanged"
+      ],
+      "traceOrderMatched": true,
+      "generated": "772",
+      "distinct": "456",
+      "seconds": 0.69,
+      "command": [
+        "java",
+        "-Djava.io.tmpdir=/tmp/image-recovery-jvm-enlrpulb",
+        "-XX:+UseParallelGC",
+        "-Xmx512m",
+        "-cp",
+        "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+        "tlc2.TLC",
+        "-workers",
+        "1",
+        "-seed",
+        "1",
+        "-fp",
+        "0",
+        "-metadir",
+        "/tmp/image-recovery-jvm-enlrpulb/states",
+        "-config",
+        "ImageRecovery.cfg",
+        "ImageRecovery"
+      ],
+      "modelSha256": "8d85fddadeb8dd91e4a6ca40043a8b3de5b21f9e5cf3119a0179e5a8c3602624",
+      "configSha256": "a9576535170223a483ed7910c94b9af5a0a0c1c1162433e00b417cc45cabab57",
+      "logSha256": "392e81b08b1e3fa8ff4b71f5d13e8c95325de41e98306f823169e98ec962101f"
+    }
+  ],
+  "gitHead": "ad86aea265a387d435201b9968ec4ce973e693ae",
+  "javaVersion": "openjdk version \"21.0.13.1\" 2026-11-17\nOpenJDK Runtime Environment (build 21.0.13.1+2)\nOpenJDK 64-Bit Server VM (build 21.0.13.1+2, mixed mode, sharing)\n",
+  "scope": "finite abstract protocol only; no product execution"
+}

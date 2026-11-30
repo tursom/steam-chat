@@ -1,0 +1,46 @@
+{
+  "name": "fault-recovery",
+  "module": "ImageRecovery",
+  "constants": {
+    "Bug": "none",
+    "Faults": true,
+    "PostBudget": 1
+  },
+  "invariants": [
+    "AtMostOnce",
+    "SafeAutoPost",
+    "BudgetBound",
+    "ConfirmedSent"
+  ],
+  "exitCode": 0,
+  "matched": true,
+  "traceStates": 0,
+  "traceActions": [],
+  "traceOrderMatched": true,
+  "generated": "1207199",
+  "distinct": "352434",
+  "seconds": 2.59,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/image-recovery-jvm-45g58ppz",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/image-recovery-jvm-45g58ppz/states",
+    "-config",
+    "ImageRecovery.cfg",
+    "ImageRecovery"
+  ],
+  "modelSha256": "8d85fddadeb8dd91e4a6ca40043a8b3de5b21f9e5cf3119a0179e5a8c3602624",
+  "configSha256": "26658963ae0591b7b67f00dc8660a7140824f76b60104de3deaf0b634c8d01a3",
+  "logSha256": "fc8da0619997ce1e12910831273eb2d2b52550d6e0103f11661bda369613f2cf"
+}

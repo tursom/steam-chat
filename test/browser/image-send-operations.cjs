@@ -137,7 +137,7 @@ async function run(browser, width) {
     assert.equal(commits, commitCount);
     await page.route(`**/api/send-operations/${created[3]}`, route => route.fulfill({ status: 410, json: { error: 'State lost' } }));
     const startedBeforeReload = starts.length; await page.reload();
-    await row(created[3]).getByText('原发送状态已失效，请检查聊天记录。').waitFor();
+    await row(created[3]).getByText('暂时无法查询发送结果，连接恢复后会继续核对。').waitFor();
     assert.equal(starts.length, startedBeforeReload);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
 

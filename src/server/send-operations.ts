@@ -20,6 +20,7 @@ type Operation = {
   phase: ImageUploadPhase; attempts: number; totalAttempts: number; nextRetryAt: number; deadline: number;
   createdAt: number; expiresAt: number; error?: string; retryable: boolean; item?: HistoryItem;
   buffer?: Buffer; digest?: string; running: boolean; refreshed: boolean; stopped: boolean;
+  receiptPending?: boolean;
   controller?: AbortController; authorize: () => boolean;
   previousOperationId?: string; replacementId?: string;
   transports: number; releaseRequested: boolean;
@@ -30,6 +31,7 @@ export type SendOperationOptions = {
     authorize: () => void; phase: (phase: ImageUploadPhase) => void; transport: (pending: Promise<unknown>) => void }) => Promise<HistoryItem>;
   refreshWebSession: () => Promise<unknown>;
   onChange?: (owner: SendOwner, operation: SendOperationView) => void;
+  reserveIntent?: (owner: SendOwner, view: SendOperationView, digest: string) => void;
   saveReceipt?: (owner: SendOwner, operation: SendOperationView, digest: string) => Promise<void>;
   onReceiptError?: (error: unknown, operationId: string) => void;
   // Timing and limits are injectable for deterministic local verification.
@@ -184,7 +186,8 @@ export class SendOperations {
   }
   start(id: string, owner: SendOwner, buffer: Buffer) {
     this.cleanup(); const op = this.find(id, owner);
-    const digest = createHash('sha256').update(buffer).digest('hex');
+    const payload = Buffer.from(buffer);
+    const digest = createHash('sha256').update(payload).digest('hex');
     if (op.digest) {
       if (op.digest !== digest) throw fault('同一发送任务不能更换图片。');
       return this.view(op);
@@ -196,7 +199,10 @@ export class SendOperations {
     const userBytes = all.filter(item => item.owner.userId === owner.userId).reduce((sum, item) => sum + (item.buffer?.length || 0), 0);
     if (bytes + buffer.length > (this.options.maxBytes ?? 128 * 1024 * 1024)
       || userBytes + buffer.length > (this.options.userBytes ?? 32 * 1024 * 1024)) throw fault('待发送图片占用已达上限，请稍后重试。', 429);
-    op.buffer = Buffer.from(buffer); op.digest = digest;
+    // This synchronous barrier must finish before publishing bytes or queueing.
+    // Copies prevent the hook from rewriting the operation's owner or metadata.
+    this.options.reserveIntent?.({ ...op.owner }, this.view(op), digest);
+    op.buffer = payload; op.digest = digest;
     this.newRound(op);
     return this.view(op);
   }
@@ -253,7 +259,7 @@ export class SendOperations {
       }
     }
     for (const [id, op] of this.operations) {
-      if (op.running || op.transports || active(op.state) || op.expiresAt > now) continue;
+      if (op.running || op.transports || op.receiptPending || active(op.state) || op.expiresAt > now) continue;
       if (op.buffer) { this.release(op); op.retryable = false; op.error = '原图已过期，请重新选择图片。'; this.touch(op); }
       else if (!op.batch || op.batch.finished) this.operations.delete(id);
     }
@@ -341,12 +347,16 @@ export class SendOperations {
       if (op.state === 'cancelled' || (op.batch?.expired && op.state === 'failed')) return;
       // A confirmed send must never be retried because its local receipt failed.
       // Keep the running task pinned until persistence settles, including shutdown.
+      op.receiptPending = Boolean(this.options.saveReceipt);
       try {
         await this.options.saveReceipt?.(op.owner, { ...this.view(op), state: 'sent', item,
           version: op.version + 1, retryable: false, hasImage: false, error: undefined,
           nextRetryAt: 0, waitingForOperationId: undefined,
           expiresAt: Date.now() + (this.options.resultMs ?? 3600000) }, op.digest!);
+        op.receiptPending = false;
       } catch (error) {
+        // Keep the acknowledged item for this process if no durable proof was
+        // published. Ordinary result GC cannot turn known success into unknown.
         try { this.options.onReceiptError?.(error, op.id); } catch { /* Logging cannot replay a send. */ }
       }
       op.item = item; op.state = 'sent'; op.retryable = false; op.error = undefined; this.release(op); this.touch(op);

@@ -1,0 +1,61 @@
+{
+  "name": "witness-prepared-recovered",
+  "module": "ImageRecovery",
+  "constants": {
+    "Bug": "none",
+    "Faults": false,
+    "PostBudget": 1
+  },
+  "invariants": [
+    "WPreparedRecovered"
+  ],
+  "expect": "WPreparedRecovered",
+  "traceContains": [
+    "origin = \"prepared\"",
+    "<AutoPost",
+    "phase = \"sent\""
+  ],
+  "exitCode": 12,
+  "matched": true,
+  "traceStates": 11,
+  "traceActions": [
+    "Initial",
+    "Get",
+    "Apply",
+    "AutoPost",
+    "Arrive",
+    "Load",
+    "Handle",
+    "Invoke",
+    "Ack",
+    "Get",
+    "Apply"
+  ],
+  "traceOrderMatched": true,
+  "generated": "2039",
+  "distinct": "1114",
+  "seconds": 0.69,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/image-recovery-jvm-39opmqe3",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/image-recovery-jvm-39opmqe3/states",
+    "-config",
+    "ImageRecovery.cfg",
+    "ImageRecovery"
+  ],
+  "modelSha256": "8d85fddadeb8dd91e4a6ca40043a8b3de5b21f9e5cf3119a0179e5a8c3602624",
+  "configSha256": "93b3d0345a7f5b7feca14cb2a901e0684dc97997f846c06b9a70fa232d603993",
+  "logSha256": "c3f87401e65c4a625cdd867a0fc7c6ff8618c1dc5e0e2e46992e38456356bd21"
+}

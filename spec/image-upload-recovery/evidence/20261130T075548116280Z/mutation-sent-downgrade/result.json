@@ -1,0 +1,55 @@
+{
+  "name": "mutation-sent-downgrade",
+  "module": "ImageIntent",
+  "constants": {
+    "Bug": "sent-downgrade",
+    "Faults": true
+  },
+  "invariants": [
+    "SentSurvivesReceiptError"
+  ],
+  "expect": "SentSurvivesReceiptError",
+  "traceContains": [
+    "<ReceiptFailure",
+    "writeResult = \"receipt-error\""
+  ],
+  "exitCode": 12,
+  "matched": true,
+  "traceStates": 7,
+  "traceActions": [
+    "Initial",
+    "Arrive",
+    "Load",
+    "Post",
+    "Invoke",
+    "Ack",
+    "ReceiptFailure"
+  ],
+  "traceOrderMatched": true,
+  "generated": "7303",
+  "distinct": "2782",
+  "seconds": 0.76,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/image-recovery-jvm-hwi1n6_0",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/image-recovery-jvm-hwi1n6_0/states",
+    "-config",
+    "ImageIntent.cfg",
+    "ImageIntent"
+  ],
+  "modelSha256": "847cd8bcdec59e29b33e845c1d5c0ac65746934d94dc68005a219d83999b58f0",
+  "configSha256": "16a1a9737a2f7fb0047222dabea26e7a47c582ad23e4716132d0357906408e24",
+  "logSha256": "28752d4188a25eb1d904d552d7cddc1ff5d4b5a7f430b73058704d65af818000"
+}

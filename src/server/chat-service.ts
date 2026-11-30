@@ -28,8 +28,9 @@ import type {
 import type { SteamFriendMessageEvent, SteamFriendMessageEventUser } from '../steam/friend-message-events';
 import { errorCode, errorMessage, isRecord } from '../types';
 import { sendSteamImage, sendSteamImageAttempt } from './image-upload';
-import { SendOperations, SendOperationOptions, SendOwner } from './send-operations';
+import { SendOperations, SendOperationOptions, SendOperationView, SendOwner } from './send-operations';
 import { SendReceipts } from './send-receipts';
+import { ImageSendIntents, ImageSendIntent, assertImageSendIntentBinding } from './image-send-intents';
 import { TextSendStore } from './text-send-store';
 import { TextSendOperations } from './text-send-operations';
 import { splitTextMessage, textMessageLimit, validateTextMessage } from './text-message-limit';
@@ -131,6 +132,7 @@ type ChatServiceOptions = {
   sendOperationOptions?: Partial<Pick<SendOperationOptions, 'tickMs' | 'windowMs' | 'delaysMs' | 'maxAttempts' | 'random' | 'preparedMs' | 'imageMs' | 'resultMs' | 'maxBytes' | 'userBytes' | 'maxTasks' | 'batchMs'>>;
   imageEmoteDir?: string;
   sendReceiptDir?: string;
+  imageSendIntentPath?: string;
   textSendStorePath?: string;
   textSendOperationOptions?: Partial<Pick<ConstructorParameters<typeof TextSendOperations>[0],
     'tickMs' | 'windowMs' | 'resultMs' | 'maxTasks' | 'maxUserTasks'>>;
@@ -424,6 +426,7 @@ function errorPayload(error: unknown): UnknownRecord {
   }
   if (isRecord(error) && error.resetRequired === true) payload.resetRequired = true;
   if (isRecord(error) && typeof error.uncertain === 'boolean') payload.uncertain = error.uncertain;
+  if (isRecord(error) && error.code === 'image_operation_missing' && error.safeToUpload === true) payload.safeToUpload = true;
   if (isRecord(error) && typeof error.upstreamStatus === 'number' && Number.isInteger(error.upstreamStatus)
     && error.upstreamStatus >= 100 && error.upstreamStatus <= 599) payload.upstreamStatus = error.upstreamStatus;
   if (isRecord(error) && error.code === 'steam_rate_limited') {
@@ -603,6 +606,8 @@ function createChatService(options: ChatServiceOptions = {}) {
   const imageEmotes = new ImageEmoteStore(options.imageEmoteDir || path.join(DATA_DIR, 'image-emotes'));
   const sendReceipts = new SendReceipts(options.sendReceiptDir
     || path.join(path.dirname(options.imageEmoteDir || path.join(DATA_DIR, 'image-emotes')), 'send-receipts-v1'));
+  const imageSendIntents = new ImageSendIntents(options.imageSendIntentPath
+    || path.join(path.dirname(options.imageEmoteDir || path.join(DATA_DIR, 'image-emotes')), 'image-send-intents.sqlite'));
   const receiptLocks = new Map<string, Promise<unknown>>();
   async function withReceiptLock<T>(id: string, action: () => Promise<T>): Promise<T> {
     const previous = receiptLocks.get(id) || Promise.resolve();
@@ -612,6 +617,12 @@ function createChatService(options: ChatServiceOptions = {}) {
     finally { if (receiptLocks.get(id) === task) receiptLocks.delete(id); }
   }
   const sendOperations = new SendOperations({ ...options.sendOperationOptions, refreshWebSession: () => refreshSharedWebSession(),
+    reserveIntent: (owner, operation, digest) => {
+      const registered = imageSendIntents.register(owner, operation, digest);
+      if (!registered.created) throw Object.assign(new Error('原图片任务已登记，请查询发送结果。'), {
+        statusCode: 409, code: 'image_send_intent_exists', uncertain: true
+      });
+    },
     saveReceipt: (owner, operation, digest) => withReceiptLock(operation.id, () => sendReceipts.save(owner, operation, digest)),
     onReceiptError: (error, operationId) => logger.warn?.('Confirmed image receipt persistence failed', { operationId, error: errorMessage(error) }),
     onChange: (owner, operation) => {
@@ -1030,7 +1041,7 @@ function createChatService(options: ChatServiceOptions = {}) {
   }
 
   function clientConfig() {
-    return { wsPath: config.wsPath, ...(sessionManager && authStore ? { sendOperations: true, imageOperationUpload: true, textSendOperations: true,
+    return { wsPath: config.wsPath, ...(sessionManager && authStore ? { sendOperations: true, imageOperationUpload: true, imageUploadRecovery: true, textSendOperations: true,
       imageBatchEpoch: sendOperations.instanceId } : {}) };
   }
 
@@ -1965,8 +1976,29 @@ function createChatService(options: ChatServiceOptions = {}) {
     return buffer;
   }
 
+  function recoveredImageIntent(intent: ImageSendIntent): SendOperationView & { recovered: true } {
+    return { id: intent.id, peerId: intent.peerId, name: intent.name, steamAccountId: intent.owner.account,
+      state: 'unknown', recovered: true, version: 1, phase: 'unknown', attempts: 0, totalAttempts: 0,
+      maxAttempts: options.sendOperationOptions?.maxAttempts ?? 6, nextRetryAt: 0, deadline: 0,
+      createdAt: intent.createdAt, expiresAt: intent.createdAt, retryable: false, hasImage: false, cooldownUntil: 0,
+      previousOperationId: intent.previousOperationId, batchId: intent.batchId, batchIndex: intent.batchIndex, batchSize: intent.batchSize,
+      error: '原图片任务已登记，发送结果尚未确认，请稍后检查。' };
+  }
+
   async function handleSendOperations(req: IncomingMessage, res: ServerResponse, url: URL) {
     if (!url.pathname.startsWith('/api/send-operations')) return false;
+    const began = Date.now();
+    let operationId: string | undefined;
+    const log = (completed: boolean) => {
+      const ray = req.headers['cf-ray'];
+      const info = { operationId, method: req.method, action: url.pathname.split('/').pop(),
+        statusCode: res.headersSent ? res.statusCode : undefined, elapsedMs: Date.now() - began, completed,
+        cfRay: typeof ray === 'string' && /^[a-z0-9-]{1,80}$/i.test(ray) ? ray : undefined };
+      try { logger.info?.(`Image send request finished ${JSON.stringify(info)}`, info); }
+      catch { /* Diagnostics cannot change admission or acknowledgement. */ }
+    };
+    res.once('finish', () => log(true));
+    res.once('close', () => { if (!res.writableFinished) log(false); });
     const owner = sendOwner(req);
     const upload = url.pathname === '/api/send-operations/upload';
     const batch = url.pathname === '/api/send-operations/batch';
@@ -1992,6 +2024,7 @@ function createChatService(options: ChatServiceOptions = {}) {
         throw Object.assign(new Error('Invalid operation ID'), { statusCode: 400 });
       }
       if (upload) {
+        operationId = body.operationId as string;
         const reserved = await withReceiptLock(body.operationId as string, async () => {
           const recovered = await sendReceipts.matchUpload(body.operationId as string, owner, {
             peerId: body.id as string, name: typeof body.name === 'string' ? body.name : '图片',
@@ -1999,6 +2032,23 @@ function createChatService(options: ChatServiceOptions = {}) {
           }, () => operationImage(body));
           authorize();
           if (recovered) return { recovered };
+          const intent = imageSendIntents.get(owner, body.operationId as string);
+          if (intent) {
+            const buffer = await operationImage(body);
+            authorize();
+            assertImageSendIntentBinding(intent, { peerId: body.id as string,
+              name: typeof body.name === 'string' ? body.name : '图片',
+              previousOperationId: body.previousOperationId as string | undefined }, createHash('sha256').update(buffer).digest('hex'));
+            try {
+              const live = sendOperations.get(intent.id, owner);
+              // A committed barrier without a queued operation is not a grant
+              // to execute again, even if the old memory object still exists.
+              if (live.state !== 'prepared') return { recovered: live };
+            } catch (error) {
+              if (!isRecord(error) || error.statusCode !== 410) throw error;
+            }
+            return { recovered: recoveredImageIntent(intent) };
+          }
           if (currentSteamStatus().status !== 'online') throw Object.assign(new Error('Steam 尚未在线，暂不能创建发送任务。'), { statusCode: 503 });
           // Serialize lookup/reservation with success publication for this ID.
           // A stale disk miss cannot recreate a just-collected successful task.
@@ -2026,12 +2076,19 @@ function createChatService(options: ChatServiceOptions = {}) {
     const match = /^\/api\/send-operations\/([a-f0-9]{32})(?:\/(start|retry|expedite|cancel|image))?$/.exec(url.pathname);
     if (!match) throw Object.assign(new Error('Not found'), { statusCode: 404 });
     const [, id, action] = match;
+    operationId = id;
     let operation;
     try { operation = sendOperations.get(id, owner); }
     catch (error) {
       if (req.method !== 'GET' || action || !isRecord(error) || error.statusCode !== 410) throw error;
       operation = await sendReceipts.get(id, owner);
-      if (!operation) throw error;
+      if (!operation) {
+        const intent = imageSendIntents.get(owner, id);
+        if (intent) operation = recoveredImageIntent(intent);
+        else throw Object.assign(new Error('图片上传尚未登记，正在等待恢复。'), {
+          statusCode: 410, code: 'image_operation_missing', safeToUpload: true
+        });
+      }
     }
     const authorize = sendAuthorization(req, owner, operation.peerId);
     authorize();
@@ -2604,6 +2661,7 @@ function createChatService(options: ChatServiceOptions = {}) {
       await inventoryCache.close();
       await textSendOperations.close();
       await sendOperations.close();
+      imageSendIntents.close();
       disposeSteamEvents();
       for (const ws of clients) ws.terminate();
       wss.close();
