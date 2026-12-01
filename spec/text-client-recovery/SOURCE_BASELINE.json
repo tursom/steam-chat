@@ -1,0 +1,17 @@
+{
+  "gitHead": "cf04a395e71fc965a5c0cf0f2608fad88b1e53e1",
+  "scope": "Read-only source baseline; not implementation verification",
+  "files": {
+    "src/server/text-send-store.ts": "33c207d088cbcf79e393bcd088ee8810df36f7f12cd9a5afee8e4aa06a6d1638",
+    "src/server/text-send-operations.ts": "79f43e345c808edf37c6e52f7b4913a258726db5a8d7c144779e8e84dda8ea58",
+    "src/server/chat-service.ts": "c5159b1b05ee3faa9a787e18d03ce57459b914a7eaa84dcb722c14c1c441b7f4",
+    "web/app.ts": "7386e77557c7d39c5edcb23fc6cf8af4abf9529b3a6926fec3082acf7b4b2ead",
+    "web/sw.js": "7666f4e6bb4a1f5e3b8f8beb90527c7407f84605711e264c7a2bea13d3536eeb",
+    "web/index.html": "4385e8baf0ae446c7d5afa55d7f4d486a44611c64880c884d0b7eea8bcaaf983",
+    "web/console.ts": "509c56c7ae5513fa677d8b3c1fd0c4028a9751252f13823b8df11202c224fb66",
+    "scripts/build-web.cjs": "64d6729320d0ebdeeaa47076ea4a0fef44f76709fefd193c2037212bda393462",
+    "spec/image-upload-recovery/ImageRecovery.tla": "8d85fddadeb8dd91e4a6ca40043a8b3de5b21f9e5cf3119a0179e5a8c3602624",
+    "spec/image-upload-recovery/check.py": "dfca09f4d685aa00733c3b26cd0fee29737f534b5d718d02f45876012b623b51",
+    "spec/image-upload-recovery/README.md": "645295ebbdd434e32cf091da672377cd2604bd0e49a3dcb516cb7661af579a05"
+  }
+}

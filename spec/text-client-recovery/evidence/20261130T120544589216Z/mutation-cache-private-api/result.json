@@ -1,0 +1,52 @@
+{
+  "name": "mutation-cache-private-api",
+  "module": "ShellUpgrade",
+  "constants": {
+    "Bug": "cache-private",
+    "Faults": false
+  },
+  "invariants": [
+    "NoApiCache"
+  ],
+  "expect": "NoApiCache",
+  "traceContains": [
+    "<<\"private\", \"api\">>"
+  ],
+  "traceOrder": [
+    "PrivateRequest"
+  ],
+  "exitCode": 12,
+  "matched": true,
+  "traceStates": 2,
+  "traceActions": [
+    "Initial",
+    "PrivateRequest"
+  ],
+  "traceOrderMatched": true,
+  "generated": "22",
+  "distinct": "22",
+  "seconds": 1.06,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/text-client-recovery-jvm-tsi_nvov",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/text-client-recovery-jvm-tsi_nvov/states",
+    "-config",
+    "ShellUpgrade.cfg",
+    "ShellUpgrade"
+  ],
+  "modelSha256": "9eab324cb32d2d359bcbe5c4a99644fc812ea511e1738d8d237f04b6e836c3cb",
+  "configSha256": "c9ff59fe7542238441df452d0e0aa7c8ec717a86ff7300b7f6e8b4cb5cf9b401",
+  "logSha256": "26a20908b57f49d597292529ba7c520a661358b8e0b3eaff3179383c2bfd50fe"
+}

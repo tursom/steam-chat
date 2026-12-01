@@ -1,0 +1,56 @@
+{
+  "name": "mutation-db-error-is-missing",
+  "module": "TextRecovery",
+  "constants": {
+    "Bug": "error-missing",
+    "Faults": true,
+    "Budget": 1,
+    "Scenario": "send"
+  },
+  "invariants": [
+    "MissingAuthority"
+  ],
+  "expect": "MissingAuthority",
+  "traceContains": [
+    "authority \\|-> FALSE",
+    "answer \\|-> \"missing410\""
+  ],
+  "traceOrder": [
+    "GetError"
+  ],
+  "exitCode": 12,
+  "matched": true,
+  "traceStates": 3,
+  "traceActions": [
+    "Initial",
+    "Start",
+    "GetError"
+  ],
+  "traceOrderMatched": true,
+  "generated": "26",
+  "distinct": "26",
+  "seconds": 0.67,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/text-client-recovery-jvm-_08ndqaj",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/text-client-recovery-jvm-_08ndqaj/states",
+    "-config",
+    "TextRecovery.cfg",
+    "TextRecovery"
+  ],
+  "modelSha256": "a8c5d29023b6e30f0b2929f5186cbb5e8dcee0f36dda2fbf0a03ad045ce74149",
+  "configSha256": "7aa84cea8ea14f76b9c921bab2a56fc3347d345230e0ce015efd8f6cabccfb2e",
+  "logSha256": "0c6baa0dc38fc7cf9c8f8d12c59761993d068ea26964f8f1c6c28e08ab8885c4"
+}

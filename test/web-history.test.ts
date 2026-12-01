@@ -78,6 +78,9 @@ function harness(withLayout = false, withRealtime = false, disk?: Map<string, un
   const source = readFileSync(resolve(__dirname, '../web/app.js'), 'utf8');
   const nodes: Record<string, Element> = { '#app': new Element(), '#chatLayout': new Element(), '#chatListSections': new Element(), '#messageInput': new Element(), '#sendButton': new Element(), '#messages': new Element(), '#historyOlder': new Element(), '#storageHealth': new Element() };
   const pending: Pending[] = [];
+  // A complete /api/config response authoritatively selects the legacy path.
+  // Keep preflights separate so pending still tracks requests controlled by each test.
+  const configRequests: URL[] = [];
   const sandbox = {
     document: { querySelector: (id: string) => nodes[id] || null, querySelectorAll: (selector: string): Element[] => {
       const visit = (node: Element): Element[] => [...(node.dataset.textSendAction ? [node] : []), ...node.children.flatMap(visit)];
@@ -104,17 +107,26 @@ function harness(withLayout = false, withRealtime = false, disk?: Map<string, un
     clearTimeout: (id: number) => timers.delete(id),
     setInterval: (callback: () => unknown, delay: number) => { if (!withRealtime) return 0; timers.set(++timerId, { callback, delay }); return timerId; },
     clearInterval: (id: number) => timers.delete(id),
-    fetch: (url: string, options: RequestInit = {}) => new Promise((resolve, reject) => pending.push({ url: new URL(url, 'http://test'),
+    fetch: (url: string, options: RequestInit = {}) => {
+      const parsed = new URL(url, 'http://test');
+      if (parsed.pathname === '/api/config') {
+        configRequests.push(parsed);
+        return Promise.resolve({ ok: true, status: 200, json: async () => ({ wsPath: '/ws' }) });
+      }
+      return new Promise((resolve, reject) => pending.push({ url: parsed,
       method: options.method,
       body: typeof options.body === 'string' ? options.body : undefined,
       respond: (status, payload, headers) => resolve({ ok: status < 400, status, headers: new Headers(headers), json: async () => payload }),
-      signal: options.signal || undefined, resolve: (payload) => resolve({ ok: true, json: async () => payload }), reject })),
+      signal: options.signal || undefined, resolve: (payload) => resolve({ ok: true, json: async () => payload }), reject }));
+    },
     __test: undefined as unknown
   };
   runInNewContext(`${source.slice(0, source.indexOf('\nbootstrap().catch'))}
     uploadRequest = (path, options) => fetch(path, options);
     renderMessage = (item) => { const row = document.createElement('article'); row.dataset.eventId = item.eventId; return row; };
     state.me = {id: 1}; state.permissions = ['chat.use', 'self.password.change']; state.activeId = 'peer'; state.steam.accessAllowed = true;
+    // Preflight revalidates the attempt's account before submitting legacy text.
+    state.steam.steamId = 'account';
     state.steam.steamGrant = {level:'full', scope:'all', peerCount:0, expiresAt:null};
     resizeComposerInput = () => {};
     globalThis.__test = {api, steamRateLimitMetadata, textCooldownSeconds, refreshChatData, loadChatInventory, updateSteamStatus, sendText, runTextBatch, retryOutgoingText, resendOutgoingText, checkOutgoingText, sendImage, loadHistory, loadConversations, receiveHistoryMessage, loadStorageHealth, storageHealthText,
@@ -170,7 +182,7 @@ function harness(withLayout = false, withRealtime = false, disk?: Map<string, un
     syncCursor: () => string;
     setSyncCursor: (cursor: string) => void;
   };
-  return { api, pending, messages: nodes['#messages'], nodes, sockets, timers, events, now: () => now, advance: (ms: number) => { now += ms; },
+  return { api, pending, configRequests, messages: nodes['#messages'], nodes, sockets, timers, events, now: () => now, advance: (ms: number) => { now += ms; },
     setVisibility: (value: string) => { sandbox.document.visibilityState = value; },
     flushFrames,
     resize: () => { for (const observer of [...observers]) if (observer.active) observer.callback(); flushFrames(); } };
@@ -207,7 +219,7 @@ for (const stale of [false, true]) {
 }
 
 test('optimistic text appears before the response and reconciles response, WebSocket and history once', async () => {
-  const { api, pending, nodes, messages } = harness();
+  const { api, pending, configRequests, nodes, messages } = harness();
   nodes['#messageInput'].value = 'hello';
   const sending = api.sendText();
   assert.equal(messages.children.length, 1);
@@ -215,6 +227,10 @@ test('optimistic text appears before the response and reconciles response, WebSo
   assert.equal(api.outgoing()[0].item.echo, true);
   assert.equal(api.items().length, 0);
   assert.equal(nodes['#messageInput'].value, '');
+  assert.equal(configRequests.length, 1);
+  assert.equal(pending.length, 0, 'legacy POST waits for the config preflight');
+  await microtasks(() => pending.length === 1);
+  assert.equal(pending[0].url.pathname, '/message');
   const confirmed = { ...item('confirmed'), message: 'hello', echo: true };
   api.receiveHistoryMessage(confirmed);
   pending[0].resolve({ ok: true, item: confirmed });
@@ -249,12 +265,15 @@ test('unavailable or invalid text splitting preserves the complete draft without
 });
 
 test('web text budget accepts Unicode, bracket and CRLF boundary messages', async () => {
-  const { api, pending, nodes } = harness();
+  const { api, pending, configRequests, nodes } = harness();
   const messages = ['a'.repeat(6340), '中'.repeat(2113) + 'a', '😀'.repeat(1585), '['.repeat(3170),
     'a'.repeat(6278) + '\nb', 'a'.repeat(6278) + '\r\nb', 'a'.repeat(6278) + '\rb'];
-  for (const msg of messages) {
+  for (const [index, msg] of messages.entries()) {
     nodes['#messageInput'].value = msg;
     const sending = api.sendText();
+    await microtasks(() => pending.length === index + 1);
+    assert.equal(configRequests.length, index + 1, 'even known legacy capability is rechecked before each send');
+    assert.equal(pending.at(-1)!.url.pathname, '/message');
     assert.equal(JSON.parse(pending.at(-1)!.body!).msg, msg);
     assert.equal(nodes['#messageInput'].value, '');
     pending.at(-1)!.resolve({ ok: true });
@@ -268,6 +287,7 @@ test('legacy over-budget retry and replacement do not submit or overwrite the cu
   api.state.steam.status = 'online';
   api.state.steam.steamId = 'self';
   const sending = api.sendText('original');
+  await microtasks(() => pending.length === 1);
   pending[0].respond(400, { error: 'rejected', uncertain: false });
   await sending;
   const entry = api.outgoing()[0];
@@ -359,6 +379,7 @@ test('failed middle text part pauses the suffix and manual retry never replays t
   assert.equal(h.messages.children.at(-1)!.dataset.outgoingId, String(h.api.outgoing()[1].localId),
     'unsubmitted suffix stays after confirmed history and the failed predecessor');
   const retry = h.api.retryOutgoingText(failed);
+  await microtasks(() => h.pending.length === 4);
   assert.equal(h.pending.length, 4);
   assert.equal(await h.api.retryOutgoingText(failed), false, 'double retry cannot submit concurrently');
   confirmTextPart(h, 3, 1);
@@ -380,6 +401,7 @@ test('unknown middle part blocks the suffix until an explicitly requested replac
   h.api.receiveHistoryMessage({ id: 'peer', eventId: 'external-candidate', echo: true, message: h.parts[1], sentAt: new Date(h.now()).toISOString() });
   assert.equal(h.pending.length, 3, 'a same-body historical candidate cannot release the suffix');
   const resend = h.api.resendOutgoingText(unknown);
+  await microtasks(() => h.pending.length === 4);
   assert.equal(h.pending.length, 4);
   assert.equal(await h.api.resendOutgoingText(unknown), false);
   confirmTextPart(h, 3, 1);
@@ -467,6 +489,7 @@ test('a rate-limited middle part preserves the suffix and honors shared cooldown
   assert.equal(h.api.outgoing()[1].textQueued, true);
   h.advance(30000);
   const retry = h.api.retryOutgoingText(failed);
+  await microtasks(() => h.pending.length === 4);
   assert.equal(h.pending.length, 4);
   confirmTextPart(h, 3, 1);
   await nextTextPart(h, 5);
@@ -623,6 +646,7 @@ test('a realtime candidate keeps its text placeholder until the original HTTP re
   const { api, pending, nodes, messages } = harness();
   nodes['#messageInput'].value = 'hello';
   const sending = api.sendText();
+  await microtasks(() => pending.length === 1);
   const confirmed = { ...item('echo-before-response'), message: 'hello', echo: true, sentAt: new Date().toISOString() };
   api.receiveHistoryMessage(confirmed);
   assert.equal(messages.children.length, 2, 'the recorded event and the pending attempt remain distinct');
@@ -638,6 +662,7 @@ test('one realtime event is a nonexclusive candidate for two identical pending s
   const { api, pending, nodes, messages } = harness();
   nodes['#messageInput'].value = 'same'; const first = api.sendText();
   nodes['#messageInput'].value = 'same'; const second = api.sendText();
+  await microtasks(() => pending.length === 2);
   const confirmed = { ...item('first-identical'), message: 'same', echo: true, sentAt: new Date().toISOString() };
   api.receiveHistoryMessage(confirmed); api.receiveHistoryMessage(confirmed);
   assert.equal(messages.children.length, 3);
@@ -656,6 +681,7 @@ test('an HTTP confirmation does not consume another identical send awaiting its 
   const { api, pending, nodes, messages } = harness();
   nodes['#messageInput'].value = 'same'; const first = api.sendText();
   nodes['#messageInput'].value = 'same'; const second = api.sendText();
+  await microtasks(() => pending.length === 2);
   const confirmed = { ...item('http-first'), message: 'same', echo: true, sentAt: new Date().toISOString() };
   pending[0].resolve({ ok: true, item: confirmed }); await first;
   assert.equal(api.outgoing().length, 1); assert.equal(messages.children.length, 2);
@@ -671,6 +697,7 @@ test('an HTTP confirmation does not consume another identical send awaiting its 
 test('F1: an external same-body event cannot confirm an attempt whose HTTP reply is lost', async () => {
   const { api, pending, nodes, messages } = harness();
   nodes['#messageInput'].value = 'delivered'; const sending = api.sendText();
+  await microtasks(() => pending.length === 1);
   api.receiveHistoryMessage({ ...item('delivered'), echo: true, sentAt: new Date().toISOString() });
   pending[0].reject(new Error('proxy connection reset'));
   assert.equal(await sending, false);
@@ -683,6 +710,7 @@ test('F1: an external same-body event cannot confirm an attempt whose HTTP reply
 test('a delayed recorded echo leaves an uncertain attempt with candidate evidence', async () => {
   const { api, pending, nodes, messages } = harness();
   nodes['#messageInput'].value = 'delivered later'; const sending = api.sendText();
+  await microtasks(() => pending.length === 1);
   pending[0].respond(502, { error: 'Acknowledgement lost', uncertain: true });
   assert.equal(await sending, false); assert.equal(api.outgoing()[0].state, 'unknown');
   const confirmed = { ...item('late-echo'), message: 'delivered later', echo: true, sentAt: new Date().toISOString() };
@@ -697,6 +725,7 @@ test('one recorded echo supplies evidence to both identical uncertain sends with
   const { api, pending, nodes, messages } = harness();
   nodes['#messageInput'].value = 'same'; const first = api.sendText();
   nodes['#messageInput'].value = 'same'; const second = api.sendText();
+  await microtasks(() => pending.length === 2);
   for (const request of pending) request.respond(502, { error: 'Acknowledgement lost', uncertain: true });
   await Promise.all([first, second]);
   const confirmed = { ...item('one-echo'), message: 'same', echo: true, sentAt: new Date().toISOString() };
@@ -712,6 +741,7 @@ test('one recorded echo supplies evidence to both identical uncertain sends with
 test('incoming, other-peer, other-account and old echoes are not candidates for a new text send', async () => {
   const { api, pending, nodes } = harness(); api.state.steam.steamId = 'account';
   nodes['#messageInput'].value = 'same'; const sending = api.sendText();
+  await microtasks(() => pending.length === 1);
   const confirmed = { ...item('candidate'), message: 'same', echo: true, steamAccountId: 'account', sentAt: new Date().toISOString() };
   for (const candidate of [{ ...confirmed, eventId: 'incoming', echo: false }, { ...confirmed, eventId: 'other-peer', id: 'other' },
     { ...confirmed, eventId: 'other-account', steamAccountId: 'other-account' }, { ...confirmed, eventId: 'old', sentAt: new Date(Date.now() - 60000).toISOString() }]) {
@@ -726,6 +756,7 @@ test('incoming, other-peer, other-account and old echoes are not candidates for 
 test('a realtime canonical emoticon echo is a candidate for the locally typed Steam emoticon', async () => {
   const { api, pending, nodes, messages } = harness();
   nodes['#messageInput'].value = ':smile:'; const sending = api.sendText();
+  await microtasks(() => pending.length === 1);
   const confirmed = { ...item('emoticon'), message: '[emoticon]smile[/emoticon]', echo: true, sentAt: new Date().toISOString() };
   api.receiveHistoryMessage(confirmed);
   assert.equal(messages.children.length, 2); assert.equal(api.outgoing().length, 1);
@@ -736,6 +767,7 @@ test('a realtime canonical emoticon echo is a candidate for the locally typed St
 test('latest history supplies candidate evidence when the WebSocket echo was missed', async () => {
   const { api, pending, nodes, messages } = harness();
   nodes['#messageInput'].value = 'history confirmation'; const sending = api.sendText();
+  await microtasks(() => pending.length === 1);
   const confirmed = { ...item('history-confirmed'), message: 'history confirmation', echo: true, sentAt: new Date().toISOString() };
   const loading = api.loadHistory(); pending[1].resolve({ items: [confirmed] }); await loading;
   assert.equal(messages.children.length, 2); assert.equal(api.outgoing().length, 1);
@@ -750,6 +782,7 @@ for (const wrapper of ['[url]https://example.com/video[/url]', '[url="https://ex
   test(`canonical URL echo is a candidate for an uncertain plain URL send: ${wrapper}`, async () => {
     const { api, pending, nodes, messages } = harness();
     nodes['#messageInput'].value = 'https://example.com/video'; const sending = api.sendText();
+    await microtasks(() => pending.length === 1);
     pending[0].respond(502, { error: 'Acknowledgement lost', uncertain: true }); await sending;
     api.receiveHistoryMessage({ ...item('url-echo'), echo: true, message: wrapper, sentAt: new Date().toISOString() });
     assert.equal(api.outgoing().length, 1); assert.equal(messages.children.length, 2);
@@ -761,6 +794,7 @@ for (const wrapper of ['[url]https://example.com/video[/url]', '[url="https://ex
 test('a named or different-target URL is not a candidate for an uncertain plain URL send', async () => {
   const { api, pending, nodes } = harness();
   nodes['#messageInput'].value = 'https://example.com/video'; const sending = api.sendText();
+  await microtasks(() => pending.length === 1);
   pending[0].respond(502, { error: 'Acknowledgement lost', uncertain: true }); await sending;
   for (const message of ['[url=https://other.example/]https://example.com/video[/url]', '[url=https://example.com/video]a video[/url]']) {
     api.receiveHistoryMessage({ ...item(message), echo: true, message, sentAt: new Date().toISOString() });
@@ -772,6 +806,7 @@ test('a named or different-target URL is not a candidate for an uncertain plain 
 test('an unconfirmed text request has a finite deadline without being sent again', async () => {
   const { api, pending, nodes, timers } = harness(false, true);
   nodes['#messageInput'].value = 'unconfirmed'; const sending = api.sendText();
+  await microtasks(() => pending.length === 1);
   assert.ok(pending[0].signal);
   pending[0].signal!.addEventListener('abort', () => pending[0].reject(new Error('request deadline')));
   const deadline = [...timers.values()].find(timer => timer.delay === 30000)!;
@@ -783,6 +818,7 @@ test('an unconfirmed text request has a finite deadline without being sent again
 test('durable catch-up supplies a candidate while the text HTTP response is delayed', async () => {
   const { api, pending, nodes, messages } = harness(); api.state.steam.steamId = 'account'; api.setSyncCursor('before');
   nodes['#messageInput'].value = 'durable echo'; const sending = api.sendText();
+  await microtasks(() => pending.length === 1);
   const confirmed = { ...item('durable-echo'), message: 'durable echo', echo: true, steamAccountId: 'account', sentAt: new Date().toISOString() };
   api.requestDurableSync(); const sync = api.syncTask();
   pending[1].resolve({ steamAccountId: 'account', items: [confirmed], hasMore: false, nextCursor: 'after' }); await sync;
@@ -794,6 +830,7 @@ test('durable catch-up supplies a candidate while the text HTTP response is dela
 test('a similar observed echo cannot turn an explicitly rejected request into a success', async () => {
   const { api, pending, nodes, messages } = harness();
   nodes['#messageInput'].value = 'same text'; const sending = api.sendText();
+  await microtasks(() => pending.length === 1);
   api.receiveHistoryMessage({ ...item('observed-echo'), message: 'same text', echo: true, sentAt: new Date().toISOString() });
   assert.equal(messages.children.length, 2);
   assertTextCandidate(api.outgoing()[0], 'sending');
@@ -825,6 +862,7 @@ test('success without stable event identity keeps one sent row and no fake histo
   const { api, pending, nodes, messages } = harness();
   nodes['#messageInput'].value = 'hello';
   const sending = api.sendText();
+  await microtasks(() => pending.length === 1);
   pending[0].resolve({ ok: true, item: { id: 'peer', echo: true, message: 'hello' } });
   await sending;
   assert.equal(messages.children.length, 1);
@@ -839,6 +877,7 @@ test('standalone sticker commands preserve the text draft and adopt the server r
   assert.equal(nodes['#messageInput'].value, 'unfinished text');
   assert.equal(api.outgoing()[0].state, 'sending');
   const literal = '\\[sticker type="Show Love" limit="0"]\\[/sticker]';
+  await microtasks(() => pending.length === 1);
   pending[0].resolve({ ok: true, item: { id: 'peer', echo: true, message: literal } });
   await sending;
   assert.equal(api.outgoing()[0].item.message, literal);
@@ -854,6 +893,7 @@ test('identical intentional sends stay distinct and preserve a newer composer dr
   const second = api.sendText();
   nodes['#messageInput'].value = 'new draft';
   assert.equal(messages.children.length, 2);
+  await microtasks(() => pending.length === 2);
   pending[1].resolve({ ok: true, item: { ...item('two'), message: 'same', echo: true } });
   await second;
   pending[0].resolve({ ok: true, item: { ...item('one'), message: 'same', echo: true } });
@@ -867,6 +907,7 @@ for (const status of [400, 409, 500, undefined]) {
     const { api, pending, nodes, messages } = harness();
     nodes['#messageInput'].value = 'hello';
     const sending = api.sendText();
+    await microtasks(() => pending.length === 1);
     pending[0].reject(Object.assign(new Error('rejected'), { status }));
     assert.equal(await sending, false);
     assert.equal(api.outgoing()[0].state, 'unknown');
@@ -881,6 +922,7 @@ async function manualTextAttempt(status: 'failed' | 'unknown') {
   h.api.state.steam.status = 'online';
   h.nodes['#messageInput'].value = 'original [body]';
   const sending = h.api.sendText();
+  await microtasks(() => h.pending.length === 1);
   h.pending[0].respond(status === 'failed' ? 400 : 502, { error: 'send error', uncertain: status === 'unknown' });
   assert.equal(await sending, false);
   const entry = h.api.outgoing()[0];
@@ -892,6 +934,7 @@ for (const uncertain of [undefined, true, false]) {
   test(`HTTP 409 with uncertain=${uncertain} uses explicit certainty, not status`, async () => {
     const { api, pending } = harness();
     const sending = api.sendText('conflict response');
+    await microtasks(() => pending.length === 1);
     pending[0].respond(409, { error: 'Conflict', ...(uncertain === undefined ? {} : { uncertain }) });
     assert.equal(await sending, false);
     assert.equal(api.outgoing()[0].state, uncertain === false ? 'failed' : 'unknown');
@@ -981,6 +1024,7 @@ test('API errors retain safe cooldown metadata, honor Retry-After, and leave unr
   api.invalidateChat();
   api.state.steam.status = 'online';
   const sending = api.sendText('unrelated 5xx');
+  await microtasks(() => pending.length === 2);
   pending[1].respond(503, { error: 'RateLimitExceeded', code: 'unrecognized', retryAfterMs: 60000 });
   await sending;
   assert.equal(api.outgoing()[0].state, 'unknown');
@@ -992,7 +1036,9 @@ test('account cooldown gates all text helpers across peers, preserves drafts, an
   api.state.steam.steamId = 'account';
   api.state.steam.status = 'online';
   const attempt = async (text: string, status: number, payload: unknown) => {
+    const count = pending.length + 1;
     const sending = api.sendText(text);
+    await microtasks(() => pending.length === count);
     pending.at(-1)!.respond(status, payload);
     await sending;
     return api.outgoing().at(-1)!;
@@ -1048,10 +1094,12 @@ test('account cooldown gates all text helpers across peers, preserves drafts, an
   assert.equal(pending.length, 4, 'expiry never sends automatically');
   assert.equal(nodes['#messageInput'].value, 'edited draft');
   const retrying = api.retryOutgoingText(failed);
+  await microtasks(() => pending.length === 5);
   assert.equal(JSON.parse(pending[4].body!).msg, 'original [body]');
   pending[4].respond(400, { error: 'Rejected', uncertain: false });
   await retrying;
   const resending = api.resendOutgoingText(unknown);
+  await microtasks(() => pending.length === 6);
   assert.equal(JSON.parse(pending[5].body!).msg, 'unknown original');
   pending[5].respond(400, { error: 'Rejected', uncertain: false });
   await resending;
@@ -1062,12 +1110,14 @@ test('cooldown does not affect a different account; invalidation clears timers a
   const { api, pending, nodes, timers } = harness(false, true);
   api.state.steam.steamId = 'account'; api.state.steam.status = 'online';
   const sending = api.sendText('limited');
+  await microtasks(() => pending.length === 1);
   pending[0].respond(429, { code: 'steam_rate_limited', uncertain: false });
   await sending;
   assert.equal(api.textCooldownSeconds(), 30);
   api.state.steam.steamId = 'other-account';
   nodes['#messageInput'].value = 'different account draft';
   const other = api.sendText();
+  await microtasks(() => pending.length === 2);
   assert.equal(pending.length, 2);
   pending[1].respond(400, { error: 'Rejected', uncertain: false });
   await other;
@@ -1077,6 +1127,7 @@ test('cooldown does not affect a different account; invalidation clears timers a
   assert.equal(api.textCooldownSeconds(), 0);
   assert.equal([...timers.values()].filter(timer => timer.delay === 1000).length, 0);
   const stale = api.sendText('in flight before logout');
+  await microtasks(() => pending.length === 3);
   api.invalidateChat();
   pending[2].respond(429, { code: 'steam_rate_limited', uncertain: false });
   await stale;
@@ -1090,6 +1141,7 @@ test('manual failed retry keeps its bubble and immutable original body without t
   const retrying = api.retryOutgoingText(entry);
   assert.equal(entry.state, 'sending');
   assert.equal(await api.retryOutgoingText(entry), false, 'repeated clicks cannot start another attempt');
+  await microtasks(() => pending.length === 2);
   assert.equal(pending.length, 2);
   assert.equal(api.outgoing()[0], entry);
   assert.equal(messages.children.length, 1);
@@ -1203,6 +1255,7 @@ test('F2: an explicit replacement cannot claim a candidate or clear the original
   nodes['#messageInput'].value = 'new draft';
   const resending = api.resendOutgoingText(entry);
   assert.equal(await api.resendOutgoingText(entry), false);
+  await microtasks(() => pending.length === 2);
   assert.equal(pending.length, 2);
   const replacement = api.outgoing()[1];
   assert.equal(entry.state, 'unknown');
@@ -1234,6 +1287,7 @@ test('F2: an explicit replacement cannot claim a candidate or clear the original
 test('a rejected replacement leaves the old attempt unknown and the new one failed', async () => {
   const { api, pending, entry } = await manualTextAttempt('unknown');
   const resending = api.resendOutgoingText(entry);
+  await microtasks(() => pending.length === 2);
   pending[1].respond(400, { error: 'Actually rejected', uncertain: false });
   assert.equal(await resending, false);
   assert.equal(api.outgoing()[0].state, 'unknown');
@@ -1246,6 +1300,7 @@ test('outgoing rows survive peer switches, but account invalidation discards sta
   const { api, pending, nodes, messages } = harness();
   nodes['#messageInput'].value = 'hello';
   const sending = api.sendText();
+  await microtasks(() => pending.length === 1);
   api.switchPeer('other');
   assert.equal(messages.children[0].dataset.outgoingId, undefined);
   pending[0].resolve({ ok: true, item: { ...item('confirmed'), echo: true } });
@@ -1259,6 +1314,7 @@ test('outgoing rows survive peer switches, but account invalidation discards sta
   assert.equal(messages.children[0].dataset.eventId, 'confirmed');
   nodes['#messageInput'].value = 'next';
   const stale = api.sendText();
+  await microtasks(() => pending.length === 3);
   api.invalidateChat();
   pending[2].resolve({ ok: true, item: { ...item('stale'), echo: true } });
   await stale;
@@ -1270,6 +1326,7 @@ test('date views exclude provisional messages and old confirmed sends never reap
   const { api, pending, nodes, messages } = harness();
   nodes['#messageInput'].value = 'sending now';
   const sending = api.sendText();
+  await microtasks(() => pending.length === 1);
   const past = api.loadHistory('date', '2026-01-02T13:45');
   pending[1].resolve({ items: [item('old')] });
   await past;
@@ -1304,6 +1361,7 @@ test('sending follows bottom, but subsequent manual reading is preserved on conf
   messages.dispatch('wheel', { deltaY: -100 });
   messages.scrollTop = 20;
   messages.dispatch('scroll');
+  await microtasks(() => pending.length === 2);
   pending[1].resolve({ ok: true, item: { ...item('confirmed'), echo: true } });
   await sending;
   resize();
@@ -1343,6 +1401,7 @@ test('a date response started before sending cannot pull the view back into the 
   assert.equal(api.detached(), false);
   assert.equal(messages.children[0].dataset.sendState, 'sending');
   pending[1].resolve({ items: [item('latest')] });
+  await microtasks(() => pending.length === 3);
   pending[2].resolve({ ok: true, item: { ...item('confirmed'), echo: true } });
   await sending;
   assert.equal(api.items().some(entry => entry.eventId === 'past'), false);
@@ -1449,6 +1508,7 @@ for (const kind of ['text', 'image'] as const) {
     const { api, pending, nodes } = harness();
     nodes['#messageInput'].value = 'sent';
     const sending = kind === 'text' ? api.sendText() : api.sendImage({ img: 'YWJj' });
+    await microtasks(() => pending.length === 1);
     assert.equal(pending[0].url.pathname, kind === 'text' ? '/message' : '/image');
     pending[0].resolve({ ok: true, item: { ...item('sent'), echo: true, type: kind === 'text' ? 'message' : 'image' } });
     const result = await sending;
@@ -1466,6 +1526,7 @@ test('sendText returns false for empty input and uncertain requests without rest
   assert.equal(pending.length, 0);
   nodes['#messageInput'].value = 'retry this';
   const sending = api.sendText();
+  await microtasks(() => pending.length === 1);
   pending[0].reject(new Error('send failed'));
   assert.equal(await sending, false);
   assert.equal(nodes['#messageInput'].value, '');

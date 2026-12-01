@@ -293,6 +293,11 @@ scenarios.push(['version-zero unknown after lost POST and GET 503 adopts an exte
     conflict = { status: response.status(), body: await response.json() };
     await route.fulfill({ response });
   });
+  // New recovery keeps the original invocation busy while GET remains 503.
+  // Keep that fault in place until its bounded recovery ends, so the page still
+  // has version zero when the user explicitly requests the CAS replacement.
+  await until(() => f.row(parent).getByRole('button', { name: '仍要发送一份', exact: true }).isEnabled(),
+    'bounded automatic recovery releases the manual action', 35000);
   f.network.loseGets = false;
   await f.row(parent).getByRole('button', { name: '仍要发送一份', exact: true }).click();
   await until(() => f.posts.length === 2 && conflict, 'page replacement CAS response');

@@ -1,0 +1,24 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Running breadth-first search Model-Checking with fp 0 and seed 1 with 1 worker on 12 cores with 491MB heap and 64MB offheap memory [pid: 2025328] (Linux 7.0.14-4-pve amd64, Arch Linux 21.0.13.1 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file /root/dev/steam/steam-chat/spec/text-client-recovery/evidence/20261130T120435024951Z/small-text-safety/TextRecovery.tla
+Parsing file /tmp/text-client-recovery-jvm-339cb2kp/Naturals.tla
+Parsing file /tmp/text-client-recovery-jvm-339cb2kp/Sequences.tla
+Parsing file /tmp/text-client-recovery-jvm-339cb2kp/TLC.tla
+Parsing file /tmp/text-client-recovery-jvm-339cb2kp/FiniteSets.tla
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module TextRecovery
+Starting... (2026-11-30 20:04:35)
+Computing initial states...
+Computed 2 initial states...
+Finished computing initial states: 4 distinct states generated at 2026-11-30 20:04:35.
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 9.4E-15
+836 states generated, 393 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 14.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 3 and the 95th percentile is 2).
+Finished in 00s at (2026-11-30 20:04:35)

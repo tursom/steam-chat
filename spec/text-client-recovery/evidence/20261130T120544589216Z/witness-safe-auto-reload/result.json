@@ -1,0 +1,62 @@
+{
+  "name": "witness-safe-auto-reload",
+  "module": "ShellUpgrade",
+  "constants": {
+    "Bug": "none",
+    "Faults": false
+  },
+  "invariants": [
+    "WSafeReload"
+  ],
+  "expect": "WSafeReload",
+  "traceContains": [
+    "reloaded \\|-> TRUE",
+    "settled \\|-> TRUE"
+  ],
+  "traceOrder": [
+    "UserSettles",
+    "DeclareSafe",
+    "AutoReload"
+  ],
+  "exitCode": 12,
+  "matched": true,
+  "traceStates": 9,
+  "traceActions": [
+    "Initial",
+    "FetchInstall",
+    "FetchInstall",
+    "FetchInstall",
+    "Install",
+    "Activate",
+    "UserSettles",
+    "DeclareSafe",
+    "AutoReload"
+  ],
+  "traceOrderMatched": true,
+  "generated": "6081",
+  "distinct": "1687",
+  "seconds": 0.78,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/text-client-recovery-jvm-hhjzl4f4",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/text-client-recovery-jvm-hhjzl4f4/states",
+    "-config",
+    "ShellUpgrade.cfg",
+    "ShellUpgrade"
+  ],
+  "modelSha256": "9eab324cb32d2d359bcbe5c4a99644fc812ea511e1738d8d237f04b6e836c3cb",
+  "configSha256": "df4e143a07a8ca49b5fe26e300ebc2c042cf26ada963795e5b33580f07a4eb3e",
+  "logSha256": "8616d355bf73a68386f6c11602995618b857146aa74d4c58c5bc3afcf54f47f8"
+}

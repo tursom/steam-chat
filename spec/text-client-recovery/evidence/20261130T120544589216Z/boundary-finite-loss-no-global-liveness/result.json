@@ -1,0 +1,64 @@
+{
+  "name": "boundary-finite-loss-no-global-liveness",
+  "module": "TextRecovery",
+  "spec": "FiniteLossSpec",
+  "constants": {
+    "Bug": "none",
+    "Faults": true,
+    "Budget": 1,
+    "Scenario": "send"
+  },
+  "properties": [
+    "EventuallySent"
+  ],
+  "expect": "EventuallySent",
+  "temporalFailure": true,
+  "traceContains": [
+    "posts \\|-> 1",
+    "sent \\|-> FALSE"
+  ],
+  "traceOrder": [
+    "AutoPost",
+    "DropReplay"
+  ],
+  "exitCode": 13,
+  "matched": true,
+  "traceStates": 8,
+  "traceActions": [
+    "Initial",
+    "Start",
+    "Get",
+    "Apply",
+    "AutoPost",
+    "Get",
+    "DropReplay",
+    "Apply"
+  ],
+  "traceOrderMatched": true,
+  "generated": "72",
+  "distinct": "43",
+  "seconds": 0.74,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/text-client-recovery-jvm-db8ngx42",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/text-client-recovery-jvm-db8ngx42/states",
+    "-config",
+    "TextRecovery.cfg",
+    "TextRecovery"
+  ],
+  "modelSha256": "a8c5d29023b6e30f0b2929f5186cbb5e8dcee0f36dda2fbf0a03ad045ce74149",
+  "configSha256": "a05db8c0b7893700e3c73df0cea6b53c31b40342c941a3d2e06c2622282ccc81",
+  "logSha256": "ccb15c88aef90da993b1aa44bfc8ac5d96be5dbed1a28ecd8746397095a357d3"
+}

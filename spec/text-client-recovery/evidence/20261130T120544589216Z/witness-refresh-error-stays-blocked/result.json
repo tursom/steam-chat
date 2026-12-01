@@ -1,0 +1,56 @@
+{
+  "name": "witness-refresh-error-stays-blocked",
+  "module": "TextRecovery",
+  "constants": {
+    "Bug": "none",
+    "Faults": false,
+    "Budget": 1,
+    "Scenario": "caps"
+  },
+  "invariants": [
+    "WRefreshBlocked"
+  ],
+  "expect": "WRefreshBlocked",
+  "traceContains": [
+    "cap \\|-> \"unknown\"",
+    "legacy \\|-> FALSE"
+  ],
+  "traceOrder": [
+    "RefreshError"
+  ],
+  "exitCode": 12,
+  "matched": true,
+  "traceStates": 3,
+  "traceActions": [
+    "Initial",
+    "Start",
+    "RefreshError"
+  ],
+  "traceOrderMatched": true,
+  "generated": "26",
+  "distinct": "26",
+  "seconds": 0.73,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/text-client-recovery-jvm-938m3711",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/text-client-recovery-jvm-938m3711/states",
+    "-config",
+    "TextRecovery.cfg",
+    "TextRecovery"
+  ],
+  "modelSha256": "a8c5d29023b6e30f0b2929f5186cbb5e8dcee0f36dda2fbf0a03ad045ce74149",
+  "configSha256": "62881903c530c31e7f298abeb111646df61e21c3f36f2da816f659881989d20b",
+  "logSha256": "d08163a99b9f33c7870ac59f42ae266f4a61ceae2c8dd9ea5c1143eaee5433e6"
+}

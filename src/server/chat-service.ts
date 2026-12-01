@@ -32,7 +32,7 @@ import { SendOperations, SendOperationOptions, SendOperationView, SendOwner } fr
 import { SendReceipts } from './send-receipts';
 import { ImageSendIntents, ImageSendIntent, assertImageSendIntentBinding } from './image-send-intents';
 import { TextSendStore } from './text-send-store';
-import { TextSendOperations } from './text-send-operations';
+import { TextSendOperations, type TextSendOperationView } from './text-send-operations';
 import { splitTextMessage, textMessageLimit, validateTextMessage } from './text-message-limit';
 import { createHash, createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
 
@@ -427,6 +427,8 @@ function errorPayload(error: unknown): UnknownRecord {
   if (isRecord(error) && error.resetRequired === true) payload.resetRequired = true;
   if (isRecord(error) && typeof error.uncertain === 'boolean') payload.uncertain = error.uncertain;
   if (isRecord(error) && error.code === 'image_operation_missing' && error.safeToUpload === true) payload.safeToUpload = true;
+  if (isRecord(error) && error.statusCode === 410 && error.code === 'text_operation_missing'
+    && error.safeToSubmit === true) payload.safeToSubmit = true;
   if (isRecord(error) && typeof error.upstreamStatus === 'number' && Number.isInteger(error.upstreamStatus)
     && error.upstreamStatus >= 100 && error.upstreamStatus <= 599) payload.upstreamStatus = error.upstreamStatus;
   if (isRecord(error) && error.code === 'steam_rate_limited') {
@@ -674,12 +676,15 @@ function createChatService(options: ChatServiceOptions = {}) {
     store: new TextSendStore(options.textSendStorePath
       || path.join(path.dirname(options.imageEmoteDir || path.join(DATA_DIR, 'image-emotes')), 'text-send-operations.sqlite')),
     send: input => sendTextMessage(input.peerId, input.originalText, input.owner.account, input.authorize, input.confirmed),
-    onError: (error, operationId) => logger.warn?.('Text send operation local failure', {
-      operationId, ...(isRecord(error) && typeof error.statusCode === 'number' ? { statusCode: error.statusCode } : {}),
-      ...(isRecord(error) && typeof error.code === 'string' && /^[a-z0-9_-]{1,64}$/i.test(error.code) ? { code: error.code } : {})
-    }),
+    onError: (error, operationId) => {
+      const info = { operationId,
+        ...(isRecord(error) && typeof error.statusCode === 'number' ? { statusCode: error.statusCode } : {}),
+        ...(isRecord(error) && typeof error.code === 'string' && /^[a-z0-9_-]{1,64}$/i.test(error.code) ? { code: error.code } : {}) };
+      logger.warn?.(`Text send operation local failure ${JSON.stringify(info)}`, info);
+    },
     onChange: (owner, operation) => {
-      try { logger.info?.('Text send operation changed', { operationId: operation.id, state: operation.state, version: operation.version }); }
+      const info = { operationId: operation.id, state: operation.state, version: operation.version };
+      try { logger.info?.(`Text send operation changed ${JSON.stringify(info)}`, info); }
       catch { /* Logging cannot block result delivery. */ }
       for (const ws of clients) {
         const session = liveWsSession(ws);
@@ -1041,7 +1046,7 @@ function createChatService(options: ChatServiceOptions = {}) {
   }
 
   function clientConfig() {
-    return { wsPath: config.wsPath, ...(sessionManager && authStore ? { sendOperations: true, imageOperationUpload: true, imageUploadRecovery: true, textSendOperations: true,
+    return { wsPath: config.wsPath, ...(sessionManager && authStore ? { sendOperations: true, imageOperationUpload: true, imageUploadRecovery: true, textSendOperations: true, textSendRecovery: true,
       imageBatchEpoch: sendOperations.instanceId } : {}) };
   }
 
@@ -1900,9 +1905,10 @@ function createChatService(options: ChatServiceOptions = {}) {
     const cfRay = typeof ray === 'string' && /^[a-z0-9-]{1,80}$/i.test(ray) ? ray : undefined;
     const log = (completed: boolean) => {
       try {
-        logger.info?.('Text send request finished', { operationId, method: req.method,
+        const info = { operationId, method: req.method,
           action: url.pathname.endsWith('/retry') ? 'retry' : req.method === 'GET' ? 'query' : 'submit',
-          statusCode: res.headersSent ? res.statusCode : undefined, state: operationState, elapsedMs: Date.now() - began, completed, cfRay });
+          statusCode: res.headersSent ? res.statusCode : undefined, state: operationState, elapsedMs: Date.now() - began, completed, cfRay };
+        logger.info?.(`Text send request finished ${JSON.stringify(info)}`, info);
       } catch { /* Diagnostics cannot change delivery or the response. */ }
     };
     res.once('finish', () => log(true));
@@ -1938,7 +1944,17 @@ function createChatService(options: ChatServiceOptions = {}) {
     const match = /^\/api\/text-send-operations\/([a-f0-9]{32})(?:\/(retry))?$/.exec(url.pathname);
     if (!match) throw Object.assign(new Error('Not found'), { statusCode: 404 });
     operationId = match[1];
-    const operation = textSendOperations.get(operationId, owner);
+    let operation: TextSendOperationView;
+    try { operation = textSendOperations.get(operationId, owner); }
+    catch (error) {
+      // Only an authorized query of this exact ID can authorize a same-ID
+      // replay. A missing retry target or replacement parent cannot do so.
+      if (req.method === 'GET' && !match[2] && isRecord(error)
+        && error.statusCode === 410 && error.code === 'text_operation_not_registered') {
+        throw Object.assign(error, { code: 'text_operation_missing', safeToSubmit: true });
+      }
+      throw error;
+    }
     operationState = operation.state;
     const authorize = textSendAuthorization(req, owner, operation.peerId, operation.originalText);
     authorize();

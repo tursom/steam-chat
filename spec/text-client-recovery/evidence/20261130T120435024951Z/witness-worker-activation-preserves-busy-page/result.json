@@ -1,0 +1,61 @@
+{
+  "name": "witness-worker-activation-preserves-busy-page",
+  "module": "ShellUpgrade",
+  "constants": {
+    "Bug": "none",
+    "Faults": false
+  },
+  "invariants": [
+    "WBusyActivation"
+  ],
+  "expect": "WBusyActivation",
+  "traceContains": [
+    "draft = TRUE",
+    "inFlight = TRUE",
+    "unknownPayload = TRUE",
+    "build = \"old\"",
+    "notice = TRUE"
+  ],
+  "traceOrder": [
+    "Install",
+    "Activate"
+  ],
+  "exitCode": 12,
+  "matched": false,
+  "traceStates": 6,
+  "traceActions": [
+    "Initial",
+    "FetchInstall",
+    "FetchInstall",
+    "FetchInstall",
+    "Install",
+    "Activate"
+  ],
+  "traceOrderMatched": true,
+  "generated": "4495",
+  "distinct": "1227",
+  "seconds": 0.75,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/text-client-recovery-jvm-pwl_eu1n",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/text-client-recovery-jvm-pwl_eu1n/states",
+    "-config",
+    "ShellUpgrade.cfg",
+    "ShellUpgrade"
+  ],
+  "modelSha256": "74c90f82406b2bd4b23908fc6d7508a719f7ad0ae86ef9ca9f647bc153bc78d8",
+  "configSha256": "249b74ece3a4cf6bb5de651d55db762f62de9a7823df64e70b77398b2cbbc768",
+  "logSha256": "b7b339b86090be64831f8c1bed1dae6c41ec330f7be78cb83f42d33f0d6a7132"
+}

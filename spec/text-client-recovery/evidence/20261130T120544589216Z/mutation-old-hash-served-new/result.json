@@ -1,0 +1,58 @@
+{
+  "name": "mutation-old-hash-served-new",
+  "module": "ShellUpgrade",
+  "constants": {
+    "Bug": "old-hash-new",
+    "Faults": false
+  },
+  "invariants": [
+    "OldHashIdentity"
+  ],
+  "expect": "OldHashIdentity",
+  "traceContains": [
+    "oldAsset \\|-> \"new\""
+  ],
+  "traceOrder": [
+    "Activate",
+    "OldHashedRequest"
+  ],
+  "exitCode": 12,
+  "matched": true,
+  "traceStates": 7,
+  "traceActions": [
+    "Initial",
+    "FetchInstall",
+    "FetchInstall",
+    "FetchInstall",
+    "Install",
+    "Activate",
+    "OldHashedRequest"
+  ],
+  "traceOrderMatched": true,
+  "generated": "4603",
+  "distinct": "1249",
+  "seconds": 0.75,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/text-client-recovery-jvm-klxcrabq",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/text-client-recovery-jvm-klxcrabq/states",
+    "-config",
+    "ShellUpgrade.cfg",
+    "ShellUpgrade"
+  ],
+  "modelSha256": "9eab324cb32d2d359bcbe5c4a99644fc812ea511e1738d8d237f04b6e836c3cb",
+  "configSha256": "84d0c3555dd6105701987f7ac8f64af5f9ac8ed6bacb51b2a90a6ebca33f235d",
+  "logSha256": "6a49d9ba7894e7ad55c484a04bd5646b90de458a2bf1d73ac5eee31cbc67997a"
+}

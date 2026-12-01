@@ -28,6 +28,10 @@ async function run() {
       let socket;
       let previewImage;
       const writes = [];
+      const waitWrites = async count => {
+        for (let i = 0; i < 100 && writes.length < count; i++) await page.waitForTimeout(20);
+        assert.equal(writes.length, count, 'wait for config preflight and the actual send request');
+      };
       const history = Array.from({ length: 30 }, (_, i) => ({ id: peer, eventId: `history-${i}`, type: 'message', message: `History ${i}` }));
       history[0] = { ...history[0], message: 'https://music.163.com/song?id=347230' };
       let playerLoads = 0;
@@ -194,6 +198,7 @@ async function run() {
       for (let count = 0; count < 2; count++) {
         await page.locator('#messageInput').fill('Intentional identical text'); await page.locator('#sendButton').click();
       }
+      await waitWrites(identicalIndex + 2);
       await page.waitForFunction(count => document.querySelectorAll('[data-outgoing-id]').length >= count, 2);
       const identicalRows = page.locator('.msg-row').filter({ hasText: 'Intentional identical text' });
       assert.equal(await identicalRows.count(), 2);
@@ -213,6 +218,7 @@ async function run() {
       const lostIndex = writes.length;
       await page.locator('#messageInput').fill('External candidate with lost HTTP'); await page.locator('#sendButton').click();
       await page.waitForFunction(() => document.querySelector('.msg-row[data-send-state="sending"]'));
+      await waitWrites(lostIndex + 1);
       socket.send(JSON.stringify({ ...item, eventId: 'echo-lost-http', message: 'External candidate with lost HTTP', sentAt: new Date().toISOString() }));
       await page.locator('[data-event-id="echo-lost-http"]').waitFor();
       await writes[lostIndex].route.abort('failed'); writes[lostIndex].done();

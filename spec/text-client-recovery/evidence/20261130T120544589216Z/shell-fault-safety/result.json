@@ -1,0 +1,51 @@
+{
+  "name": "shell-fault-safety",
+  "module": "ShellUpgrade",
+  "constants": {
+    "Bug": "none",
+    "Faults": true
+  },
+  "invariants": [
+    "TypeOK",
+    "AtomicGroups",
+    "CompleteBeforeActivate",
+    "NoPayloadLoss",
+    "SafeReload",
+    "BusyNotice",
+    "NoPrivateCache",
+    "NoMixedBuild",
+    "OldHashIdentity"
+  ],
+  "traceContains": [],
+  "exitCode": 0,
+  "matched": true,
+  "traceStates": 0,
+  "traceActions": [],
+  "traceOrderMatched": true,
+  "generated": "119992",
+  "distinct": "26800",
+  "seconds": 1.31,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/text-client-recovery-jvm-grdto2w_",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/text-client-recovery-jvm-grdto2w_/states",
+    "-config",
+    "ShellUpgrade.cfg",
+    "ShellUpgrade"
+  ],
+  "modelSha256": "9eab324cb32d2d359bcbe5c4a99644fc812ea511e1738d8d237f04b6e836c3cb",
+  "configSha256": "0df85fdc888c69ccabb7633c7a14e012a13821a791245e504c7baf9ca62efbc2",
+  "logSha256": "a70e9a3929eac6b3e4c77af56fbbf6357a85a831e564311da879b6b217b915da"
+}

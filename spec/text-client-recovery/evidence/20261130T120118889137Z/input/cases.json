@@ -1,0 +1,6 @@
+[
+  {"name":"small-text-safety","module":"TextRecovery","spec":"HealthySpec","constants":{"Bug":"none","Faults":false,"Budget":1,"Scenario":"send"},"invariants":["AtMostOnce","IntentBeforeCall","SafeWrite","SameIdentity","BudgetBound","MissingAuthority","ConfirmedSent","BatchContinuation"]},
+  {"name":"small-text-liveness","module":"TextRecovery","spec":"HealthySpec","constants":{"Bug":"none","Faults":false,"Budget":1,"Scenario":"send"},"properties":["EventuallySent"]},
+  {"name":"small-shell-safety","module":"ShellUpgrade","constants":{"Bug":"none","Faults":false},"invariants":["CompleteBeforeActivate","NoPayloadLoss","SafeReload","BusyNotice","NoPrivateCache","NoMixedBuild","OldHashIdentity"]},
+  {"name":"small-shell-liveness","module":"ShellUpgrade","spec":"HealthySpec","constants":{"Bug":"none","Faults":false},"properties":["EventuallyNewNavigation","EventuallySafeReload"]}
+]

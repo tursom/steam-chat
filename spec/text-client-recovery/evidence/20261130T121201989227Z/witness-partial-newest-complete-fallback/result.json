@@ -1,0 +1,63 @@
+{
+  "name": "witness-partial-newest-complete-fallback",
+  "module": "ShellUpgrade",
+  "constants": {
+    "Bug": "none",
+    "Faults": true
+  },
+  "invariants": [
+    "WPartialFallback"
+  ],
+  "expect": "WPartialFallback",
+  "traceContains": [
+    "target \\|-> \"future\"",
+    "navBuild \\|-> \"new\"",
+    "partialFailed \\|-> TRUE"
+  ],
+  "traceOrder": [
+    "BeginNavigation",
+    "FetchNavigation",
+    "NavigationFailure"
+  ],
+  "exitCode": 12,
+  "matched": true,
+  "traceStates": 9,
+  "traceActions": [
+    "Initial",
+    "FetchInstall",
+    "FetchInstall",
+    "FetchInstall",
+    "Install",
+    "Activate",
+    "BeginNavigation",
+    "FetchNavigation",
+    "NavigationFailure"
+  ],
+  "traceOrderMatched": true,
+  "generated": "25719",
+  "distinct": "6824",
+  "seconds": 0.87,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/text-client-recovery-jvm-55vu1548",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/text-client-recovery-jvm-55vu1548/states",
+    "-config",
+    "ShellUpgrade.cfg",
+    "ShellUpgrade"
+  ],
+  "modelSha256": "1ee20fd7ce362ba9a7affb652075c629be0709b0e081ba1b954a80ee4af706eb",
+  "configSha256": "e7e137f58e708a9bea403a611c6fd2c02e7fc08d94aad9a0736e56dd7903af93",
+  "logSha256": "d87bff03ca0ffac20762f5a28567ce920517adea60f80a0a22963b1e5582addd"
+}

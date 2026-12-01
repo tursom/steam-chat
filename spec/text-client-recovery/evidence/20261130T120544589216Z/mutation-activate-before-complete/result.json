@@ -1,0 +1,57 @@
+{
+  "name": "mutation-activate-before-complete",
+  "module": "ShellUpgrade",
+  "constants": {
+    "Bug": "early-activate",
+    "Faults": false
+  },
+  "invariants": [
+    "CompleteBeforeActivate"
+  ],
+  "expect": "CompleteBeforeActivate",
+  "traceContains": [
+    "verified \\|-> FALSE",
+    "active \\|-> \"new\""
+  ],
+  "traceOrder": [
+    "FetchInstall",
+    "Install",
+    "Activate"
+  ],
+  "exitCode": 12,
+  "matched": true,
+  "traceStates": 4,
+  "traceActions": [
+    "Initial",
+    "FetchInstall",
+    "Install",
+    "Activate"
+  ],
+  "traceOrderMatched": true,
+  "generated": "786",
+  "distinct": "427",
+  "seconds": 0.76,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/text-client-recovery-jvm-rc7v9ldk",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/text-client-recovery-jvm-rc7v9ldk/states",
+    "-config",
+    "ShellUpgrade.cfg",
+    "ShellUpgrade"
+  ],
+  "modelSha256": "9eab324cb32d2d359bcbe5c4a99644fc812ea511e1738d8d237f04b6e836c3cb",
+  "configSha256": "677adbb95edb67d3f81636f651ad7aa3cad4a688bc500de401e27354a4288626",
+  "logSha256": "ef494642742163009a9265c2efe2d839c5b22b1db2e81e9637a989f79008670d"
+}

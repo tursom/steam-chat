@@ -1,0 +1,28 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Running breadth-first search Model-Checking with fp 0 and seed 1 with 1 worker on 12 cores with 491MB heap and 64MB offheap memory [pid: 2007650] (Linux 7.0.14-4-pve amd64, Arch Linux 21.0.13.1 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file /root/dev/steam/steam-chat/spec/text-client-recovery/evidence/20261130T120045527032Z/small-text-safety/TextRecovery.tla
+***Parse Error***
+Was expecting "= or ,"
+Encountered "\in" at line 142, column 31 and token "context" 
+
+Residual stack trace follows:
+Except Spec starting at line 142, column 21.
+Some [] Form starting at line 142, column 11.
+ExtendableExpr starting at line 142, column 11.
+ExtendableExpr starting at line 142, column 6.
+Expression starting at line 142, column 6.
+
+
+Fatal errors while parsing TLA+ spec in file TextRecovery
+
+tla2sany.semantic.AbortException
+*** Abort messages: 1
+
+In module TextRecovery
+
+Could not parse module TextRecovery from file TextRecovery.tla
+
+
+Starting... (2026-11-30 20:00:45)
+Error: Parsing or semantic analysis failed.
+Finished in 00s at (2026-11-30 20:00:45)

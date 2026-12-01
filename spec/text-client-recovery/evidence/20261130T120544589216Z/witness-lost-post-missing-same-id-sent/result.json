@@ -1,0 +1,74 @@
+{
+  "name": "witness-lost-post-missing-same-id-sent",
+  "module": "TextRecovery",
+  "spec": "HealthySpec",
+  "constants": {
+    "Bug": "none",
+    "Faults": false,
+    "Budget": 1,
+    "Scenario": "send"
+  },
+  "invariants": [
+    "WLostPost"
+  ],
+  "expect": "WLostPost",
+  "traceContains": [
+    "origin \\|-> \"lost-post\"",
+    "posts \\|-> 1",
+    "gotMissing \\|-> TRUE",
+    "sent \\|-> TRUE"
+  ],
+  "traceOrder": [
+    "Get",
+    "Apply",
+    "AutoPost",
+    "Handle",
+    "Invoke",
+    "Ack",
+    "Get",
+    "Apply"
+  ],
+  "exitCode": 12,
+  "matched": true,
+  "traceStates": 11,
+  "traceActions": [
+    "Initial",
+    "Start",
+    "Get",
+    "Apply",
+    "AutoPost",
+    "Arrive",
+    "Handle",
+    "Invoke",
+    "Ack",
+    "Get",
+    "Apply"
+  ],
+  "traceOrderMatched": true,
+  "generated": "344",
+  "distinct": "226",
+  "seconds": 1.05,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/text-client-recovery-jvm-z1wcbb0w",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/text-client-recovery-jvm-z1wcbb0w/states",
+    "-config",
+    "TextRecovery.cfg",
+    "TextRecovery"
+  ],
+  "modelSha256": "a8c5d29023b6e30f0b2929f5186cbb5e8dcee0f36dda2fbf0a03ad045ce74149",
+  "configSha256": "e31662e0b73a457d4105a388e704557dadf4731509236d8cd2e0c6aa10a08bdd",
+  "logSha256": "677a86000827f4754ccfc66594c749c4d519d868badfad6818e0628345aa71ed"
+}

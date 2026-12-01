@@ -1,0 +1,67 @@
+{
+  "name": "witness-lost-reply-get-only",
+  "module": "TextRecovery",
+  "spec": "HealthySpec",
+  "constants": {
+    "Bug": "none",
+    "Faults": false,
+    "Budget": 1,
+    "Scenario": "send"
+  },
+  "invariants": [
+    "WLostReply"
+  ],
+  "expect": "WLostReply",
+  "traceContains": [
+    "origin \\|-> \"lost-reply\"",
+    "posts \\|-> 0",
+    "lostReply \\|-> TRUE"
+  ],
+  "traceOrder": [
+    "Handle",
+    "PostReply",
+    "Get",
+    "Apply"
+  ],
+  "exitCode": 12,
+  "matched": true,
+  "traceStates": 9,
+  "traceActions": [
+    "Initial",
+    "Start",
+    "Arrive",
+    "Handle",
+    "Invoke",
+    "Ack",
+    "PostReply",
+    "Get",
+    "Apply"
+  ],
+  "traceOrderMatched": true,
+  "generated": "210",
+  "distinct": "153",
+  "seconds": 0.66,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/text-client-recovery-jvm-c3pzz2ox",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/text-client-recovery-jvm-c3pzz2ox/states",
+    "-config",
+    "TextRecovery.cfg",
+    "TextRecovery"
+  ],
+  "modelSha256": "1ab51eb1b9e8657a8a2233a479c0b752fa0034db8c4c839ab12b54e98ab379f7",
+  "configSha256": "044cfc3544d196ea0280ecc623cfc60e58002a52785883a7f3a57c525bb1ad4d",
+  "logSha256": "4fb6c0811f8af07c54a56e730868b53cc27b2920650c8e69a5d91ed889c7b6b5"
+}

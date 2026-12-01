@@ -391,13 +391,15 @@ test('metadata is scoped to owner/session/account and removing another owner cle
   assert.equal(stranger.requests.length, 0);
 });
 
-test('capability absent retains /message and manual history checking, while advertised errors never fallback', async () => {
+test('a fresh legacy config retains /message and manual checking, while advertised errors never fallback', async () => {
   const old = harness(); old.api.state.textSendOperations = false;
   const sending = old.api.sendText('legacy'), entry = old.api.outgoing()[0];
-  assert.equal(old.requests[0].path, '/message'); old.requests[0].respond(502, { error: 'lost' });
+  assert.equal(old.requests[0].path, '/api/config'); old.requests[0].resolve({ wsPath: '/ws' });
+  await until(() => old.requests.length === 2);
+  assert.equal(old.requests[1].path, '/message'); old.requests[1].respond(502, { error: 'lost' });
   assert.equal(await sending, false);
   const checking = old.api.checkOutgoingText(entry);
-  assert.equal(old.requests[1].path, '/api/messages/check'); old.requests[1].resolve({ items: [] }); await checking;
+  assert.equal(old.requests[2].path, '/api/messages/check'); old.requests[2].resolve({ items: [] }); await checking;
   for (const status of [404, 503]) {
     const h = harness(); const task = h.api.sendText('new');
     h.requests[0].respond(status, { error: 'unavailable' }); await until(() => h.requests.length === 2);
@@ -408,24 +410,30 @@ test('capability absent retains /message and manual history checking, while adve
 
 test('bootstrap only enables the text capability after authenticated config explicitly advertises it', async () => {
   for (const supported of [true, false]) {
-    const h = harness(); const booting = h.api.bootstrap();
+    const h = harness(); h.api.state.textSendOperations = undefined;
+    const booting = h.api.bootstrap();
     h.requests[0].resolve({ user: { id: 1, sessionVersion: 2 }, permissions: ['chat.use'], steam: h.api.state.steam,
       config: supported ? { textSendOperations: true } : {} });
     await booting;
-    assert.equal(h.api.state.textSendOperations, supported);
+    assert.equal(h.api.state.textSendOperations, supported ? true : undefined, 'omitted partial capabilities remain unknown');
   }
 });
 
 test('a failed capability request cannot downgrade a new send to the legacy endpoint', async () => {
-  const h = harness(); const booting = h.api.bootstrap();
+  const h = harness(); h.api.state.textSendOperations = undefined;
+  const booting = h.api.bootstrap();
   h.requests[0].resolve({ user: { id: 1, sessionVersion: 2 }, permissions: ['chat.use'], steam: h.api.state.steam });
   await until(() => h.requests.some(request => request.path === '/api/config'));
   h.requests.find(request => request.path === '/api/config')!.respond(503, { error: 'configuration unavailable' });
   await booting;
   assert.equal(h.api.state.textSendOperations, undefined);
   const before = h.requests.length;
-  assert.equal(await h.api.sendText('retained original'), false);
-  assert.equal(h.requests.length, before);
+  const sending = h.api.sendText('retained original');
+  assert.equal(h.requests[before].path, '/api/config');
+  h.requests[before].respond(503, { error: 'configuration still unavailable' });
+  assert.equal(await sending, false);
+  assert.equal(h.requests.length, before + 1);
+  assert.equal(h.requests.some(request => request.path === '/message'), false);
   assert.equal(h.api.outgoing()[0].retryText, 'retained original');
   assert.equal(h.api.outgoing()[0].state, 'failed');
   assert.match(h.api.outgoing()[0].error, /发送能力/);

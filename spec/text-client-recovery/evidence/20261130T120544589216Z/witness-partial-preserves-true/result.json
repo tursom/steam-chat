@@ -1,0 +1,59 @@
+{
+  "name": "witness-partial-preserves-true",
+  "module": "TextRecovery",
+  "constants": {
+    "Bug": "none",
+    "Faults": false,
+    "Budget": 1,
+    "Scenario": "caps"
+  },
+  "invariants": [
+    "WPartialTrue"
+  ],
+  "expect": "WPartialTrue",
+  "traceContains": [
+    "seenTrue \\|-> TRUE",
+    "cap \\|-> \"recovery\"",
+    "partial \\|-> TRUE"
+  ],
+  "traceOrder": [
+    "FullCaps",
+    "PartialAuth"
+  ],
+  "exitCode": 12,
+  "matched": false,
+  "traceStates": 4,
+  "traceActions": [
+    "Initial",
+    "Start",
+    "PartialAuth",
+    "FullCaps"
+  ],
+  "traceOrderMatched": false,
+  "generated": "73",
+  "distinct": "69",
+  "seconds": 0.91,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/text-client-recovery-jvm-4rrfnkow",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/text-client-recovery-jvm-4rrfnkow/states",
+    "-config",
+    "TextRecovery.cfg",
+    "TextRecovery"
+  ],
+  "modelSha256": "a8c5d29023b6e30f0b2929f5186cbb5e8dcee0f36dda2fbf0a03ad045ce74149",
+  "configSha256": "6c5cfd1d6a586d87087c52e585cd94283a9ef5da0c9e749b81a97b99a4225571",
+  "logSha256": "caff067b56a646fc90f4ee2623a3aaa60dd51a00b9ce6e3ad6d07ea664de4eb7"
+}

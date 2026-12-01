@@ -1,0 +1,57 @@
+{
+  "name": "witness-old-text-capability",
+  "module": "TextRecovery",
+  "constants": {
+    "Bug": "none",
+    "Faults": false,
+    "Budget": 1,
+    "Scenario": "send"
+  },
+  "invariants": [
+    "WOldCapability"
+  ],
+  "expect": "WOldCapability",
+  "traceContains": [
+    "backend \\|-> \"text-old\"",
+    "posts \\|-> 0"
+  ],
+  "traceOrder": [
+    "Start",
+    "Get"
+  ],
+  "exitCode": 12,
+  "matched": true,
+  "traceStates": 3,
+  "traceActions": [
+    "Initial",
+    "Start",
+    "Get"
+  ],
+  "traceOrderMatched": true,
+  "generated": "17",
+  "distinct": "17",
+  "seconds": 0.65,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/text-client-recovery-jvm-w8h8tbxh",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/text-client-recovery-jvm-w8h8tbxh/states",
+    "-config",
+    "TextRecovery.cfg",
+    "TextRecovery"
+  ],
+  "modelSha256": "1ab51eb1b9e8657a8a2233a479c0b752fa0034db8c4c839ab12b54e98ab379f7",
+  "configSha256": "addfb33e9de2e7a2bfb8009b2dd2fb268dcd5ab5e5eecba38f77f1b1e417d718",
+  "logSha256": "b61f0a94342a56d07e2985fd68f7030204bf7cfea6e691d256e30ca229889459"
+}

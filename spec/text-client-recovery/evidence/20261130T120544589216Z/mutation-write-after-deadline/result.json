@@ -1,0 +1,60 @@
+{
+  "name": "mutation-write-after-deadline",
+  "module": "TextRecovery",
+  "constants": {
+    "Bug": "deadline",
+    "Faults": true,
+    "Budget": 1,
+    "Scenario": "send"
+  },
+  "invariants": [
+    "SafeWrite"
+  ],
+  "expect": "SafeWrite",
+  "traceContains": [
+    "expired \\|-> TRUE",
+    "badWrite \\|-> TRUE"
+  ],
+  "traceOrder": [
+    "Deadline",
+    "AutoPost"
+  ],
+  "exitCode": 12,
+  "matched": true,
+  "traceStates": 6,
+  "traceActions": [
+    "Initial",
+    "Start",
+    "Get",
+    "Apply",
+    "Deadline",
+    "AutoPost"
+  ],
+  "traceOrderMatched": true,
+  "generated": "3074",
+  "distinct": "1397",
+  "seconds": 0.76,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/text-client-recovery-jvm-_sqlpory",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/text-client-recovery-jvm-_sqlpory/states",
+    "-config",
+    "TextRecovery.cfg",
+    "TextRecovery"
+  ],
+  "modelSha256": "a8c5d29023b6e30f0b2929f5186cbb5e8dcee0f36dda2fbf0a03ad045ce74149",
+  "configSha256": "2bf313f64f4225ff8b92b509d1a7dac8ef54b542b535f57134cfad3dd9224fcb",
+  "logSha256": "4e3dbd8d4d8f109c611412a743f8c1d2c357ebbe9d6c80dd624a881b49b15f39"
+}

@@ -1,0 +1,73 @@
+{
+  "name": "witness-early-missing-concurrent",
+  "module": "TextRecovery",
+  "spec": "HealthySpec",
+  "constants": {
+    "Bug": "none",
+    "Faults": false,
+    "Budget": 1,
+    "Scenario": "send"
+  },
+  "invariants": [
+    "WEarlyMissing"
+  ],
+  "expect": "WEarlyMissing",
+  "traceContains": [
+    "earlyMissing \\|-> TRUE",
+    "concurrent \\|-> TRUE",
+    "sent \\|-> TRUE"
+  ],
+  "traceOrder": [
+    "Get",
+    "AutoPost",
+    "Handle",
+    "Invoke",
+    "Ack",
+    "Get",
+    "Apply"
+  ],
+  "exitCode": 12,
+  "matched": true,
+  "traceStates": 12,
+  "traceActions": [
+    "Initial",
+    "Start",
+    "Arrive",
+    "Get",
+    "Apply",
+    "AutoPost",
+    "Arrive",
+    "Handle",
+    "Invoke",
+    "Ack",
+    "Get",
+    "Apply"
+  ],
+  "traceOrderMatched": true,
+  "generated": "555",
+  "distinct": "320",
+  "seconds": 1.59,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/text-client-recovery-jvm-l8o804x1",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/text-client-recovery-jvm-l8o804x1/states",
+    "-config",
+    "TextRecovery.cfg",
+    "TextRecovery"
+  ],
+  "modelSha256": "a8c5d29023b6e30f0b2929f5186cbb5e8dcee0f36dda2fbf0a03ad045ce74149",
+  "configSha256": "315b4f8c96bb742089151ed1be291b85efd3e9ade41605c0516c562f0681ebd5",
+  "logSha256": "506a6c7d71fda4a8bf84baaea8c081d1a841f6152a2319a8eb89f294afb5036e"
+}

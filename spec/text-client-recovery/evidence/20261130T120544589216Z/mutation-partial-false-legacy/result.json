@@ -1,0 +1,58 @@
+{
+  "name": "mutation-partial-false-legacy",
+  "module": "TextRecovery",
+  "constants": {
+    "Bug": "partial-false",
+    "Faults": false,
+    "Budget": 1,
+    "Scenario": "caps"
+  },
+  "invariants": [
+    "LegacyFresh"
+  ],
+  "expect": "LegacyFresh",
+  "traceContains": [
+    "legacy \\|-> TRUE",
+    "badLegacy \\|-> TRUE"
+  ],
+  "traceOrder": [
+    "PartialAuth",
+    "PrepareLegacy"
+  ],
+  "exitCode": 12,
+  "matched": true,
+  "traceStates": 4,
+  "traceActions": [
+    "Initial",
+    "Start",
+    "PartialAuth",
+    "PrepareLegacy"
+  ],
+  "traceOrderMatched": true,
+  "generated": "61",
+  "distinct": "61",
+  "seconds": 0.73,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/text-client-recovery-jvm-habo2z1b",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/text-client-recovery-jvm-habo2z1b/states",
+    "-config",
+    "TextRecovery.cfg",
+    "TextRecovery"
+  ],
+  "modelSha256": "a8c5d29023b6e30f0b2929f5186cbb5e8dcee0f36dda2fbf0a03ad045ce74149",
+  "configSha256": "e69eed68fbb63e312373481ed5df0fce44deca39c1d33e16953aa37c598b11d5",
+  "logSha256": "2be7fca1e32f5aa402adc9359bd7c2be118fac5a18eb76d7f5ee5528416e5c03"
+}

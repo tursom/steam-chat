@@ -1,0 +1,75 @@
+{
+  "name": "witness-same-invocation-recovery-continues",
+  "module": "TextRecovery",
+  "spec": "HealthySpec",
+  "constants": {
+    "Bug": "none",
+    "Faults": false,
+    "Budget": 2,
+    "Scenario": "send"
+  },
+  "invariants": [
+    "WRecoveryContinuation"
+  ],
+  "expect": "WRecoveryContinuation",
+  "traceContains": [
+    "origin \\|-> \"lost-post\"",
+    "posts \\|-> 1",
+    "continued \\|-> TRUE",
+    "paused \\|-> FALSE"
+  ],
+  "traceOrder": [
+    "Get",
+    "AutoPost",
+    "Handle",
+    "Invoke",
+    "Ack",
+    "Get",
+    "Apply",
+    "Continue"
+  ],
+  "exitCode": 12,
+  "matched": true,
+  "traceStates": 12,
+  "traceActions": [
+    "Initial",
+    "Start",
+    "Get",
+    "Apply",
+    "AutoPost",
+    "Arrive",
+    "Handle",
+    "Invoke",
+    "Ack",
+    "Get",
+    "Apply",
+    "Continue"
+  ],
+  "traceOrderMatched": true,
+  "generated": "498",
+  "distinct": "309",
+  "seconds": 0.7,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/text-client-recovery-jvm-00cds5f4",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/text-client-recovery-jvm-00cds5f4/states",
+    "-config",
+    "TextRecovery.cfg",
+    "TextRecovery"
+  ],
+  "modelSha256": "1ab51eb1b9e8657a8a2233a479c0b752fa0034db8c4c839ab12b54e98ab379f7",
+  "configSha256": "77744831bda9b0403dc45ce4ca6a8353b9091fdf8c666aab58803fd345c19ca5",
+  "logSha256": "a15282d4a7ae6aa37fbac05bc58b1497723e11441e8140984425e00ac03c1ced"
+}

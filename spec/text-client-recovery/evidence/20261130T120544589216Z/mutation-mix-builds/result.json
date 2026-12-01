@@ -1,0 +1,59 @@
+{
+  "name": "mutation-mix-builds",
+  "module": "ShellUpgrade",
+  "constants": {
+    "Bug": "mix-build",
+    "Faults": true
+  },
+  "invariants": [
+    "NoMixedBuild"
+  ],
+  "expect": "NoMixedBuild",
+  "traceContains": [
+    "mixed \\|-> TRUE"
+  ],
+  "traceOrder": [
+    "BeginNavigation",
+    "NavigationFailure"
+  ],
+  "exitCode": 12,
+  "matched": true,
+  "traceStates": 8,
+  "traceActions": [
+    "Initial",
+    "FetchInstall",
+    "FetchInstall",
+    "FetchInstall",
+    "Install",
+    "Activate",
+    "BeginNavigation",
+    "NavigationFailure"
+  ],
+  "traceOrderMatched": true,
+  "generated": "20095",
+  "distinct": "5056",
+  "seconds": 1.15,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/text-client-recovery-jvm-izy3raln",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/text-client-recovery-jvm-izy3raln/states",
+    "-config",
+    "ShellUpgrade.cfg",
+    "ShellUpgrade"
+  ],
+  "modelSha256": "9eab324cb32d2d359bcbe5c4a99644fc812ea511e1738d8d237f04b6e836c3cb",
+  "configSha256": "499598dc93ec51e57f927955cf64d449c73457a4395bbccb82234b1c0b3e40d7",
+  "logSha256": "33f5d5bba0f6a46d01faa382834d1720783855cb99dbc5059bdb369291191f90"
+}

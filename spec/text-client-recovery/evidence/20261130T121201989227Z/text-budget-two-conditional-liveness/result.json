@@ -1,0 +1,45 @@
+{
+  "name": "text-budget-two-conditional-liveness",
+  "module": "TextRecovery",
+  "spec": "HealthySpec",
+  "constants": {
+    "Bug": "none",
+    "Faults": false,
+    "Budget": 2,
+    "Scenario": "send"
+  },
+  "properties": [
+    "EventuallySent"
+  ],
+  "exitCode": 0,
+  "matched": true,
+  "traceStates": 0,
+  "traceActions": [],
+  "traceOrderMatched": true,
+  "generated": "1,876",
+  "distinct": "789",
+  "seconds": 0.85,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/text-client-recovery-jvm-wa7tagqe",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/text-client-recovery-jvm-wa7tagqe/states",
+    "-config",
+    "TextRecovery.cfg",
+    "TextRecovery"
+  ],
+  "modelSha256": "1ab51eb1b9e8657a8a2233a479c0b752fa0034db8c4c839ab12b54e98ab379f7",
+  "configSha256": "fc873a65ccdcf4ac7e7af97d0930926647c7dc8bedb6e88996a01655e5b13b7e",
+  "logSha256": "fee278c3ea3e7b90e79ad142140fdbb4fddb6628113670295a6ca525aee8a3e8"
+}

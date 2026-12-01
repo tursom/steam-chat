@@ -1,0 +1,64 @@
+{
+  "name": "witness-live-unknown-stops-writes",
+  "module": "TextRecovery",
+  "constants": {
+    "Bug": "none",
+    "Faults": true,
+    "Budget": 1,
+    "Scenario": "send"
+  },
+  "invariants": [
+    "WLiveUnknownStop"
+  ],
+  "expect": "WLiveUnknownStop",
+  "traceContains": [
+    "answer \\|-> \"unknown\"",
+    "halt \\|-> TRUE"
+  ],
+  "traceOrder": [
+    "Invoke",
+    "Unknown",
+    "Get",
+    "Apply"
+  ],
+  "exitCode": 12,
+  "matched": true,
+  "traceStates": 8,
+  "traceActions": [
+    "Initial",
+    "Start",
+    "Arrive",
+    "Handle",
+    "Invoke",
+    "Unknown",
+    "Get",
+    "Apply"
+  ],
+  "traceOrderMatched": true,
+  "generated": "16384",
+  "distinct": "6071",
+  "seconds": 0.87,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/text-client-recovery-jvm-mqfx69_i",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/text-client-recovery-jvm-mqfx69_i/states",
+    "-config",
+    "TextRecovery.cfg",
+    "TextRecovery"
+  ],
+  "modelSha256": "1ab51eb1b9e8657a8a2233a479c0b752fa0034db8c4c839ab12b54e98ab379f7",
+  "configSha256": "d3bad2341909a0c6a0ff27b20cfc2e083954e97deef71a75d394ef01c69c8345",
+  "logSha256": "696c2336db061418e675800f9fc4528c54c08daf4d9941e343167facec0b4265"
+}

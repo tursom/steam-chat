@@ -1,0 +1,70 @@
+{
+  "name": "boundary-busy-page-no-unconditional-reload",
+  "module": "ShellUpgrade",
+  "spec": "BusySpec",
+  "constants": {
+    "Bug": "none",
+    "Faults": false
+  },
+  "properties": [
+    "EventuallySafeReload"
+  ],
+  "expect": "EventuallySafeReload",
+  "temporalFailure": true,
+  "traceContains": [
+    "draft \\|-> TRUE",
+    "reloaded \\|-> FALSE",
+    "active \\|-> \"new\""
+  ],
+  "traceOrder": [
+    "Install",
+    "Activate"
+  ],
+  "exitCode": 13,
+  "matched": false,
+  "traceStates": 16,
+  "traceActions": [
+    "Initial",
+    "BusyNext",
+    "BusyNext",
+    "BusyNext",
+    "BusyNext",
+    "BusyNext",
+    "BusyNext",
+    "BusyNext",
+    "BusyNext",
+    "BusyNext",
+    "BusyNext",
+    "BusyNext",
+    "BusyNext",
+    "BusyNext",
+    "BusyNext"
+  ],
+  "traceOrderMatched": false,
+  "generated": "893",
+  "distinct": "232",
+  "seconds": 0.73,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/text-client-recovery-jvm-vngte1lx",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/text-client-recovery-jvm-vngte1lx/states",
+    "-config",
+    "ShellUpgrade.cfg",
+    "ShellUpgrade"
+  ],
+  "modelSha256": "1d3cecd981b111a751a42eb75add8dae6f7014148eaacee8a12703021b415285",
+  "configSha256": "8574cd2d20a2009682470f8fe1fd998f4b87a3d3b1a12d9256c9e7c4f6005f23",
+  "logSha256": "ea24608da9502685e01d95b3ef622ac61a7496d45da0d24f575023bdff186e89"
+}

@@ -99,6 +99,9 @@ function harness(options: { batch?: boolean; holdBatch?: boolean; holdStart?: bo
     FileReader: Reader, XMLHttpRequest: FetchXHR, URL: SandboxURL, URLSearchParams, Headers, AbortController, console,
     setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0, clearInterval() {},
     fetch: async (url: string, init: { body?: string }) => {
+      // This harness exercises legacy caption/image dispatch; the real sender
+      // now checks a complete capability snapshot before each legacy write.
+      if (url === '/api/config') return { ok: true, json: async () => ({ wsPath: '/ws' }) };
       if (url === '/message') await new Promise<void>((resolve, reject) => textRequests.push({ body: JSON.parse(init?.body || '{}'), resolve, reject }));
       requests.push({ url, body: JSON.parse(init?.body || '{}') });
       if (url === '/api/send-operations/batch') {
@@ -198,6 +201,7 @@ for (const action of ['send', 'enter'] as const) {
     h.paste([image('first.png')]);
     h[action]();
     h.send(); h.enter();
+    await settle();
     assert.equal(h.textRequests.length, 1);
     assert.equal(h.textRequests[0].body.msg, 'caption');
     assert.equal(h.readers.length, 0);
@@ -235,6 +239,7 @@ test('individual remove buttons revoke only the selected draft and send the rema
 test('uncertain text keeps images but is not automatically retried on the next send', async () => {
   const h = harness({ batch: true }); h.input.value = 'keep caption'; h.paste([image()]); h.send();
   h.paste([image('new.png')]);
+  await settle();
   h.textRequests[0].reject(new Error('text rejected'));
   await settle();
   assert.equal(h.input.value, '');
@@ -250,6 +255,7 @@ test('uncertain text keeps images but is not automatically retried on the next s
 test('removing a captured draft while text is pending prevents its dispatch', async () => {
   const h = harness(); h.input.value = 'caption'; h.paste([image()]); h.send();
   h.root.querySelector('.image-draft-remove')!.listeners.get('click')!({});
+  await settle();
   h.textRequests[0].resolve(); await settle();
   assert.equal(h.readers.length, 0);
   assert.equal(h.revoked.length, 1);
@@ -258,6 +264,7 @@ test('removing a captured draft while text is pending prevents its dispatch', as
 test('peer switching preserves separate drafts and never dispatches a pending caption to another peer', async () => {
   const h = harness();
   h.input.value = 'A caption'; h.paste([image('A.png')]); h.send();
+  await settle();
   h.state.activeId = 'peer-B'; h.resetHistory(); h.input.value = '';
   assert.equal(h.currentDrafts().length, 0);
   assert.equal(h.root.querySelectorAll('.image-draft').length, 0);
@@ -280,6 +287,7 @@ test('account invalidation revokes drafts from every conversation and cancels pe
   const h = harness(); h.paste([image('A.png')]);
   h.state.activeId = 'peer-B'; h.resetHistory(); h.paste([image('B.png')]);
   h.input.value = 'caption'; h.send();
+  await settle();
   h.state.steam.steamId = 'new-account';
   assert.equal(h.currentDrafts().length, 0);
   h.invalidateChat();
@@ -322,6 +330,7 @@ test('draft bytes accept exactly 32 MiB, reject overflow, and recover capacity a
 test('successful caption send preserves text edited during the pending request', async () => {
   const h = harness(); h.input.value = 'original'; h.paste([image()]); h.send();
   h.input.value = 'next message'; h.paste([image('next.png')]);
+  await settle();
   h.textRequests[0].resolve(); await settle();
   assert.equal(h.input.value, 'next message');
   assert.equal(h.readers.length, 1);

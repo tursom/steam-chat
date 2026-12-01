@@ -1,0 +1,473 @@
+{
+  "success": false,
+  "inputsUnchanged": true,
+  "observedSourcesUnchanged": true,
+  "inputs": {
+    "ShellUpgrade.tla": "1d3cecd981b111a751a42eb75add8dae6f7014148eaacee8a12703021b415285",
+    "TextRecovery.tla": "c1b9e78a1de6702923e78ef09e535ee864c575a38e045954e4de013883a6a02a",
+    "cases.json": "9d0d35b00d63660866c978447a329618d05851d53051d97acbe39c81908b418d",
+    "check.py": "a54dc36ee757f1c0449fa66326f6ca4c945ba5795ff5daa3668b7e2435d04ebb",
+    "README.md": "61ef0f2cd21a1383128e16b1a120d94cc7b2867d826867f93fff4e087a1a8299",
+    "SOURCE_BASELINE.json": "5e895c12e29b6fca1f482ee753f2df688260e147e18784299453d4551c957d46"
+  },
+  "jar": "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+  "jarSha256": "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88",
+  "results": [
+    {
+      "name": "witness-recovered-unknown-stop",
+      "module": "TextRecovery",
+      "constants": {
+        "Bug": "none",
+        "Faults": true,
+        "Budget": 1,
+        "Scenario": "send"
+      },
+      "invariants": [
+        "WUnknownStop"
+      ],
+      "expect": "WUnknownStop",
+      "traceContains": [
+        "answer \\|-> \"recovered-unknown\"",
+        "halt \\|-> TRUE",
+        "posts \\|-> 0"
+      ],
+      "traceOrder": [
+        "Invoke",
+        "Crash",
+        "Get",
+        "Apply"
+      ],
+      "exitCode": 12,
+      "matched": true,
+      "traceStates": 8,
+      "traceActions": [
+        "Initial",
+        "Start",
+        "Arrive",
+        "Handle",
+        "Invoke",
+        "Crash",
+        "Get",
+        "Apply"
+      ],
+      "traceOrderMatched": true,
+      "generated": "16001",
+      "distinct": "5997",
+      "seconds": 0.82,
+      "command": [
+        "java",
+        "-Djava.io.tmpdir=/tmp/text-client-recovery-jvm-e4vi1rfz",
+        "-XX:+UseParallelGC",
+        "-Xmx512m",
+        "-cp",
+        "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+        "tlc2.TLC",
+        "-workers",
+        "1",
+        "-seed",
+        "1",
+        "-fp",
+        "0",
+        "-metadir",
+        "/tmp/text-client-recovery-jvm-e4vi1rfz/states",
+        "-config",
+        "TextRecovery.cfg",
+        "TextRecovery"
+      ],
+      "modelSha256": "c1b9e78a1de6702923e78ef09e535ee864c575a38e045954e4de013883a6a02a",
+      "configSha256": "f4f29234173c763e67a9736590962de4c3988bfe2c1749dc1b3d8a112d15354f",
+      "logSha256": "9ccc73076330610d9f0d24659735e0f39f1dff50120ed37bb7668cf6806e6eae"
+    },
+    {
+      "name": "witness-partial-preserves-true",
+      "module": "TextRecovery",
+      "constants": {
+        "Bug": "none",
+        "Faults": false,
+        "Budget": 1,
+        "Scenario": "caps"
+      },
+      "invariants": [
+        "WPartialTrue"
+      ],
+      "expect": "WPartialTrue",
+      "traceContains": [
+        "seenTrue \\|-> TRUE",
+        "cap \\|-> \"recovery\"",
+        "partial \\|-> TRUE"
+      ],
+      "traceOrder": [
+        "FullCaps",
+        "PartialAuth"
+      ],
+      "exitCode": 12,
+      "matched": true,
+      "traceStates": 4,
+      "traceActions": [
+        "Initial",
+        "Start",
+        "FullCaps",
+        "PartialAuth"
+      ],
+      "traceOrderMatched": true,
+      "generated": "76",
+      "distinct": "72",
+      "seconds": 0.76,
+      "command": [
+        "java",
+        "-Djava.io.tmpdir=/tmp/text-client-recovery-jvm-j8m6wnfh",
+        "-XX:+UseParallelGC",
+        "-Xmx512m",
+        "-cp",
+        "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+        "tlc2.TLC",
+        "-workers",
+        "1",
+        "-seed",
+        "1",
+        "-fp",
+        "0",
+        "-metadir",
+        "/tmp/text-client-recovery-jvm-j8m6wnfh/states",
+        "-config",
+        "TextRecovery.cfg",
+        "TextRecovery"
+      ],
+      "modelSha256": "c1b9e78a1de6702923e78ef09e535ee864c575a38e045954e4de013883a6a02a",
+      "configSha256": "6c5cfd1d6a586d87087c52e585cd94283a9ef5da0c9e749b81a97b99a4225571",
+      "logSha256": "ea633089f8cfd5957e112ab03b8e8286c6155da3ea041019aa590e554c5a497d"
+    },
+    {
+      "name": "mutation-reopen-id-duplicates",
+      "module": "TextRecovery",
+      "constants": {
+        "Bug": "new-id",
+        "Faults": false,
+        "Budget": 1,
+        "Scenario": "send"
+      },
+      "invariants": [
+        "AtMostOnce"
+      ],
+      "expect": "AtMostOnce",
+      "traceContains": [
+        "calls \\|-> 2",
+        "replayID \\|-> 2"
+      ],
+      "traceOrder": [
+        "Get",
+        "Handle",
+        "Invoke",
+        "AutoPost",
+        "Handle",
+        "Invoke"
+      ],
+      "exitCode": 12,
+      "matched": true,
+      "traceStates": 11,
+      "traceActions": [
+        "Initial",
+        "Start",
+        "Arrive",
+        "Get",
+        "Handle",
+        "Invoke",
+        "Apply",
+        "AutoPost",
+        "Arrive",
+        "Handle",
+        "Invoke"
+      ],
+      "traceOrderMatched": true,
+      "generated": "552",
+      "distinct": "362",
+      "seconds": 0.74,
+      "command": [
+        "java",
+        "-Djava.io.tmpdir=/tmp/text-client-recovery-jvm-vghufsiw",
+        "-XX:+UseParallelGC",
+        "-Xmx512m",
+        "-cp",
+        "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+        "tlc2.TLC",
+        "-workers",
+        "1",
+        "-seed",
+        "1",
+        "-fp",
+        "0",
+        "-metadir",
+        "/tmp/text-client-recovery-jvm-vghufsiw/states",
+        "-config",
+        "TextRecovery.cfg",
+        "TextRecovery"
+      ],
+      "modelSha256": "c1b9e78a1de6702923e78ef09e535ee864c575a38e045954e4de013883a6a02a",
+      "configSha256": "0b72ab697e00820557ccdc331315309458895fee17036dd4553864cda49bded1",
+      "logSha256": "f7759a24f62aea16f458d2499d196632e1a02751c6ef1e2190895ee15f61d425"
+    },
+    {
+      "name": "witness-every-legacy-attempt-refreshes",
+      "module": "TextRecovery",
+      "constants": {
+        "Bug": "none",
+        "Faults": false,
+        "Budget": 1,
+        "Scenario": "caps"
+      },
+      "invariants": [
+        "WTwoLegacyRefresh"
+      ],
+      "expect": "WTwoLegacyRefresh",
+      "traceContains": [
+        "legacyCount \\|-> 2",
+        "capReads \\|-> 2"
+      ],
+      "traceOrder": [
+        "FullCaps",
+        "PrepareLegacy",
+        "RestartLegacy",
+        "FullCaps",
+        "PrepareLegacy"
+      ],
+      "exitCode": 12,
+      "matched": true,
+      "traceStates": 7,
+      "traceActions": [
+        "Initial",
+        "Start",
+        "FullCaps",
+        "PrepareLegacy",
+        "RestartLegacy",
+        "FullCaps",
+        "PrepareLegacy"
+      ],
+      "traceOrderMatched": true,
+      "generated": "191",
+      "distinct": "160",
+      "seconds": 0.75,
+      "command": [
+        "java",
+        "-Djava.io.tmpdir=/tmp/text-client-recovery-jvm-1jz2ic7s",
+        "-XX:+UseParallelGC",
+        "-Xmx512m",
+        "-cp",
+        "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+        "tlc2.TLC",
+        "-workers",
+        "1",
+        "-seed",
+        "1",
+        "-fp",
+        "0",
+        "-metadir",
+        "/tmp/text-client-recovery-jvm-1jz2ic7s/states",
+        "-config",
+        "TextRecovery.cfg",
+        "TextRecovery"
+      ],
+      "modelSha256": "c1b9e78a1de6702923e78ef09e535ee864c575a38e045954e4de013883a6a02a",
+      "configSha256": "990ccde9db75b49070e53e61da50278bd49f6ffbc4f0b8064f1dd13329739339",
+      "logSha256": "05c10bab4ae0bf6845c89afe9fa6d5dd263944632e977ab28a459eed93b8c9cf"
+    },
+    {
+      "name": "witness-context-change-at-post-stops",
+      "module": "TextRecovery",
+      "constants": {
+        "Bug": "none",
+        "Faults": true,
+        "Budget": 1,
+        "Scenario": "send"
+      },
+      "invariants": [
+        "WContextStops"
+      ],
+      "expect": "WContextStops",
+      "traceContains": [
+        "stoppedAtWrite \\|-> TRUE",
+        "posts \\|-> 0"
+      ],
+      "traceOrder": [
+        "Get",
+        "Apply",
+        "ChangeContext",
+        "StopChanged"
+      ],
+      "exitCode": 12,
+      "matched": true,
+      "traceStates": 6,
+      "traceActions": [
+        "Initial",
+        "Start",
+        "Get",
+        "Apply",
+        "ChangeContext",
+        "StopChanged"
+      ],
+      "traceOrderMatched": true,
+      "generated": "3048",
+      "distinct": "1375",
+      "seconds": 0.74,
+      "command": [
+        "java",
+        "-Djava.io.tmpdir=/tmp/text-client-recovery-jvm-kobu677v",
+        "-XX:+UseParallelGC",
+        "-Xmx512m",
+        "-cp",
+        "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+        "tlc2.TLC",
+        "-workers",
+        "1",
+        "-seed",
+        "1",
+        "-fp",
+        "0",
+        "-metadir",
+        "/tmp/text-client-recovery-jvm-kobu677v/states",
+        "-config",
+        "TextRecovery.cfg",
+        "TextRecovery"
+      ],
+      "modelSha256": "c1b9e78a1de6702923e78ef09e535ee864c575a38e045954e4de013883a6a02a",
+      "configSha256": "47805875affe3bc831b1691bdb067ab100f39d780ba57962e11646acc981d5aa",
+      "logSha256": "4b95903b82275c834cb2c5d9c8fbd312988b56394f8c6c780b1abcef7bdd2125"
+    },
+    {
+      "name": "witness-live-unknown-stops-writes",
+      "module": "TextRecovery",
+      "constants": {
+        "Bug": "none",
+        "Faults": true,
+        "Budget": 1,
+        "Scenario": "send"
+      },
+      "invariants": [
+        "WLiveUnknownStop"
+      ],
+      "expect": "WLiveUnknownStop",
+      "traceContains": [
+        "answer \\|-> \"unknown\"",
+        "halt \\|-> TRUE"
+      ],
+      "traceOrder": [
+        "Invoke",
+        "Unknown",
+        "Get",
+        "Apply"
+      ],
+      "exitCode": 12,
+      "matched": true,
+      "traceStates": 8,
+      "traceActions": [
+        "Initial",
+        "Start",
+        "Arrive",
+        "Handle",
+        "Invoke",
+        "Unknown",
+        "Get",
+        "Apply"
+      ],
+      "traceOrderMatched": true,
+      "generated": "15980",
+      "distinct": "5993",
+      "seconds": 0.92,
+      "command": [
+        "java",
+        "-Djava.io.tmpdir=/tmp/text-client-recovery-jvm-vt0yslgi",
+        "-XX:+UseParallelGC",
+        "-Xmx512m",
+        "-cp",
+        "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+        "tlc2.TLC",
+        "-workers",
+        "1",
+        "-seed",
+        "1",
+        "-fp",
+        "0",
+        "-metadir",
+        "/tmp/text-client-recovery-jvm-vt0yslgi/states",
+        "-config",
+        "TextRecovery.cfg",
+        "TextRecovery"
+      ],
+      "modelSha256": "c1b9e78a1de6702923e78ef09e535ee864c575a38e045954e4de013883a6a02a",
+      "configSha256": "d3bad2341909a0c6a0ff27b20cfc2e083954e97deef71a75d394ef01c69c8345",
+      "logSha256": "9ef60981e9d4bc2c7ef658f5660be6324461fe95d9d89ed869ffd90127475f71"
+    },
+    {
+      "name": "boundary-busy-page-no-unconditional-reload",
+      "module": "ShellUpgrade",
+      "spec": "BusySpec",
+      "constants": {
+        "Bug": "none",
+        "Faults": false
+      },
+      "properties": [
+        "EventuallySafeReload"
+      ],
+      "expect": "EventuallySafeReload",
+      "temporalFailure": true,
+      "traceContains": [
+        "draft \\|-> TRUE",
+        "reloaded \\|-> FALSE",
+        "active \\|-> \"new\""
+      ],
+      "traceOrder": [
+        "Install",
+        "Activate"
+      ],
+      "exitCode": 13,
+      "matched": false,
+      "traceStates": 16,
+      "traceActions": [
+        "Initial",
+        "BusyNext",
+        "BusyNext",
+        "BusyNext",
+        "BusyNext",
+        "BusyNext",
+        "BusyNext",
+        "BusyNext",
+        "BusyNext",
+        "BusyNext",
+        "BusyNext",
+        "BusyNext",
+        "BusyNext",
+        "BusyNext",
+        "BusyNext"
+      ],
+      "traceOrderMatched": false,
+      "generated": "893",
+      "distinct": "232",
+      "seconds": 0.73,
+      "command": [
+        "java",
+        "-Djava.io.tmpdir=/tmp/text-client-recovery-jvm-vngte1lx",
+        "-XX:+UseParallelGC",
+        "-Xmx512m",
+        "-cp",
+        "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+        "tlc2.TLC",
+        "-workers",
+        "1",
+        "-seed",
+        "1",
+        "-fp",
+        "0",
+        "-metadir",
+        "/tmp/text-client-recovery-jvm-vngte1lx/states",
+        "-config",
+        "ShellUpgrade.cfg",
+        "ShellUpgrade"
+      ],
+      "modelSha256": "1d3cecd981b111a751a42eb75add8dae6f7014148eaacee8a12703021b415285",
+      "configSha256": "8574cd2d20a2009682470f8fe1fd998f4b87a3d3b1a12d9256c9e7c4f6005f23",
+      "logSha256": "ea24608da9502685e01d95b3ef622ac61a7496d45da0d24f575023bdff186e89"
+    }
+  ],
+  "gitHead": "cf04a395e71fc965a5c0cf0f2608fad88b1e53e1",
+  "javaVersion": "openjdk version \"21.0.13.1\" 2026-11-17\nOpenJDK Runtime Environment (build 21.0.13.1+2)\nOpenJDK 64-Bit Server VM (build 21.0.13.1+2, mixed mode, sharing)\n",
+  "scope": "finite abstract protocol only; no product execution"
+}

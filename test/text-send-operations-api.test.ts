@@ -127,6 +127,7 @@ test('capability is advertised before login and legacy text entry remains compat
   const configResponse = await f.request('/api/config'); assert.equal(configResponse.status, 200);
   const config = await configResponse.json();
   assert.equal(config.textSendOperations, true);
+  assert.equal(config.textSendRecovery, true);
   assert.deepEqual((await (await f.request('/api/auth/me', undefined, '')).json()).config, config);
   const legacy = await f.request('/message', { id: peer, msg: 'legacy body', steamAccountId: account });
   assert.equal(legacy.status, 200); assert.equal((await legacy.json()).item.message, 'legacy body');
@@ -149,6 +150,27 @@ test('pending SDK returns 202 immediately after a committed intent, with an immu
   assert.equal((await f.waitState(id, 'sent')).item.message, 'canonical text');
   assert.equal(f.calls.length, 1); assert.equal(f.saved.length, 1);
   assert.doesNotMatch(JSON.stringify(f.logs), /private original text|canonical text/);
+});
+
+test('production text diagnostics retain allowlisted correlation fields in the message string', async t => {
+  const f = await fixture(t), id = operationId();
+  const response = await fetch(f.base + endpoint, { method: 'POST', headers: {
+    Cookie: f.cookie, 'Content-Type': 'application/json', 'CF-Ray': 'abc123-fixture'
+  }, body: JSON.stringify(f.body(id)) });
+  assert.equal(response.status, 202);
+  await f.waitState(id, 'sent');
+  const requestLine = f.logs.map(args => args[0]).find(value => typeof value === 'string'
+    && value.startsWith('Text send request finished ') && value.includes('abc123-fixture')) as string;
+  assert.ok(requestLine, 'production logger must not depend on printing a second metadata argument');
+  const request = JSON.parse(requestLine.slice('Text send request finished '.length));
+  assert.equal(request.operationId, id); assert.equal(request.action, 'submit'); assert.equal(request.statusCode, 202);
+  assert.equal(request.completed, true); assert.equal(request.cfRay, 'abc123-fixture');
+  assert.equal(typeof request.elapsedMs, 'number');
+  const changeLine = f.logs.map(args => args[0]).find(value => typeof value === 'string'
+    && value.startsWith('Text send operation changed ') && value.includes('"state":"sent"')) as string;
+  assert.equal(JSON.parse(changeLine.slice('Text send operation changed '.length)).operationId, id);
+  assert.doesNotMatch(JSON.stringify(f.logs), /private original text|password123/);
+  assert.equal(f.logs.some(args => String(args[0]).includes(f.cookie)), false);
 });
 
 test('omitted textSendStorePath places an independent SQLite ledger beside imageEmoteDir', async t => {

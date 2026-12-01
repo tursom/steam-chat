@@ -1,0 +1,150 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Running breadth-first search Model-Checking with fp 0 and seed 1 with 1 worker on 12 cores with 491MB heap and 64MB offheap memory [pid: 2034097] (Linux 7.0.14-4-pve amd64, Arch Linux 21.0.13.1 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file /root/dev/steam/steam-chat/spec/text-client-recovery/evidence/20261130T120544589216Z/mutation-activate-before-complete/ShellUpgrade.tla
+Parsing file /tmp/text-client-recovery-jvm-rc7v9ldk/Naturals.tla
+Parsing file /tmp/text-client-recovery-jvm-rc7v9ldk/TLC.tla
+Parsing file /tmp/text-client-recovery-jvm-rc7v9ldk/Sequences.tla
+Parsing file /tmp/text-client-recovery-jvm-rc7v9ldk/FiniteSets.tla
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module ShellUpgrade
+Starting... (2026-11-30 20:06:05)
+Computing initial states...
+Computed 2 initial states...
+Computed 4 initial states...
+Computed 8 initial states...
+Finished computing initial states: 16 distinct states generated at 2026-11-30 20:06:05.
+Error: Invariant CompleteBeforeActivate is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ a = [ lostDraft |-> FALSE,
+  lostFlight |-> FALSE,
+  unsafeReload |-> FALSE,
+  mixed |-> FALSE,
+  oldAssetLost |-> FALSE,
+  activatedBusy |-> FALSE ]
+/\ p = [ build |-> "old",
+  draft |-> FALSE,
+  inFlight |-> FALSE,
+  unknownPayload |-> FALSE,
+  idle |-> FALSE,
+  safe |-> FALSE,
+  notice |-> FALSE,
+  reloaded |-> FALSE,
+  settled |-> FALSE ]
+/\ w = [ cache |-> {<<"old", "html">>, <<"old", "js">>, <<"old", "css">>},
+  candidate |-> {},
+  verified |-> FALSE,
+  active |-> "old",
+  installed |-> FALSE,
+  nav |-> "idle",
+  navCandidate |-> {},
+  navBuild |-> "none",
+  navAssets |-> {},
+  oldAsset |-> "none",
+  privateSeen |-> {},
+  partialFailed |-> FALSE,
+  target |-> "new",
+  installFailed |-> FALSE ]
+
+State 2: <FetchInstall line 25, col 3 to line 27, col 23 of module ShellUpgrade>
+/\ a = [ lostDraft |-> FALSE,
+  lostFlight |-> FALSE,
+  unsafeReload |-> FALSE,
+  mixed |-> FALSE,
+  oldAssetLost |-> FALSE,
+  activatedBusy |-> FALSE ]
+/\ p = [ build |-> "old",
+  draft |-> FALSE,
+  inFlight |-> FALSE,
+  unknownPayload |-> FALSE,
+  idle |-> FALSE,
+  safe |-> FALSE,
+  notice |-> FALSE,
+  reloaded |-> FALSE,
+  settled |-> FALSE ]
+/\ w = [ cache |-> {<<"old", "html">>, <<"old", "js">>, <<"old", "css">>},
+  candidate |-> {<<"new", "html">>},
+  verified |-> FALSE,
+  active |-> "old",
+  installed |-> FALSE,
+  nav |-> "idle",
+  navCandidate |-> {},
+  navBuild |-> "none",
+  navAssets |-> {},
+  oldAsset |-> "none",
+  privateSeen |-> {},
+  partialFailed |-> FALSE,
+  target |-> "new",
+  installFailed |-> FALSE ]
+
+State 3: <Install line 29, col 3 to line 32, col 23 of module ShellUpgrade>
+/\ a = [ lostDraft |-> FALSE,
+  lostFlight |-> FALSE,
+  unsafeReload |-> FALSE,
+  mixed |-> FALSE,
+  oldAssetLost |-> FALSE,
+  activatedBusy |-> FALSE ]
+/\ p = [ build |-> "old",
+  draft |-> FALSE,
+  inFlight |-> FALSE,
+  unknownPayload |-> FALSE,
+  idle |-> FALSE,
+  safe |-> FALSE,
+  notice |-> FALSE,
+  reloaded |-> FALSE,
+  settled |-> FALSE ]
+/\ w = [ cache |->
+      {<<"old", "html">>, <<"old", "js">>, <<"old", "css">>, <<"new", "html">>},
+  candidate |-> {<<"new", "html">>},
+  verified |-> FALSE,
+  active |-> "old",
+  installed |-> TRUE,
+  nav |-> "idle",
+  navCandidate |-> {},
+  navBuild |-> "none",
+  navAssets |-> {},
+  oldAsset |-> "none",
+  privateSeen |-> {},
+  partialFailed |-> FALSE,
+  target |-> "new",
+  installFailed |-> FALSE ]
+
+State 4: <Activate line 40, col 3 to line 52, col 75 of module ShellUpgrade>
+/\ a = [ lostDraft |-> FALSE,
+  lostFlight |-> FALSE,
+  unsafeReload |-> FALSE,
+  mixed |-> FALSE,
+  oldAssetLost |-> FALSE,
+  activatedBusy |-> TRUE ]
+/\ p = [ build |-> "old",
+  draft |-> FALSE,
+  inFlight |-> FALSE,
+  unknownPayload |-> FALSE,
+  idle |-> FALSE,
+  safe |-> FALSE,
+  notice |-> TRUE,
+  reloaded |-> FALSE,
+  settled |-> FALSE ]
+/\ w = [ cache |->
+      {<<"old", "html">>, <<"old", "js">>, <<"old", "css">>, <<"new", "html">>},
+  candidate |-> {<<"new", "html">>},
+  verified |-> FALSE,
+  active |-> "new",
+  installed |-> TRUE,
+  nav |-> "idle",
+  navCandidate |-> {},
+  navBuild |-> "none",
+  navAssets |-> {},
+  oldAsset |-> "none",
+  privateSeen |-> {},
+  partialFailed |-> FALSE,
+  target |-> "new",
+  installFailed |-> FALSE ]
+
+786 states generated, 427 distinct states found, 309 states left on queue.
+The depth of the complete state graph search is 4.
+The average outdegree of the complete state graph is 4 (minimum is 0, the maximum 7 and the 95th percentile is 6).
+Finished in 00s at (2026-11-30 20:06:05)

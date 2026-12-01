@@ -1,0 +1,62 @@
+{
+  "name": "witness-context-change-at-post-stops",
+  "module": "TextRecovery",
+  "constants": {
+    "Bug": "none",
+    "Faults": true,
+    "Budget": 1,
+    "Scenario": "send"
+  },
+  "invariants": [
+    "WContextStops"
+  ],
+  "expect": "WContextStops",
+  "traceContains": [
+    "stoppedAtWrite \\|-> TRUE",
+    "posts \\|-> 0"
+  ],
+  "traceOrder": [
+    "Get",
+    "Apply",
+    "ChangeContext",
+    "StopChanged"
+  ],
+  "exitCode": 12,
+  "matched": true,
+  "traceStates": 6,
+  "traceActions": [
+    "Initial",
+    "Start",
+    "Get",
+    "Apply",
+    "ChangeContext",
+    "StopChanged"
+  ],
+  "traceOrderMatched": true,
+  "generated": "3048",
+  "distinct": "1375",
+  "seconds": 0.74,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/text-client-recovery-jvm-kobu677v",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/text-client-recovery-jvm-kobu677v/states",
+    "-config",
+    "TextRecovery.cfg",
+    "TextRecovery"
+  ],
+  "modelSha256": "c1b9e78a1de6702923e78ef09e535ee864c575a38e045954e4de013883a6a02a",
+  "configSha256": "47805875affe3bc831b1691bdb067ab100f39d780ba57962e11646acc981d5aa",
+  "logSha256": "4b95903b82275c834cb2c5d9c8fbd312988b56394f8c6c780b1abcef7bdd2125"
+}

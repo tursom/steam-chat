@@ -1,0 +1,66 @@
+{
+  "name": "witness-next-navigation-new-build",
+  "module": "ShellUpgrade",
+  "constants": {
+    "Bug": "none",
+    "Faults": false
+  },
+  "invariants": [
+    "WNewNavigation"
+  ],
+  "expect": "WNewNavigation",
+  "traceContains": [
+    "navBuild \\|-> \"new\"",
+    "draft \\|-> TRUE",
+    "build \\|-> \"old\""
+  ],
+  "traceOrder": [
+    "Activate",
+    "BeginNavigation",
+    "FetchNavigation",
+    "ServeNew"
+  ],
+  "exitCode": 12,
+  "matched": true,
+  "traceStates": 11,
+  "traceActions": [
+    "Initial",
+    "FetchInstall",
+    "FetchInstall",
+    "FetchInstall",
+    "Install",
+    "Activate",
+    "BeginNavigation",
+    "FetchNavigation",
+    "FetchNavigation",
+    "FetchNavigation",
+    "ServeNew"
+  ],
+  "traceOrderMatched": true,
+  "generated": "13384",
+  "distinct": "3366",
+  "seconds": 0.8,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/text-client-recovery-jvm-lr7gipd9",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/text-client-recovery-jvm-lr7gipd9/states",
+    "-config",
+    "ShellUpgrade.cfg",
+    "ShellUpgrade"
+  ],
+  "modelSha256": "1ee20fd7ce362ba9a7affb652075c629be0709b0e081ba1b954a80ee4af706eb",
+  "configSha256": "9a5480b59348f8bf4aff63bfae0d2dfec97f49867eec34a423599fdc06d4e370",
+  "logSha256": "f74b139b3f2651b9130b4600039cb149af7f6395dcc29d289cc70345523eb1c7"
+}

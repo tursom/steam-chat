@@ -1,0 +1,68 @@
+{
+  "name": "mutation-reopen-id-duplicates",
+  "module": "TextRecovery",
+  "constants": {
+    "Bug": "new-id",
+    "Faults": false,
+    "Budget": 1,
+    "Scenario": "send"
+  },
+  "invariants": [
+    "AtMostOnce"
+  ],
+  "expect": "AtMostOnce",
+  "traceContains": [
+    "calls \\|-> 2",
+    "replayID \\|-> 2"
+  ],
+  "traceOrder": [
+    "AutoPost",
+    "Handle",
+    "Invoke",
+    "Handle",
+    "Invoke"
+  ],
+  "exitCode": 12,
+  "matched": false,
+  "traceStates": 11,
+  "traceActions": [
+    "Initial",
+    "Start",
+    "Arrive",
+    "Get",
+    "Handle",
+    "Invoke",
+    "Apply",
+    "AutoPost",
+    "Arrive",
+    "Handle",
+    "Invoke"
+  ],
+  "traceOrderMatched": false,
+  "generated": "552",
+  "distinct": "362",
+  "seconds": 0.77,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/text-client-recovery-jvm-luq8jz5a",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/text-client-recovery-jvm-luq8jz5a/states",
+    "-config",
+    "TextRecovery.cfg",
+    "TextRecovery"
+  ],
+  "modelSha256": "a8c5d29023b6e30f0b2929f5186cbb5e8dcee0f36dda2fbf0a03ad045ce74149",
+  "configSha256": "0b72ab697e00820557ccdc331315309458895fee17036dd4553864cda49bded1",
+  "logSha256": "3f928ed7eb05641b0eddd7f4d7657f80a51bb8a561ff69312f8bfcb486f1cf2f"
+}

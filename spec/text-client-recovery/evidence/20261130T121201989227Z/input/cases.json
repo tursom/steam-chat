@@ -1,0 +1,1199 @@
+[
+  {
+    "name": "small-text-safety",
+    "module": "TextRecovery",
+    "spec": "HealthySpec",
+    "constants": {
+      "Bug": "none",
+      "Faults": false,
+      "Budget": 1,
+      "Scenario": "send"
+    },
+    "invariants": [
+      "TypeOK",
+      "AtMostOnce",
+      "IntentBeforeCall",
+      "SafeWrite",
+      "SameIdentity",
+      "BudgetBound",
+      "MissingAuthority",
+      "ConfirmedSent",
+      "BatchContinuation"
+    ],
+    "traceContains": []
+  },
+  {
+    "name": "small-text-liveness",
+    "module": "TextRecovery",
+    "spec": "HealthySpec",
+    "constants": {
+      "Bug": "none",
+      "Faults": false,
+      "Budget": 1,
+      "Scenario": "send"
+    },
+    "properties": [
+      "EventuallySent"
+    ],
+    "traceContains": []
+  },
+  {
+    "name": "small-shell-safety",
+    "module": "ShellUpgrade",
+    "constants": {
+      "Bug": "none",
+      "Faults": false
+    },
+    "invariants": [
+      "TypeOK",
+      "AtomicGroups",
+      "CompleteBeforeActivate",
+      "NoPayloadLoss",
+      "SafeReload",
+      "BusyNotice",
+      "NoPrivateCache",
+      "NoMixedBuild",
+      "OldHashIdentity"
+    ],
+    "traceContains": []
+  },
+  {
+    "name": "small-shell-liveness",
+    "module": "ShellUpgrade",
+    "spec": "HealthySpec",
+    "constants": {
+      "Bug": "none",
+      "Faults": false
+    },
+    "properties": [
+      "EventuallyNewNavigation",
+      "EventuallySafeReload"
+    ],
+    "traceContains": []
+  },
+  {
+    "name": "text-fault-safety",
+    "module": "TextRecovery",
+    "constants": {
+      "Bug": "none",
+      "Faults": true,
+      "Budget": 1,
+      "Scenario": "send"
+    },
+    "invariants": [
+      "TypeOK",
+      "AtMostOnce",
+      "IntentBeforeCall",
+      "SafeWrite",
+      "SameIdentity",
+      "BudgetBound",
+      "MissingAuthority",
+      "ConfirmedSent",
+      "BatchContinuation"
+    ],
+    "traceContains": []
+  },
+  {
+    "name": "caps-safety",
+    "module": "TextRecovery",
+    "constants": {
+      "Bug": "none",
+      "Faults": true,
+      "Budget": 1,
+      "Scenario": "caps"
+    },
+    "invariants": [
+      "TypeOK",
+      "LegacyFresh",
+      "StickyCapability",
+      "SafeWrite"
+    ],
+    "traceContains": []
+  },
+  {
+    "name": "shell-fault-safety",
+    "module": "ShellUpgrade",
+    "constants": {
+      "Bug": "none",
+      "Faults": true
+    },
+    "invariants": [
+      "TypeOK",
+      "AtomicGroups",
+      "CompleteBeforeActivate",
+      "NoPayloadLoss",
+      "SafeReload",
+      "BusyNotice",
+      "NoPrivateCache",
+      "NoMixedBuild",
+      "OldHashIdentity"
+    ],
+    "traceContains": []
+  },
+  {
+    "name": "witness-lost-post-missing-same-id-sent",
+    "module": "TextRecovery",
+    "spec": "HealthySpec",
+    "constants": {
+      "Bug": "none",
+      "Faults": false,
+      "Budget": 1,
+      "Scenario": "send"
+    },
+    "invariants": [
+      "WLostPost"
+    ],
+    "expect": "WLostPost",
+    "traceContains": [
+      "origin \\|-> \"lost-post\"",
+      "posts \\|-> 1",
+      "gotMissing \\|-> TRUE",
+      "sent \\|-> TRUE"
+    ],
+    "traceOrder": [
+      "Get",
+      "Apply",
+      "AutoPost",
+      "Handle",
+      "Invoke",
+      "Ack",
+      "Get",
+      "Apply"
+    ]
+  },
+  {
+    "name": "witness-lost-reply-get-only",
+    "module": "TextRecovery",
+    "spec": "HealthySpec",
+    "constants": {
+      "Bug": "none",
+      "Faults": false,
+      "Budget": 1,
+      "Scenario": "send"
+    },
+    "invariants": [
+      "WLostReply"
+    ],
+    "expect": "WLostReply",
+    "traceContains": [
+      "origin \\|-> \"lost-reply\"",
+      "posts \\|-> 0",
+      "lostReply \\|-> TRUE"
+    ],
+    "traceOrder": [
+      "Handle",
+      "PostReply",
+      "Get",
+      "Apply"
+    ]
+  },
+  {
+    "name": "witness-early-missing-concurrent",
+    "module": "TextRecovery",
+    "spec": "HealthySpec",
+    "constants": {
+      "Bug": "none",
+      "Faults": false,
+      "Budget": 1,
+      "Scenario": "send"
+    },
+    "invariants": [
+      "WEarlyMissing"
+    ],
+    "expect": "WEarlyMissing",
+    "traceContains": [
+      "earlyMissing \\|-> TRUE",
+      "concurrent \\|-> TRUE",
+      "sent \\|-> TRUE"
+    ],
+    "traceOrder": [
+      "Get",
+      "AutoPost",
+      "Handle",
+      "Invoke",
+      "Ack",
+      "Get",
+      "Apply"
+    ]
+  },
+  {
+    "name": "witness-deadline-background-get-sent",
+    "module": "TextRecovery",
+    "constants": {
+      "Bug": "none",
+      "Faults": true,
+      "Budget": 1,
+      "Scenario": "send"
+    },
+    "invariants": [
+      "WStoppedPoll"
+    ],
+    "expect": "WStoppedPoll",
+    "traceContains": [
+      "expired \\|-> TRUE",
+      "stoppedGet \\|-> TRUE",
+      "posts \\|-> 0"
+    ],
+    "traceOrder": [
+      "Deadline",
+      "Get",
+      "Apply"
+    ]
+  },
+  {
+    "name": "witness-recovered-unknown-stop",
+    "module": "TextRecovery",
+    "constants": {
+      "Bug": "none",
+      "Faults": true,
+      "Budget": 1,
+      "Scenario": "send"
+    },
+    "invariants": [
+      "WUnknownStop"
+    ],
+    "expect": "WUnknownStop",
+    "traceContains": [
+      "answer \\|-> \"recovered-unknown\"",
+      "halt \\|-> TRUE",
+      "posts \\|-> 0"
+    ],
+    "traceOrder": [
+      "Invoke",
+      "Crash",
+      "Get",
+      "Apply"
+    ]
+  },
+  {
+    "name": "witness-old-text-capability",
+    "module": "TextRecovery",
+    "constants": {
+      "Bug": "none",
+      "Faults": false,
+      "Budget": 1,
+      "Scenario": "send"
+    },
+    "invariants": [
+      "WOldCapability"
+    ],
+    "expect": "WOldCapability",
+    "traceContains": [
+      "backend \\|-> \"text-old\"",
+      "posts \\|-> 0"
+    ],
+    "traceOrder": [
+      "Start",
+      "Get"
+    ]
+  },
+  {
+    "name": "witness-legacy-full-refresh",
+    "module": "TextRecovery",
+    "constants": {
+      "Bug": "none",
+      "Faults": false,
+      "Budget": 1,
+      "Scenario": "caps"
+    },
+    "invariants": [
+      "WLegacy"
+    ],
+    "expect": "WLegacy",
+    "traceContains": [
+      "legacy \\|-> TRUE",
+      "backend \\|-> \"legacy\""
+    ],
+    "traceOrder": [
+      "FullCaps",
+      "PrepareLegacy"
+    ]
+  },
+  {
+    "name": "witness-partial-preserves-true",
+    "module": "TextRecovery",
+    "constants": {
+      "Bug": "none",
+      "Faults": false,
+      "Budget": 1,
+      "Scenario": "caps"
+    },
+    "invariants": [
+      "WPartialTrue"
+    ],
+    "expect": "WPartialTrue",
+    "traceContains": [
+      "seenTrue \\|-> TRUE",
+      "cap \\|-> \"recovery\"",
+      "partial \\|-> TRUE"
+    ],
+    "traceOrder": [
+      "FullCaps",
+      "PartialAuth"
+    ]
+  },
+  {
+    "name": "witness-uninterrupted-longtext-continues",
+    "module": "TextRecovery",
+    "spec": "HealthySpec",
+    "constants": {
+      "Bug": "none",
+      "Faults": false,
+      "Budget": 1,
+      "Scenario": "send"
+    },
+    "invariants": [
+      "WClearContinuation"
+    ],
+    "expect": "WClearContinuation",
+    "traceContains": [
+      "origin \\|-> \"clear-reply\"",
+      "continued \\|-> TRUE"
+    ],
+    "traceOrder": [
+      "Ack",
+      "Continue"
+    ]
+  },
+  {
+    "name": "witness-worker-activation-preserves-busy-page",
+    "module": "ShellUpgrade",
+    "constants": {
+      "Bug": "none",
+      "Faults": false
+    },
+    "invariants": [
+      "WBusyActivation"
+    ],
+    "expect": "WBusyActivation",
+    "traceContains": [
+      "draft \\|-> TRUE",
+      "inFlight \\|-> TRUE",
+      "unknownPayload \\|-> TRUE",
+      "build \\|-> \"old\"",
+      "notice \\|-> TRUE"
+    ],
+    "traceOrder": [
+      "Install",
+      "Activate"
+    ]
+  },
+  {
+    "name": "witness-next-navigation-new-build",
+    "module": "ShellUpgrade",
+    "constants": {
+      "Bug": "none",
+      "Faults": false
+    },
+    "invariants": [
+      "WNewNavigation"
+    ],
+    "expect": "WNewNavigation",
+    "traceContains": [
+      "navBuild \\|-> \"new\"",
+      "draft \\|-> TRUE",
+      "build \\|-> \"old\""
+    ],
+    "traceOrder": [
+      "Activate",
+      "BeginNavigation",
+      "FetchNavigation",
+      "ServeNew"
+    ]
+  },
+  {
+    "name": "witness-partial-newest-complete-fallback",
+    "module": "ShellUpgrade",
+    "constants": {
+      "Bug": "none",
+      "Faults": true
+    },
+    "invariants": [
+      "WPartialFallback"
+    ],
+    "expect": "WPartialFallback",
+    "traceContains": [
+      "target \\|-> \"future\"",
+      "navBuild \\|-> \"new\"",
+      "partialFailed \\|-> TRUE"
+    ],
+    "traceOrder": [
+      "BeginNavigation",
+      "FetchNavigation",
+      "NavigationFailure"
+    ]
+  },
+  {
+    "name": "witness-partial-install-keeps-old-worker",
+    "module": "ShellUpgrade",
+    "constants": {
+      "Bug": "none",
+      "Faults": true
+    },
+    "invariants": [
+      "WPartialInstall"
+    ],
+    "expect": "WPartialInstall",
+    "traceContains": [
+      "installFailed \\|-> TRUE",
+      "active \\|-> \"old\"",
+      "installed \\|-> FALSE"
+    ],
+    "traceOrder": [
+      "FetchInstall",
+      "InstallFailure"
+    ]
+  },
+  {
+    "name": "witness-old-hashed-assets-retained",
+    "module": "ShellUpgrade",
+    "constants": {
+      "Bug": "none",
+      "Faults": false
+    },
+    "invariants": [
+      "WOldAssets"
+    ],
+    "expect": "WOldAssets",
+    "traceContains": [
+      "oldAsset \\|-> \"old\"",
+      "draft \\|-> TRUE",
+      "build \\|-> \"old\""
+    ],
+    "traceOrder": [
+      "Activate",
+      "OldHashedRequest"
+    ]
+  },
+  {
+    "name": "witness-safe-auto-reload",
+    "module": "ShellUpgrade",
+    "constants": {
+      "Bug": "none",
+      "Faults": false
+    },
+    "invariants": [
+      "WSafeReload"
+    ],
+    "expect": "WSafeReload",
+    "traceContains": [
+      "reloaded \\|-> TRUE",
+      "settled \\|-> TRUE"
+    ],
+    "traceOrder": [
+      "UserSettles",
+      "DeclareSafe",
+      "AutoReload"
+    ]
+  },
+  {
+    "name": "mutation-db-error-is-missing",
+    "module": "TextRecovery",
+    "constants": {
+      "Bug": "error-missing",
+      "Faults": true,
+      "Budget": 1,
+      "Scenario": "send"
+    },
+    "invariants": [
+      "MissingAuthority"
+    ],
+    "expect": "MissingAuthority",
+    "traceContains": [
+      "authority \\|-> FALSE",
+      "answer \\|-> \"missing410\""
+    ],
+    "traceOrder": [
+      "GetError"
+    ]
+  },
+  {
+    "name": "mutation-reopen-id",
+    "module": "TextRecovery",
+    "constants": {
+      "Bug": "new-id",
+      "Faults": false,
+      "Budget": 1,
+      "Scenario": "send"
+    },
+    "invariants": [
+      "SameIdentity"
+    ],
+    "expect": "SameIdentity",
+    "traceContains": [
+      "replayID \\|-> 2"
+    ],
+    "traceOrder": [
+      "Get",
+      "AutoPost"
+    ]
+  },
+  {
+    "name": "mutation-reopen-id-duplicates",
+    "module": "TextRecovery",
+    "constants": {
+      "Bug": "new-id",
+      "Faults": false,
+      "Budget": 1,
+      "Scenario": "send"
+    },
+    "invariants": [
+      "AtMostOnce"
+    ],
+    "expect": "AtMostOnce",
+    "traceContains": [
+      "calls \\|-> 2",
+      "replayID \\|-> 2"
+    ],
+    "traceOrder": [
+      "Get",
+      "Handle",
+      "Invoke",
+      "AutoPost",
+      "Handle",
+      "Invoke"
+    ]
+  },
+  {
+    "name": "mutation-unknown-repost",
+    "module": "TextRecovery",
+    "constants": {
+      "Bug": "unknown-repost",
+      "Faults": true,
+      "Budget": 1,
+      "Scenario": "send"
+    },
+    "invariants": [
+      "SafeWrite"
+    ],
+    "expect": "SafeWrite",
+    "traceContains": [
+      "answer \\|-> \"(unknown|recovered-unknown)\"",
+      "badWrite \\|-> TRUE"
+    ],
+    "traceOrder": [
+      "Get",
+      "Apply",
+      "AutoPost"
+    ]
+  },
+  {
+    "name": "mutation-active-repost",
+    "module": "TextRecovery",
+    "constants": {
+      "Bug": "active-repost",
+      "Faults": false,
+      "Budget": 1,
+      "Scenario": "send"
+    },
+    "invariants": [
+      "SafeWrite"
+    ],
+    "expect": "SafeWrite",
+    "traceContains": [
+      "answer \\|-> \"(queued|sending|sent)\"",
+      "badWrite \\|-> TRUE"
+    ],
+    "traceOrder": [
+      "Get",
+      "Apply",
+      "AutoPost"
+    ]
+  },
+  {
+    "name": "mutation-raw-changed",
+    "module": "TextRecovery",
+    "constants": {
+      "Bug": "raw-changed",
+      "Faults": false,
+      "Budget": 1,
+      "Scenario": "send"
+    },
+    "invariants": [
+      "SameIdentity"
+    ],
+    "expect": "SameIdentity",
+    "traceContains": [
+      "edited"
+    ],
+    "traceOrder": [
+      "AutoPost"
+    ]
+  },
+  {
+    "name": "mutation-context-at-write",
+    "module": "TextRecovery",
+    "constants": {
+      "Bug": "context",
+      "Faults": true,
+      "Budget": 1,
+      "Scenario": "send"
+    },
+    "invariants": [
+      "SafeWrite"
+    ],
+    "expect": "SafeWrite",
+    "traceContains": [
+      "badWrite \\|-> TRUE"
+    ],
+    "traceOrder": [
+      "ChangeContext",
+      "AutoPost"
+    ]
+  },
+  {
+    "name": "mutation-write-budget",
+    "module": "TextRecovery",
+    "constants": {
+      "Bug": "budget",
+      "Faults": true,
+      "Budget": 1,
+      "Scenario": "send"
+    },
+    "invariants": [
+      "BudgetBound"
+    ],
+    "expect": "BudgetBound",
+    "traceContains": [
+      "posts \\|-> 2"
+    ],
+    "traceOrder": [
+      "AutoPost",
+      "DropReplay",
+      "AutoPost"
+    ]
+  },
+  {
+    "name": "mutation-write-after-deadline",
+    "module": "TextRecovery",
+    "constants": {
+      "Bug": "deadline",
+      "Faults": true,
+      "Budget": 1,
+      "Scenario": "send"
+    },
+    "invariants": [
+      "SafeWrite"
+    ],
+    "expect": "SafeWrite",
+    "traceContains": [
+      "expired \\|-> TRUE",
+      "badWrite \\|-> TRUE"
+    ],
+    "traceOrder": [
+      "Deadline",
+      "AutoPost"
+    ]
+  },
+  {
+    "name": "mutation-partial-false-legacy",
+    "module": "TextRecovery",
+    "constants": {
+      "Bug": "partial-false",
+      "Faults": false,
+      "Budget": 1,
+      "Scenario": "caps"
+    },
+    "invariants": [
+      "LegacyFresh"
+    ],
+    "expect": "LegacyFresh",
+    "traceContains": [
+      "legacy \\|-> TRUE",
+      "badLegacy \\|-> TRUE"
+    ],
+    "traceOrder": [
+      "PartialAuth",
+      "PrepareLegacy"
+    ]
+  },
+  {
+    "name": "mutation-partial-erases-supported-true",
+    "module": "TextRecovery",
+    "constants": {
+      "Bug": "partial-false",
+      "Faults": false,
+      "Budget": 1,
+      "Scenario": "caps"
+    },
+    "invariants": [
+      "StickyCapability"
+    ],
+    "expect": "StickyCapability",
+    "traceContains": [
+      "seenTrue \\|-> TRUE",
+      "cap \\|-> \"legacy\""
+    ],
+    "traceOrder": [
+      "FullCaps",
+      "PartialAuth"
+    ]
+  },
+  {
+    "name": "mutation-refresh-error-legacy",
+    "module": "TextRecovery",
+    "constants": {
+      "Bug": "refresh-fallback",
+      "Faults": false,
+      "Budget": 1,
+      "Scenario": "caps"
+    },
+    "invariants": [
+      "LegacyFresh"
+    ],
+    "expect": "LegacyFresh",
+    "traceContains": [
+      "refreshFailed \\|-> TRUE",
+      "badLegacy \\|-> TRUE"
+    ],
+    "traceOrder": [
+      "RefreshError",
+      "PrepareLegacy"
+    ]
+  },
+  {
+    "name": "mutation-history-echo-success",
+    "module": "TextRecovery",
+    "constants": {
+      "Bug": "echo-success",
+      "Faults": true,
+      "Budget": 1,
+      "Scenario": "send"
+    },
+    "invariants": [
+      "ConfirmedSent"
+    ],
+    "expect": "ConfirmedSent",
+    "traceContains": [
+      "ack \\|-> FALSE",
+      "sent \\|-> TRUE"
+    ],
+    "traceOrder": [
+      "HistoryEcho"
+    ]
+  },
+  {
+    "name": "mutation-background-longtext-continue",
+    "module": "TextRecovery",
+    "constants": {
+      "Bug": "background-continue",
+      "Faults": false,
+      "Budget": 1,
+      "Scenario": "send"
+    },
+    "invariants": [
+      "BatchContinuation"
+    ],
+    "expect": "BatchContinuation",
+    "traceContains": [
+      "paused \\|-> TRUE",
+      "continued \\|-> TRUE"
+    ],
+    "traceOrder": [
+      "Ack",
+      "Continue"
+    ]
+  },
+  {
+    "name": "mutation-upgrade-reload-loses-draft",
+    "module": "ShellUpgrade",
+    "constants": {
+      "Bug": "activate-reload",
+      "Faults": false
+    },
+    "invariants": [
+      "NoDraftLoss"
+    ],
+    "expect": "NoDraftLoss",
+    "traceContains": [
+      "draft \\|-> TRUE",
+      "lostDraft \\|-> TRUE"
+    ],
+    "traceOrder": [
+      "Install",
+      "Activate"
+    ]
+  },
+  {
+    "name": "mutation-stale-page-safe",
+    "module": "ShellUpgrade",
+    "constants": {
+      "Bug": "stale-safe",
+      "Faults": true
+    },
+    "invariants": [
+      "SafeReload"
+    ],
+    "expect": "SafeReload",
+    "traceContains": [
+      "unsafeReload \\|-> TRUE"
+    ],
+    "traceOrder": [
+      "DeclareSafe",
+      "BecomeBusy",
+      "AutoReload"
+    ]
+  },
+  {
+    "name": "mutation-cache-private-api",
+    "module": "ShellUpgrade",
+    "constants": {
+      "Bug": "cache-private",
+      "Faults": false
+    },
+    "invariants": [
+      "NoApiCache"
+    ],
+    "expect": "NoApiCache",
+    "traceContains": [
+      "<<\"private\", \"api\">>"
+    ],
+    "traceOrder": [
+      "PrivateRequest"
+    ]
+  },
+  {
+    "name": "mutation-mix-builds",
+    "module": "ShellUpgrade",
+    "constants": {
+      "Bug": "mix-build",
+      "Faults": true
+    },
+    "invariants": [
+      "NoMixedBuild"
+    ],
+    "expect": "NoMixedBuild",
+    "traceContains": [
+      "mixed \\|-> TRUE"
+    ],
+    "traceOrder": [
+      "BeginNavigation",
+      "NavigationFailure"
+    ]
+  },
+  {
+    "name": "mutation-delete-old-cache",
+    "module": "ShellUpgrade",
+    "constants": {
+      "Bug": "delete-old",
+      "Faults": false
+    },
+    "invariants": [
+      "OldHashIdentity"
+    ],
+    "expect": "OldHashIdentity",
+    "traceContains": [
+      "oldAssetLost \\|-> TRUE"
+    ],
+    "traceOrder": [
+      "Activate",
+      "OldHashedRequest"
+    ]
+  },
+  {
+    "name": "mutation-old-hash-served-new",
+    "module": "ShellUpgrade",
+    "constants": {
+      "Bug": "old-hash-new",
+      "Faults": false
+    },
+    "invariants": [
+      "OldHashIdentity"
+    ],
+    "expect": "OldHashIdentity",
+    "traceContains": [
+      "oldAsset \\|-> \"new\""
+    ],
+    "traceOrder": [
+      "Activate",
+      "OldHashedRequest"
+    ]
+  },
+  {
+    "name": "mutation-activate-before-complete",
+    "module": "ShellUpgrade",
+    "constants": {
+      "Bug": "early-activate",
+      "Faults": false
+    },
+    "invariants": [
+      "CompleteBeforeActivate"
+    ],
+    "expect": "CompleteBeforeActivate",
+    "traceContains": [
+      "verified \\|-> FALSE",
+      "active \\|-> \"new\""
+    ],
+    "traceOrder": [
+      "FetchInstall",
+      "Install",
+      "Activate"
+    ]
+  },
+  {
+    "name": "boundary-finite-loss-no-global-liveness",
+    "module": "TextRecovery",
+    "spec": "FiniteLossSpec",
+    "constants": {
+      "Bug": "none",
+      "Faults": true,
+      "Budget": 1,
+      "Scenario": "send"
+    },
+    "properties": [
+      "EventuallySent"
+    ],
+    "expect": "EventuallySent",
+    "temporalFailure": true,
+    "traceContains": [
+      "posts \\|-> 1",
+      "sent \\|-> FALSE"
+    ],
+    "traceOrder": [
+      "AutoPost",
+      "DropReplay"
+    ]
+  },
+  {
+    "name": "witness-refresh-error-stays-blocked",
+    "module": "TextRecovery",
+    "constants": {
+      "Bug": "none",
+      "Faults": false,
+      "Budget": 1,
+      "Scenario": "caps"
+    },
+    "invariants": [
+      "WRefreshBlocked"
+    ],
+    "expect": "WRefreshBlocked",
+    "traceContains": [
+      "cap \\|-> \"unknown\"",
+      "legacy \\|-> FALSE"
+    ],
+    "traceOrder": [
+      "RefreshError"
+    ]
+  },
+  {
+    "name": "mutation-cache-private-auth",
+    "module": "ShellUpgrade",
+    "constants": {
+      "Bug": "cache-private",
+      "Faults": false
+    },
+    "invariants": [
+      "NoAuthCache"
+    ],
+    "expect": "NoAuthCache",
+    "traceContains": [
+      "<<\"private\", \"auth\">>"
+    ],
+    "traceOrder": [
+      "PrivateRequest"
+    ]
+  },
+  {
+    "name": "mutation-cache-private-user-image",
+    "module": "ShellUpgrade",
+    "constants": {
+      "Bug": "cache-private",
+      "Faults": false
+    },
+    "invariants": [
+      "NoUserImageCache"
+    ],
+    "expect": "NoUserImageCache",
+    "traceContains": [
+      "<<\"private\", \"user-image\">>"
+    ],
+    "traceOrder": [
+      "PrivateRequest"
+    ]
+  },
+  {
+    "name": "witness-every-legacy-attempt-refreshes",
+    "module": "TextRecovery",
+    "constants": {
+      "Bug": "none",
+      "Faults": false,
+      "Budget": 1,
+      "Scenario": "caps"
+    },
+    "invariants": [
+      "WTwoLegacyRefresh"
+    ],
+    "expect": "WTwoLegacyRefresh",
+    "traceContains": [
+      "legacyCount \\|-> 2",
+      "capReads \\|-> 2"
+    ],
+    "traceOrder": [
+      "FullCaps",
+      "PrepareLegacy",
+      "RestartLegacy",
+      "FullCaps",
+      "PrepareLegacy"
+    ]
+  },
+  {
+    "name": "witness-context-change-at-post-stops",
+    "module": "TextRecovery",
+    "constants": {
+      "Bug": "none",
+      "Faults": true,
+      "Budget": 1,
+      "Scenario": "send"
+    },
+    "invariants": [
+      "WContextStops"
+    ],
+    "expect": "WContextStops",
+    "traceContains": [
+      "stoppedAtWrite \\|-> TRUE",
+      "posts \\|-> 0"
+    ],
+    "traceOrder": [
+      "Get",
+      "Apply",
+      "ChangeContext",
+      "StopChanged"
+    ]
+  },
+  {
+    "name": "witness-live-unknown-stops-writes",
+    "module": "TextRecovery",
+    "constants": {
+      "Bug": "none",
+      "Faults": true,
+      "Budget": 1,
+      "Scenario": "send"
+    },
+    "invariants": [
+      "WLiveUnknownStop"
+    ],
+    "expect": "WLiveUnknownStop",
+    "traceContains": [
+      "answer \\|-> \"unknown\"",
+      "halt \\|-> TRUE"
+    ],
+    "traceOrder": [
+      "Invoke",
+      "Unknown",
+      "Get",
+      "Apply"
+    ]
+  },
+  {
+    "name": "boundary-busy-page-no-unconditional-reload",
+    "module": "ShellUpgrade",
+    "spec": "BusySpec",
+    "constants": {
+      "Bug": "none",
+      "Faults": false
+    },
+    "properties": [
+      "EventuallySafeReload"
+    ],
+    "expect": "EventuallySafeReload",
+    "temporalFailure": true,
+    "traceContains": [
+      "draft \\|-> TRUE",
+      "reloaded \\|-> FALSE",
+      "active \\|-> \"new\""
+    ],
+    "traceOrder": [
+      "Install",
+      "Activate"
+    ]
+  },
+  {
+    "name": "text-budget-two-fault-safety",
+    "module": "TextRecovery",
+    "constants": {
+      "Bug": "none",
+      "Faults": true,
+      "Budget": 2,
+      "Scenario": "send"
+    },
+    "invariants": [
+      "TypeOK",
+      "AtMostOnce",
+      "IntentBeforeCall",
+      "SafeWrite",
+      "SameIdentity",
+      "BudgetBound",
+      "MissingAuthority",
+      "ConfirmedSent",
+      "BatchContinuation"
+    ]
+  },
+  {
+    "name": "text-budget-two-conditional-liveness",
+    "module": "TextRecovery",
+    "spec": "HealthySpec",
+    "constants": {
+      "Bug": "none",
+      "Faults": false,
+      "Budget": 2,
+      "Scenario": "send"
+    },
+    "properties": [
+      "EventuallySent"
+    ]
+  },
+  {
+    "name": "witness-same-invocation-recovery-continues",
+    "module": "TextRecovery",
+    "spec": "HealthySpec",
+    "constants": {
+      "Bug": "none",
+      "Faults": false,
+      "Budget": 2,
+      "Scenario": "send"
+    },
+    "invariants": [
+      "WRecoveryContinuation"
+    ],
+    "expect": "WRecoveryContinuation",
+    "traceContains": [
+      "origin \\|-> \"lost-post\"",
+      "posts \\|-> 1",
+      "continued \\|-> TRUE",
+      "paused \\|-> FALSE"
+    ],
+    "traceOrder": [
+      "Get",
+      "AutoPost",
+      "Handle",
+      "Invoke",
+      "Ack",
+      "Get",
+      "Apply",
+      "Continue"
+    ]
+  },
+  {
+    "name": "mutation-db-error-triggers-post",
+    "module": "TextRecovery",
+    "constants": {
+      "Bug": "error-missing",
+      "Faults": true,
+      "Budget": 1,
+      "Scenario": "send"
+    },
+    "invariants": [
+      "SafeWrite"
+    ],
+    "expect": "SafeWrite",
+    "traceContains": [
+      "authority \\|-> FALSE",
+      "badWrite \\|-> TRUE"
+    ],
+    "traceOrder": [
+      "GetError",
+      "Apply",
+      "AutoPost"
+    ]
+  }
+]

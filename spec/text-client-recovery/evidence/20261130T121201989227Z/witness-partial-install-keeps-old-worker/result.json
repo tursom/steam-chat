@@ -1,0 +1,56 @@
+{
+  "name": "witness-partial-install-keeps-old-worker",
+  "module": "ShellUpgrade",
+  "constants": {
+    "Bug": "none",
+    "Faults": true
+  },
+  "invariants": [
+    "WPartialInstall"
+  ],
+  "expect": "WPartialInstall",
+  "traceContains": [
+    "installFailed \\|-> TRUE",
+    "active \\|-> \"old\"",
+    "installed \\|-> FALSE"
+  ],
+  "traceOrder": [
+    "FetchInstall",
+    "InstallFailure"
+  ],
+  "exitCode": 12,
+  "matched": true,
+  "traceStates": 3,
+  "traceActions": [
+    "Initial",
+    "FetchInstall",
+    "InstallFailure"
+  ],
+  "traceOrderMatched": true,
+  "generated": "265",
+  "distinct": "235",
+  "seconds": 0.69,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/text-client-recovery-jvm-ulb516c3",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/text-client-recovery-jvm-ulb516c3/states",
+    "-config",
+    "ShellUpgrade.cfg",
+    "ShellUpgrade"
+  ],
+  "modelSha256": "1ee20fd7ce362ba9a7affb652075c629be0709b0e081ba1b954a80ee4af706eb",
+  "configSha256": "b5499d5598ac9c5f10ac3954817e952dd66281a6027d3ab335495651b637e34c",
+  "logSha256": "8b3b9ffcf41674ba0c2b1c6d04a7018844418ce008b16825e4a8d3104efba42e"
+}

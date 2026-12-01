@@ -1,0 +1,58 @@
+{
+  "name": "mutation-refresh-error-legacy",
+  "module": "TextRecovery",
+  "constants": {
+    "Bug": "refresh-fallback",
+    "Faults": false,
+    "Budget": 1,
+    "Scenario": "caps"
+  },
+  "invariants": [
+    "LegacyFresh"
+  ],
+  "expect": "LegacyFresh",
+  "traceContains": [
+    "refreshFailed \\|-> TRUE",
+    "badLegacy \\|-> TRUE"
+  ],
+  "traceOrder": [
+    "RefreshError",
+    "PrepareLegacy"
+  ],
+  "exitCode": 12,
+  "matched": true,
+  "traceStates": 4,
+  "traceActions": [
+    "Initial",
+    "Start",
+    "RefreshError",
+    "PrepareLegacy"
+  ],
+  "traceOrderMatched": true,
+  "generated": "64",
+  "distinct": "63",
+  "seconds": 0.73,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/text-client-recovery-jvm-0uytqcun",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/text-client-recovery-jvm-0uytqcun/states",
+    "-config",
+    "TextRecovery.cfg",
+    "TextRecovery"
+  ],
+  "modelSha256": "a8c5d29023b6e30f0b2929f5186cbb5e8dcee0f36dda2fbf0a03ad045ce74149",
+  "configSha256": "198a804a1315bd275d7d80d1daa408473fb575cb98a786df2749a25e182342fb",
+  "logSha256": "dfa1c32c3651c9991b66f82073fdfcb78d0070b430093038fbd54798a9b453bf"
+}

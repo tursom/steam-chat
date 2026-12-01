@@ -1,0 +1,70 @@
+{
+  "name": "boundary-busy-page-no-unconditional-reload",
+  "module": "ShellUpgrade",
+  "spec": "BusySpec",
+  "constants": {
+    "Bug": "none",
+    "Faults": false
+  },
+  "properties": [
+    "EventuallySafeReload"
+  ],
+  "expect": "EventuallySafeReload",
+  "temporalFailure": true,
+  "traceContains": [
+    "draft \\|-> TRUE",
+    "reloaded \\|-> FALSE",
+    "active \\|-> \"new\""
+  ],
+  "traceOrder": [
+    "Install",
+    "Activate"
+  ],
+  "exitCode": 13,
+  "matched": true,
+  "traceStates": 16,
+  "traceActions": [
+    "Initial",
+    "PrivateRequest",
+    "PrivateRequest",
+    "FetchInstall",
+    "PrivateRequest",
+    "FetchInstall",
+    "FetchInstall",
+    "Install",
+    "Activate",
+    "OldHashedRequest",
+    "BeginNavigation",
+    "FetchNavigation",
+    "FetchNavigation",
+    "FetchNavigation",
+    "ServeNew"
+  ],
+  "traceOrderMatched": true,
+  "generated": "893",
+  "distinct": "232",
+  "seconds": 0.84,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/text-client-recovery-jvm-hrkhd8w_",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/text-client-recovery-jvm-hrkhd8w_/states",
+    "-config",
+    "ShellUpgrade.cfg",
+    "ShellUpgrade"
+  ],
+  "modelSha256": "1ee20fd7ce362ba9a7affb652075c629be0709b0e081ba1b954a80ee4af706eb",
+  "configSha256": "8574cd2d20a2009682470f8fe1fd998f4b87a3d3b1a12d9256c9e7c4f6005f23",
+  "logSha256": "deef7ab84230db8a168ef8dbbdb681b7102303ff86eaf6a021f04de069059b5b"
+}

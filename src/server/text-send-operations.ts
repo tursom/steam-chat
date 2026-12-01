@@ -123,7 +123,11 @@ export class TextSendOperations {
       if (op.view.state === 'sent') return this.view(op);
     }
     const intent = this.options.store.get(owner, id);
-    if (!intent) throw fault('Text send operation is gone', 410);
+    // Preserve a successful ledger miss for the GET adapter. Shared lookups
+    // (including missing replacement parents) do not themselves grant replay.
+    if (!intent) throw Object.assign(fault('Text send operation is not registered', 410), {
+      code: 'text_operation_not_registered'
+    });
     if (!op) return this.recovered(intent);
     op.view.replacementId = intent.replacementId;
     if (intent.item) this.confirm(op, { ...intent.item });

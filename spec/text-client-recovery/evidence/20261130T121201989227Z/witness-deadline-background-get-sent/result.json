@@ -1,0 +1,65 @@
+{
+  "name": "witness-deadline-background-get-sent",
+  "module": "TextRecovery",
+  "constants": {
+    "Bug": "none",
+    "Faults": true,
+    "Budget": 1,
+    "Scenario": "send"
+  },
+  "invariants": [
+    "WStoppedPoll"
+  ],
+  "expect": "WStoppedPoll",
+  "traceContains": [
+    "expired \\|-> TRUE",
+    "stoppedGet \\|-> TRUE",
+    "posts \\|-> 0"
+  ],
+  "traceOrder": [
+    "Deadline",
+    "Get",
+    "Apply"
+  ],
+  "exitCode": 12,
+  "matched": true,
+  "traceStates": 9,
+  "traceActions": [
+    "Initial",
+    "Start",
+    "Arrive",
+    "Handle",
+    "Invoke",
+    "Ack",
+    "Deadline",
+    "Get",
+    "Apply"
+  ],
+  "traceOrderMatched": true,
+  "generated": "30640",
+  "distinct": "10933",
+  "seconds": 0.87,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/text-client-recovery-jvm-bvqmx7f1",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/text-client-recovery-jvm-bvqmx7f1/states",
+    "-config",
+    "TextRecovery.cfg",
+    "TextRecovery"
+  ],
+  "modelSha256": "1ab51eb1b9e8657a8a2233a479c0b752fa0034db8c4c839ab12b54e98ab379f7",
+  "configSha256": "1d991b838efb5b16c03af0fa7f3389289c1518e1717224581ad380ecdd11e1e1",
+  "logSha256": "f6f531a4b9f67df2165192df4b0bf3c01aedf1661f18da08af38938ebdb7bbd9"
+}

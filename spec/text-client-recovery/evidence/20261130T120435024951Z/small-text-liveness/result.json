@@ -1,0 +1,45 @@
+{
+  "name": "small-text-liveness",
+  "module": "TextRecovery",
+  "spec": "HealthySpec",
+  "constants": {
+    "Bug": "none",
+    "Faults": false,
+    "Budget": 1,
+    "Scenario": "send"
+  },
+  "properties": [
+    "EventuallySent"
+  ],
+  "exitCode": 0,
+  "matched": true,
+  "traceStates": 0,
+  "traceActions": [],
+  "traceOrderMatched": true,
+  "generated": "836",
+  "distinct": "393",
+  "seconds": 0.85,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/text-client-recovery-jvm-_f4dgrqw",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/text-client-recovery-jvm-_f4dgrqw/states",
+    "-config",
+    "TextRecovery.cfg",
+    "TextRecovery"
+  ],
+  "modelSha256": "6948c54e127135dcc862737dacc6819e39c593fba7d632ed3e5cf687381144cc",
+  "configSha256": "fa480137aa365a9dd568ccdee82f003c2690fa42a477e33e10d27d7e5f91038a",
+  "logSha256": "3c153b562d0da30b10a2a658df9be44e817bc9538f4842bf901dd406b29da729"
+}

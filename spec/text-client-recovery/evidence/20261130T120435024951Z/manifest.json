@@ -1,0 +1,409 @@
+{
+  "success": false,
+  "inputsUnchanged": true,
+  "inputs": {
+    "ShellUpgrade.tla": "74c90f82406b2bd4b23908fc6d7508a719f7ad0ae86ef9ca9f647bc153bc78d8",
+    "TextRecovery.tla": "6948c54e127135dcc862737dacc6819e39c593fba7d632ed3e5cf687381144cc",
+    "cases.json": "75a65ee019b9cd2dd41b358812f9ee877834bcfa185b629f35ff6c20fe0b93a8",
+    "check.py": "d597ae1486988de9832524c068d84196c75d9790d260949957df1c5a785ec5d0",
+    "README.md": "e2d080a65c63a322918722a32744a7059896645122905f4608f428190fc1d47e"
+  },
+  "jar": "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+  "jarSha256": "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88",
+  "results": [
+    {
+      "name": "small-text-safety",
+      "module": "TextRecovery",
+      "spec": "HealthySpec",
+      "constants": {
+        "Bug": "none",
+        "Faults": false,
+        "Budget": 1,
+        "Scenario": "send"
+      },
+      "invariants": [
+        "TypeOK",
+        "AtMostOnce",
+        "IntentBeforeCall",
+        "SafeWrite",
+        "SameIdentity",
+        "BudgetBound",
+        "MissingAuthority",
+        "ConfirmedSent",
+        "BatchContinuation"
+      ],
+      "exitCode": 0,
+      "matched": true,
+      "traceStates": 0,
+      "traceActions": [],
+      "traceOrderMatched": true,
+      "generated": "836",
+      "distinct": "393",
+      "seconds": 0.82,
+      "command": [
+        "java",
+        "-Djava.io.tmpdir=/tmp/text-client-recovery-jvm-339cb2kp",
+        "-XX:+UseParallelGC",
+        "-Xmx512m",
+        "-cp",
+        "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+        "tlc2.TLC",
+        "-workers",
+        "1",
+        "-seed",
+        "1",
+        "-fp",
+        "0",
+        "-metadir",
+        "/tmp/text-client-recovery-jvm-339cb2kp/states",
+        "-config",
+        "TextRecovery.cfg",
+        "TextRecovery"
+      ],
+      "modelSha256": "6948c54e127135dcc862737dacc6819e39c593fba7d632ed3e5cf687381144cc",
+      "configSha256": "6e5ee74c82fd2df7e1db23e5d82e10b71496095e8eee9f605bd7438c849b2476",
+      "logSha256": "7a1f96fef8e61da80ee1a50e9b23f9d78678818c86b7020057f4db4c76edfd6f"
+    },
+    {
+      "name": "small-text-liveness",
+      "module": "TextRecovery",
+      "spec": "HealthySpec",
+      "constants": {
+        "Bug": "none",
+        "Faults": false,
+        "Budget": 1,
+        "Scenario": "send"
+      },
+      "properties": [
+        "EventuallySent"
+      ],
+      "exitCode": 0,
+      "matched": true,
+      "traceStates": 0,
+      "traceActions": [],
+      "traceOrderMatched": true,
+      "generated": "836",
+      "distinct": "393",
+      "seconds": 0.85,
+      "command": [
+        "java",
+        "-Djava.io.tmpdir=/tmp/text-client-recovery-jvm-_f4dgrqw",
+        "-XX:+UseParallelGC",
+        "-Xmx512m",
+        "-cp",
+        "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+        "tlc2.TLC",
+        "-workers",
+        "1",
+        "-seed",
+        "1",
+        "-fp",
+        "0",
+        "-metadir",
+        "/tmp/text-client-recovery-jvm-_f4dgrqw/states",
+        "-config",
+        "TextRecovery.cfg",
+        "TextRecovery"
+      ],
+      "modelSha256": "6948c54e127135dcc862737dacc6819e39c593fba7d632ed3e5cf687381144cc",
+      "configSha256": "fa480137aa365a9dd568ccdee82f003c2690fa42a477e33e10d27d7e5f91038a",
+      "logSha256": "3c153b562d0da30b10a2a658df9be44e817bc9538f4842bf901dd406b29da729"
+    },
+    {
+      "name": "small-shell-safety",
+      "module": "ShellUpgrade",
+      "constants": {
+        "Bug": "none",
+        "Faults": false
+      },
+      "invariants": [
+        "TypeOK",
+        "AtomicGroups",
+        "CompleteBeforeActivate",
+        "NoPayloadLoss",
+        "SafeReload",
+        "BusyNotice",
+        "NoPrivateCache",
+        "NoMixedBuild",
+        "OldHashIdentity"
+      ],
+      "exitCode": 0,
+      "matched": true,
+      "traceStates": 0,
+      "traceActions": [],
+      "traceOrderMatched": true,
+      "generated": "26364",
+      "distinct": "5368",
+      "seconds": 1.1,
+      "command": [
+        "java",
+        "-Djava.io.tmpdir=/tmp/text-client-recovery-jvm-nmc2i2s6",
+        "-XX:+UseParallelGC",
+        "-Xmx512m",
+        "-cp",
+        "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+        "tlc2.TLC",
+        "-workers",
+        "1",
+        "-seed",
+        "1",
+        "-fp",
+        "0",
+        "-metadir",
+        "/tmp/text-client-recovery-jvm-nmc2i2s6/states",
+        "-config",
+        "ShellUpgrade.cfg",
+        "ShellUpgrade"
+      ],
+      "modelSha256": "74c90f82406b2bd4b23908fc6d7508a719f7ad0ae86ef9ca9f647bc153bc78d8",
+      "configSha256": "1035ff53480593cab8162dea0d5319e45200744cac0b98a4b1194d15effae6e9",
+      "logSha256": "3418351e01d3cf4345f31e5bbcde179cab81e510d7c1a80358a651707184425b"
+    },
+    {
+      "name": "small-shell-liveness",
+      "module": "ShellUpgrade",
+      "spec": "HealthySpec",
+      "constants": {
+        "Bug": "none",
+        "Faults": false
+      },
+      "properties": [
+        "EventuallyNewNavigation",
+        "EventuallySafeReload"
+      ],
+      "exitCode": 0,
+      "matched": true,
+      "traceStates": 0,
+      "traceActions": [],
+      "traceOrderMatched": true,
+      "generated": "26,364",
+      "distinct": "5,368",
+      "seconds": 1.72,
+      "command": [
+        "java",
+        "-Djava.io.tmpdir=/tmp/text-client-recovery-jvm-wrqgv4tn",
+        "-XX:+UseParallelGC",
+        "-Xmx512m",
+        "-cp",
+        "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+        "tlc2.TLC",
+        "-workers",
+        "1",
+        "-seed",
+        "1",
+        "-fp",
+        "0",
+        "-metadir",
+        "/tmp/text-client-recovery-jvm-wrqgv4tn/states",
+        "-config",
+        "ShellUpgrade.cfg",
+        "ShellUpgrade"
+      ],
+      "modelSha256": "74c90f82406b2bd4b23908fc6d7508a719f7ad0ae86ef9ca9f647bc153bc78d8",
+      "configSha256": "5ae17fd81822328dbc247dff5a1dd5d639d378c2cbd74ce785db9456441523ba",
+      "logSha256": "d518936c3ea7d526935ca282f91bc97aa749d8ea3dd37cbe9a6d62c519d54b91"
+    },
+    {
+      "name": "witness-lost-post-missing-same-id-sent",
+      "module": "TextRecovery",
+      "spec": "HealthySpec",
+      "constants": {
+        "Bug": "none",
+        "Faults": false,
+        "Budget": 1,
+        "Scenario": "send"
+      },
+      "invariants": [
+        "WLostPost"
+      ],
+      "expect": "WLostPost",
+      "traceContains": [
+        "origin = \"lost-post\"",
+        "posts = 1",
+        "gotMissing :> TRUE",
+        "sent = TRUE"
+      ],
+      "traceOrder": [
+        "Get",
+        "Apply",
+        "AutoPost",
+        "Handle",
+        "Invoke",
+        "Ack",
+        "Get",
+        "Apply"
+      ],
+      "exitCode": 12,
+      "matched": false,
+      "traceStates": 11,
+      "traceActions": [
+        "Initial",
+        "Start",
+        "Get",
+        "Apply",
+        "AutoPost",
+        "Arrive",
+        "Handle",
+        "Invoke",
+        "Ack",
+        "Get",
+        "Apply"
+      ],
+      "traceOrderMatched": true,
+      "generated": "344",
+      "distinct": "226",
+      "seconds": 0.7,
+      "command": [
+        "java",
+        "-Djava.io.tmpdir=/tmp/text-client-recovery-jvm-4a_eb57l",
+        "-XX:+UseParallelGC",
+        "-Xmx512m",
+        "-cp",
+        "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+        "tlc2.TLC",
+        "-workers",
+        "1",
+        "-seed",
+        "1",
+        "-fp",
+        "0",
+        "-metadir",
+        "/tmp/text-client-recovery-jvm-4a_eb57l/states",
+        "-config",
+        "TextRecovery.cfg",
+        "TextRecovery"
+      ],
+      "modelSha256": "6948c54e127135dcc862737dacc6819e39c593fba7d632ed3e5cf687381144cc",
+      "configSha256": "e31662e0b73a457d4105a388e704557dadf4731509236d8cd2e0c6aa10a08bdd",
+      "logSha256": "1a9de11670f7d031d8c709987d53bb7ca92aaa5437d37a0a2b6fc8311f03e4e7"
+    },
+    {
+      "name": "witness-worker-activation-preserves-busy-page",
+      "module": "ShellUpgrade",
+      "constants": {
+        "Bug": "none",
+        "Faults": false
+      },
+      "invariants": [
+        "WBusyActivation"
+      ],
+      "expect": "WBusyActivation",
+      "traceContains": [
+        "draft = TRUE",
+        "inFlight = TRUE",
+        "unknownPayload = TRUE",
+        "build = \"old\"",
+        "notice = TRUE"
+      ],
+      "traceOrder": [
+        "Install",
+        "Activate"
+      ],
+      "exitCode": 12,
+      "matched": false,
+      "traceStates": 6,
+      "traceActions": [
+        "Initial",
+        "FetchInstall",
+        "FetchInstall",
+        "FetchInstall",
+        "Install",
+        "Activate"
+      ],
+      "traceOrderMatched": true,
+      "generated": "4495",
+      "distinct": "1227",
+      "seconds": 0.75,
+      "command": [
+        "java",
+        "-Djava.io.tmpdir=/tmp/text-client-recovery-jvm-pwl_eu1n",
+        "-XX:+UseParallelGC",
+        "-Xmx512m",
+        "-cp",
+        "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+        "tlc2.TLC",
+        "-workers",
+        "1",
+        "-seed",
+        "1",
+        "-fp",
+        "0",
+        "-metadir",
+        "/tmp/text-client-recovery-jvm-pwl_eu1n/states",
+        "-config",
+        "ShellUpgrade.cfg",
+        "ShellUpgrade"
+      ],
+      "modelSha256": "74c90f82406b2bd4b23908fc6d7508a719f7ad0ae86ef9ca9f647bc153bc78d8",
+      "configSha256": "249b74ece3a4cf6bb5de651d55db762f62de9a7823df64e70b77398b2cbbc768",
+      "logSha256": "b7b339b86090be64831f8c1bed1dae6c41ec330f7be78cb83f42d33f0d6a7132"
+    },
+    {
+      "name": "boundary-finite-loss-no-global-liveness",
+      "module": "TextRecovery",
+      "spec": "FiniteLossSpec",
+      "constants": {
+        "Bug": "none",
+        "Faults": true,
+        "Budget": 1,
+        "Scenario": "send"
+      },
+      "properties": [
+        "EventuallySent"
+      ],
+      "expect": "EventuallySent",
+      "temporalFailure": true,
+      "traceContains": [
+        "posts = 1",
+        "sent = FALSE"
+      ],
+      "traceOrder": [
+        "AutoPost",
+        "DropReplay"
+      ],
+      "exitCode": 13,
+      "matched": false,
+      "traceStates": 8,
+      "traceActions": [
+        "Initial",
+        "Start",
+        "Get",
+        "Apply",
+        "AutoPost",
+        "Get",
+        "DropReplay",
+        "Apply"
+      ],
+      "traceOrderMatched": true,
+      "generated": "72",
+      "distinct": "43",
+      "seconds": 0.74,
+      "command": [
+        "java",
+        "-Djava.io.tmpdir=/tmp/text-client-recovery-jvm-to0zws3q",
+        "-XX:+UseParallelGC",
+        "-Xmx512m",
+        "-cp",
+        "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+        "tlc2.TLC",
+        "-workers",
+        "1",
+        "-seed",
+        "1",
+        "-fp",
+        "0",
+        "-metadir",
+        "/tmp/text-client-recovery-jvm-to0zws3q/states",
+        "-config",
+        "TextRecovery.cfg",
+        "TextRecovery"
+      ],
+      "modelSha256": "6948c54e127135dcc862737dacc6819e39c593fba7d632ed3e5cf687381144cc",
+      "configSha256": "a05db8c0b7893700e3c73df0cea6b53c31b40342c941a3d2e06c2622282ccc81",
+      "logSha256": "6086ee0adff5a792c88202d9f77c21d80b6135bff3a35bb43d9f6d3a86ce2109"
+    }
+  ],
+  "gitHead": "cf04a395e71fc965a5c0cf0f2608fad88b1e53e1",
+  "javaVersion": "openjdk version \"21.0.13.1\" 2026-11-17\nOpenJDK Runtime Environment (build 21.0.13.1+2)\nOpenJDK 64-Bit Server VM (build 21.0.13.1+2, mixed mode, sharing)\n",
+  "scope": "finite abstract protocol only; no product execution"
+}

@@ -104,7 +104,7 @@ type MeResponse = {
   permissions: Permission[];
   permissionDetails?: Array<{ permission: Permission; effective: boolean; source: string }>;
   steam: SteamStatus;
-  config?: { wsPath?: string; sendOperations?: boolean; textSendOperations?: boolean; imageOperationUpload?: boolean; imageUploadRecovery?: boolean; imageBatchEpoch?: string };
+  config?: { wsPath?: string; sendOperations?: boolean; textSendOperations?: boolean; textSendRecovery?: boolean; imageOperationUpload?: boolean; imageUploadRecovery?: boolean; imageBatchEpoch?: string };
 };
 
 type ListEntry = Record<string, unknown> & {
@@ -213,6 +213,7 @@ type AppState = {
   wsPath: string;
   sendOperations: boolean;
   textSendOperations?: boolean;
+  textSendRecovery?: boolean;
   imageOperationUpload: boolean;
   imageUploadRecovery: boolean;
   imageBatchEpoch: string;
@@ -274,7 +275,8 @@ const state: AppState = {
   historyLimit: clampLimit(localStorage.getItem('steam-chat.history-limit') || 100),
   wsPath: '/ws',
   sendOperations: false,
-  textSendOperations: false,
+  textSendOperations: undefined,
+  textSendRecovery: undefined,
   imageOperationUpload: false,
   imageUploadRecovery: false,
   imageBatchEpoch: '',
@@ -295,12 +297,16 @@ type OutgoingMessage = { localId: number; context: string; item: MessageItem; st
   retryText?: string; readonly textSteamAccountId?: string; textCheckBusy?: boolean; textCheckReason?: string; textCandidateFound?: boolean; replacementLocalId?: number; previousLocalId?: number;
   textOperation?: TextSendOperation; textOperationOwner?: string; textMetadataKey?: string; textPostStarted?: boolean; textPostRejected?: boolean;
   textRetryRequested?: boolean; textConfirmed?: boolean; textOperationBusy?: boolean; textWaitPaused?: boolean; textOperationMissing?: boolean; textQuery?: Promise<boolean>; textLastQuery?: number;
+  textRecovery?: TextRecovery; textMissingAuthority?: object;
   textBatch?: TextBatch; textBatchIndex?: number; textQueued?: boolean };
 type TextSendOperation = { id: string; kind: 'text'; peerId: string; steamAccountId: string; originalText: string;
   state: 'queued' | 'sending' | 'sent' | 'failed' | 'unknown'; version: number; createdAt: string | number; retryable: boolean;
   item?: MessageItem; error?: string; previousOperationId?: string; replacementId?: string; recovered?: boolean;
   code?: string; retryAt?: number; retryAfterMs?: number };
 type TextBatch = { entries: OutgoingMessage[]; next: number; running: boolean; paused: boolean; nextSendAt: number; owner: string };
+// Memory only: sessionStorage retains operation identities, never this body.
+type TextRecovery = { readonly body: string; readonly id: string; readonly current: () => boolean;
+  readonly deadline: number; writes: number; stopped: boolean; recovering: boolean };
 const textBatchBusy = new Set<string>();
 const pausedTextBatches = new Set<TextBatch>();
 type ImageOperation = { id: string; peerId: string; steamAccountId: string; state: string; version: number;
@@ -340,6 +346,7 @@ let imageDraftId = 0;
 type ImageTransferStage = 'reading' | 'uploading' | 'processing' | 'sent' | 'failed' | 'cancelled' | 'unknown';
 type ImageTransfer = { id: number; context: string; peerId: string; name: string; stage: ImageTransferStage; percent: number | null; error?: string };
 const imageTransfers = new Map<number, ImageTransfer>();
+let apiRequestsInFlight = 0;
 let imageTransferId = 0;
 let conversationsBefore = '';
 let conversationsBusy = false;
@@ -798,6 +805,7 @@ async function api(path: string, options: RequestInit = {}, onUploadProgress?: (
   const controller = !options.signal && (!options.method || options.method === 'GET') ? new AbortController() : null;
   const deadline = controller ? setTimeout(() => controller.abort(), networkDeadlineMs) : null;
   if (controller) options = { ...options, signal: controller.signal };
+  apiRequestsInFlight++;
   try {
     const headers = new Headers(options.headers || {});
     headers.set('Accept', 'application/json');
@@ -832,12 +840,13 @@ async function api(path: string, options: RequestInit = {}, onUploadProgress?: (
       throw Object.assign(new Error(isRecord(payload) && typeof payload.error === 'string' ? payload.error : `HTTP ${response.status}`), {
         status: response.status, ...(isRecord(payload) && typeof payload.uncertain === 'boolean' ? { uncertain: payload.uncertain } : {}),
         ...(isRecord(payload) && typeof payload.safeToUpload === 'boolean' ? { safeToUpload: payload.safeToUpload } : {}),
+        ...(isRecord(payload) && typeof payload.safeToSubmit === 'boolean' ? { safeToSubmit: payload.safeToSubmit } : {}),
         ...(isRecord(payload) ? { operation: payload.operation, replacementId: payload.replacementId, code: payload.code } : {}),
         ...cooldown
       });
     }
     return payload;
-  } finally { if (deadline !== null) clearTimeout(deadline); }
+  } finally { apiRequestsInFlight--; if (deadline !== null) clearTimeout(deadline); }
 }
 
 function uploadRequest(path: string, options: RequestInit, onProgress: (percent: number | null) => void): Promise<{ ok: boolean; status: number; headers: Headers; json: () => Promise<unknown> }> {
@@ -1178,11 +1187,24 @@ function renderConsole(page: View) {
 }
 
 let authorizationRefresh: Promise<void> | null = null;
+// Only /api/config can make absence mean false. Auth responses are partial;
+// omitted fields cannot erase capabilities already negotiated by this page.
+function applyTextCapabilities(config: unknown, authoritative = false): boolean {
+  if (!isRecord(config) || Array.isArray(config)) return false;
+  const complete = authoritative && typeof config.wsPath === 'string' && /^\/(?!\/)/.test(config.wsPath)
+    && ['textSendOperations', 'textSendRecovery', 'sendOperations'].every(key => config[key] === undefined || typeof config[key] === 'boolean');
+  if (complete || typeof config.textSendOperations === 'boolean') state.textSendOperations = config.textSendOperations === true;
+  if (complete || typeof config.textSendRecovery === 'boolean') state.textSendRecovery = config.textSendRecovery === true;
+  if (state.textSendRecovery === true) state.textSendOperations = true;
+  return complete;
+}
+
 function refreshMyAuthorization(): Promise<void> {
   if (authorizationRefresh) return authorizationRefresh;
   authorizationRefresh = (async () => {
     const payload = await api('/api/auth/me') as MeResponse;
     state.me = payload.user; state.permissions = payload.permissions || []; state.permissionDetails = payload.permissionDetails || [];
+    applyTextCapabilities(payload.config);
     state.imageUploadRecovery = payload.config?.imageUploadRecovery === true;
     // Purge cached content when a peer scope changes, including changes that keep accessAllowed true.
     invalidateChat(); state.conversations = []; state.friends = []; state.groups = [];
@@ -1639,6 +1661,115 @@ type AppInstallEvent = Event & {
 };
 let pendingAppInstall: AppInstallEvent | null = null;
 let installSetup = false;
+type ShellDescriptor = { type: 'steam-chat-shell-ready'; shellId: string; appUrl: string };
+let shellRegistration: ServiceWorkerRegistration | null = null;
+let pendingShell: ShellDescriptor | null = null;
+let pendingShellWorker: MessageEventSource | null = null;
+let shellBootstrapDone = false;
+let shellLastInteraction = Date.now();
+let shellLastUpdateCheck = 0;
+let shellUpdateChecking = false;
+let shellReloading = false;
+const shellDirtyForms = new WeakSet<HTMLFormElement>();
+
+function documentAppUrl(): string | null {
+  const scripts = [...document.querySelectorAll<HTMLScriptElement>('script[src]')].map(node => {
+    try { return new URL(node.src, location.href); } catch { return null; }
+  }).filter(url => url?.origin === location.origin && url.pathname === '/app.js');
+  return scripts.length === 1 && /^\?v=[a-f0-9]{16}$/.test(scripts[0]!.search) && !scripts[0]!.hash
+    ? `${scripts[0]!.pathname}${scripts[0]!.search}` : null;
+}
+
+function validateShellDescriptor(value: unknown): ShellDescriptor | null {
+  if (!isRecord(value) || Object.keys(value).sort().join(',') !== 'appUrl,shellId,type'
+    || value.type !== 'steam-chat-shell-ready' || typeof value.shellId !== 'string' || !/^[a-f0-9]{16}$/.test(value.shellId)
+    || typeof value.appUrl !== 'string' || !/^\/app\.js\?v=[a-f0-9]{16}$/.test(value.appUrl)) return null;
+  const target = new URL(value.appUrl, location.href);
+  if (target.origin !== location.origin || target.pathname !== '/app.js') return null;
+  return value as ShellDescriptor;
+}
+
+function shellReloadSafe(): boolean {
+  if (!shellBootstrapDone || shellReloading || !state.me || state.me.forcePasswordChange || state.view !== 'chat'
+    || !['/', '/index.html'].includes(location.pathname) || !document.querySelector('#chatLayout')
+    || document.visibilityState !== 'visible' || Date.now() - shellLastInteraction < 15000 || consoleDirty
+    || apiRequestsInFlight || authorizationRefresh || historyBusy || conversationsBusy || imageEmoteBusy
+    || imageDrafts.size || pendingImageReaders.size || imageTransfers.size || composerSending.size
+    || textBatchBusy.size || pausedTextBatches.size || textOperationRequests.size || imageOperationRequests.size
+    || document.querySelector('.sheet, .modal, .palette, .me-menu, [aria-modal="true"]:not([hidden]), dialog[open]')
+    || activeChatFloatingPanels.size) return false;
+  for (const node of document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea')) {
+    if (node.value || 'checked' in node && node.checked !== node.defaultChecked) return false;
+  }
+  if ([...document.querySelectorAll<HTMLFormElement>('form')].some(form => shellDirtyForms.has(form))
+    || [...document.querySelectorAll<HTMLElement>('[contenteditable="true"]')].some(node => node.textContent)) return false;
+  for (const entry of outgoingMessages.values()) {
+    const image = entry as ImageOperationEntry;
+    if (entry.state !== 'sent' || !entry.eventId || entry.textOperationBusy || entry.textQuery || entry.textCheckBusy
+      || entry.textQueued || entry.textRecovery?.recovering || image.operationBusy || image.operationQueryBusy
+      || image.operationCancelBusy || image.imageReading || entry.textBatch?.running
+      || entry.textBatch && (entry.textBatch.paused || entry.textBatch.next < entry.textBatch.entries.length)) return false;
+  }
+  return true;
+}
+
+function maybeReloadShell(): boolean {
+  if (!pendingShell) return false;
+  let notice = document.querySelector<HTMLElement>('#shellUpdateStatus');
+  if (!notice) {
+    notice = create('div', 'muted', '应用有更新；空闲时将自动更新，也可稍后重新打开。');
+    notice.id = 'shellUpdateStatus'; notice.setAttribute('role', 'status'); root.append(notice);
+  }
+  if (pendingShellWorker !== (shellRegistration?.active || navigator.serviceWorker.controller)) return false;
+  const current = documentAppUrl();
+  if (!current || current === pendingShell.appUrl || !shellReloadSafe()) return false;
+  // No asynchronous boundary may separate the final draft/context check and reload.
+  if (!shellReloadSafe() || documentAppUrl() !== current) return false;
+  shellReloading = true;
+  location.reload();
+  return true;
+}
+
+function requestShellInfo() {
+  // Activation deliberately need not claim the old document. Ask the worker
+  // that will serve the next navigation, even while this page has an old controller.
+  (shellRegistration?.active || navigator.serviceWorker.controller)?.postMessage({ type: 'steam-chat-shell-info' });
+}
+
+function checkShellUpdate() {
+  if (!shellRegistration || shellUpdateChecking || document.visibilityState !== 'visible' || Date.now() - shellLastUpdateCheck < 60000) return;
+  shellLastUpdateCheck = Date.now(); shellUpdateChecking = true;
+  void shellRegistration.update().then(() => requestShellInfo()).catch(() => {}).finally(() => { shellUpdateChecking = false; });
+}
+
+function setupShellUpdates() {
+  navigator.serviceWorker.addEventListener('message', event => {
+    if (!event.source || event.source !== (shellRegistration?.active || navigator.serviceWorker.controller)) return;
+    const descriptor = validateShellDescriptor(event.data);
+    if (!descriptor) return;
+    if (documentAppUrl() === descriptor.appUrl) {
+      pendingShell = null; pendingShellWorker = null;
+      document.querySelector('#shellUpdateStatus')?.remove();
+      return;
+    }
+    pendingShell = descriptor;
+    pendingShellWorker = event.source;
+    maybeReloadShell();
+  });
+  navigator.serviceWorker.addEventListener('controllerchange', () => { pendingShell = null; pendingShellWorker = null; requestShellInfo(); });
+  for (const name of ['pointerdown', 'pointermove', 'keydown', 'input', 'change', 'focusin', 'wheel', 'touchstart', 'scroll']) document.addEventListener(name, event => {
+    shellLastInteraction = Date.now();
+    if (name === 'input' || name === 'change') {
+      const form = (event.target as HTMLElement | null)?.closest<HTMLFormElement>('form');
+      if (form) shellDirtyForms.add(form);
+    }
+  }, true);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') { shellLastInteraction = Date.now(); requestShellInfo(); checkShellUpdate(); }
+  });
+  setInterval(() => { checkShellUpdate(); maybeReloadShell(); }, 5000);
+  void navigator.serviceWorker.ready.then(registration => { shellRegistration = registration; requestShellInfo(); checkShellUpdate(); }).catch(() => {});
+}
 
 function setupAppInstallation() {
   if (installSetup) return;
@@ -1653,6 +1784,7 @@ function setupAppInstallation() {
     updateAppInstallation(true);
   });
   if ('serviceWorker' in navigator && window.isSecureContext) {
+    setupShellUpdates();
     void navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' }).catch(() => {
       // Installation UI remains useful even when a browser blocks service workers.
     });
@@ -3672,7 +3804,9 @@ function renderHistory(items: MessageItem[]) {
     if (operationEntry.operation || entry.textOperation) row.dataset.operationId = operationEntry.operation?.id || entry.textOperation!.id;
     const status = create('span', 'message-send-state');
     if (operationEntry.operation) status.append(create('span', 'outgoing-status-label', imageOperationLabel(operationEntry.operation, operationEntry.uploadRejection, operationEntry.uploadRecovery)));
-    else status.textContent = entry.state === 'unknown' && entry.retryText !== undefined ? '结果未确认' : labels[entry.state];
+    else status.textContent = entry.state !== 'sent' && entry.textRecovery?.recovering
+      ? '连接中断，正在恢复发送并核对结果…'
+      : entry.state === 'unknown' && entry.retryText !== undefined ? '结果未确认' : labels[entry.state];
     if (entry.textBatch) {
       status.textContent = `第 ${entry.textBatchIndex! + 1}/${entry.textBatch.entries.length} 段 · ${entry.textQueued
         ? entry.textBatch.paused ? '已暂停，尚未发送' : '等待前段发送' : status.textContent}`;
@@ -5197,11 +5331,17 @@ function appendTextOutgoingActions(container: HTMLElement, entry: OutgoingMessag
 
 async function sendOutgoingText(outgoing: OutgoingMessage): Promise<boolean> {
   if (outgoing.textOperation || state.textSendOperations === true) return sendTextOperation(outgoing);
-  if (state.textSendOperations === undefined) {
-    finishOutgoing(outgoing, 'failed', undefined, '暂未确认服务器的文字发送能力，请刷新后重试。');
+  const context = chatContext(), peer = state.activeId, generation = textContextGeneration, owner = textBatchOwner();
+  try {
+    const config = await api('/api/config');
+    if (!applyTextCapabilities(config, true)) throw new Error('服务器未返回完整发送能力');
+  } catch {
+    finishOutgoing(outgoing, 'failed', undefined, '暂未确认服务器的文字发送能力，请稍后重试。');
     return false;
   }
-  const context = chatContext(), peer = state.activeId, generation = textContextGeneration;
+  if (context !== chatContext() || peer !== state.activeId || generation !== textContextGeneration
+    || owner !== textBatchOwner() || !canActOnOutgoingText(outgoing)) return false;
+  if (Boolean(state.textSendOperations)) return sendTextOperation(outgoing);
   const controller = new AbortController();
   const deadline = setTimeout(() => controller.abort(), networkDeadlineMs);
   try {
@@ -5271,6 +5411,10 @@ function applyTextOperation(entry: OutgoingMessage, value: unknown): boolean {
   // authoritative answer to the current GET, without undoing recovery.
   const restoringText = entry.retryText === undefined;
   entry.textOperation = value as TextSendOperation;
+  // Any actual ledger record revokes missing authority. In particular unknown
+  // (including recovered unknown) can never authorize an automatic write.
+  entry.textMissingAuthority = undefined;
+  if (entry.textRecovery) entry.textRecovery.stopped = true;
   if (entry.textOperation.recovered) entry.textOperation.retryable = false;
   entry.retryText = value.originalText;
   entry.textPostStarted = true;
@@ -5304,6 +5448,7 @@ async function queryTextOperation(entry: OutgoingMessage, force = false, timeout
   if (entry.textQuery) return entry.textQuery;
   if (!force && Date.now() - (entry.textLastQuery || 0) < (entry.state === 'sending' || entry.state === 'sent' ? 5000 : 15000)) return false;
   const context = chatContext();
+  entry.textMissingAuthority = undefined;
   entry.textLastQuery = Date.now();
   const controller = new AbortController();
   textOperationRequests.add(controller);
@@ -5316,8 +5461,11 @@ async function queryTextOperation(entry: OutgoingMessage, force = false, timeout
       if (context !== chatContext() || !canQueryTextOperation(entry) || entry.state === 'sent') return false;
       if (entry.textOperationBusy) entry.textWaitPaused = true;
       entry.state = 'unknown';
-      entry.textOperationMissing = isRecord(error) && [404, 410].includes(Number(error.status));
-      entry.textCheckReason = `检查失败：${errorMessage(error)}。发送结果仍未确认，请稍后再检查。`;
+      const missingAuthority = isRecord(error) && error.status === 410 && error.code === 'text_operation_missing' && error.safeToSubmit === true;
+      if (missingAuthority && entry.textRecovery && !entry.textRecovery.stopped) entry.textMissingAuthority = {};
+      entry.textOperationMissing = state.textSendRecovery !== true && !entry.textRecovery && isRecord(error) && [404, 410].includes(Number(error.status));
+      entry.textCheckReason = entry.textRecovery?.recovering ? '正在恢复连接并核对原发送任务…'
+        : `检查失败：${errorMessage(error)}。发送结果仍未确认，请稍后再检查。`;
       refreshOutgoing();
       return false;
     } finally { clearTimeout(deadline); textOperationRequests.delete(controller); }
@@ -5372,13 +5520,57 @@ function restoreTextOperations() {
   } catch { /* Recovery never submits a task, even with corrupt storage. */ }
 }
 
+function canReplayTextOperation(entry: OutgoingMessage, recovery: TextRecovery): boolean {
+  return !recovery.stopped && recovery.writes < 6 && Date.now() < recovery.deadline && recovery.current()
+    && canActOnOutgoingText(entry) && canQueryTextOperation(entry) && steamOnline() && !entry.textBatch?.paused
+    && !textCooldownSeconds(entry.textSteamAccountId) && entry.textOperation?.id === recovery.id;
+}
+
+async function recoverTextOperation(entry: OutgoingMessage, recovery: TextRecovery): Promise<void> {
+  recovery.recovering = true;
+  entry.error = undefined;
+  refreshOutgoing();
+  while (recovery.current() && canQueryTextOperation(entry) && Date.now() < recovery.deadline) {
+    if (entry.textOperation?.state === 'sent' || entry.textOperation?.state === 'failed'
+      || recovery.stopped && entry.textOperation?.state === 'unknown' && entry.textOperation.version > 0) break;
+    await queryTextOperation(entry, true, Math.min(10000, recovery.deadline - Date.now()));
+    if (entry.state === 'sent' || entry.state === 'failed' || recovery.stopped && entry.textOperation?.state === 'unknown') break;
+    const authority = entry.textMissingAuthority;
+    const replay = !!authority && canReplayTextOperation(entry, recovery);
+    const delay = replay ? Math.min(8000, 1000 * 2 ** (recovery.writes - 1)) : 1000;
+    await new Promise<void>(resolve => setTimeout(resolve, Math.min(delay, Math.max(0, recovery.deadline - Date.now()))));
+    // Consume each receipt once, including when another GET invalidated it or
+    // cancellation/context/deadline changed during pacing.
+    const authorized = replay && entry.textMissingAuthority === authority;
+    entry.textMissingAuthority = undefined;
+    if (!authorized || !canReplayTextOperation(entry, recovery)) continue;
+    const controller = new AbortController(); textOperationRequests.add(controller);
+    const deadline = setTimeout(() => controller.abort(), Math.max(1, Math.min(10000, recovery.deadline - Date.now())));
+    try {
+      recovery.writes++;
+      const response = await api('/api/text-send-operations', { method: 'POST', body: recovery.body, signal: controller.signal });
+      if (recovery.current()) applyTextOperation(entry, response);
+    } catch (error) {
+      if (recovery.current() && isRecord(error) && isRecord(error.operation)) applyTextOperation(entry, error.operation);
+      // Every ambiguous replay goes back through GET; no /retry automation.
+      entry.textWaitPaused = true;
+    } finally { clearTimeout(deadline); textOperationRequests.delete(controller); }
+  }
+  recovery.stopped = true;
+  recovery.recovering = false;
+  entry.textMissingAuthority = undefined;
+  if (entry.state !== 'sent' && entry.state !== 'failed') entry.textCheckReason = '自动恢复已暂停，正在继续核对原发送结果。';
+}
+
 async function sendTextOperation(entry: OutgoingMessage): Promise<boolean> {
   if (!canActOnOutgoingText(entry) || entry.textOperationBusy) return false;
   initializeTextOperation(entry);
   if (!canQueryTextOperation(entry)) return false;
   const context = chatContext(), peer = state.activeId, generation = textContextGeneration;
+  const raw = entry.retryText, account = entry.textSteamAccountId, owner = textBatchOwner();
   const current = () => context === chatContext() && peer === state.activeId && generation === textContextGeneration
-    && entry.textOperationOwner === textBatchOwner();
+    && entry.textOperationOwner === textBatchOwner() && owner === textBatchOwner() && entry.retryText === raw
+    && entry.textSteamAccountId === account && account === (state.steam.activeAccount?.steamId || state.steam.steamId);
   const until = Date.now() + 30000;
   const retry = entry.textRetryRequested === true;
   entry.textRetryRequested = false;
@@ -5388,6 +5580,11 @@ async function sendTextOperation(entry: OutgoingMessage): Promise<boolean> {
   try {
     const op = entry.textOperation!;
     const post = !entry.textPostStarted || retry && op.version === 0 && entry.textPostRejected;
+    const originalBody = JSON.stringify({ operationId: op.id, id: entry.item.id, msg: raw, steamAccountId: account,
+      ...(op.previousOperationId ? { previousOperationId: op.previousOperationId } : {}) });
+    const recovery: TextRecovery | undefined = state.textSendRecovery === true && post
+      ? { body: originalBody, id: op.id, current, deadline: until, writes: 1, stopped: false, recovering: false } : undefined;
+    if (recovery) entry.textRecovery = recovery;
     if (post || retry && op.version > 0) {
       // A failed storage write leaves this version-zero task unsubmitted.
       if (!persistTextOperation(entry)) {
@@ -5400,9 +5597,9 @@ async function sendTextOperation(entry: OutgoingMessage): Promise<boolean> {
       entry.textPostStarted = true;
       entry.textPostRejected = false;
       try {
+        if (!current() || !canActOnOutgoingText(entry) || entry.textBatch?.paused || Date.now() >= until) return false;
         const response = await api(post ? '/api/text-send-operations' : `/api/text-send-operations/${op.id}/retry`, {
-          ...jsonBody(post ? { operationId: op.id, id: entry.item.id, msg: entry.retryText, steamAccountId: entry.textSteamAccountId,
-            ...(op.previousOperationId ? { previousOperationId: op.previousOperationId } : {}) } : { expectedVersion: op.version }), signal: controller.signal });
+          method: 'POST', body: post ? originalBody : JSON.stringify({ expectedVersion: op.version }), signal: controller.signal });
         if (context === chatContext()) applyTextOperation(entry, response);
       } catch (error) {
         if (!current()) return false;
@@ -5415,17 +5612,27 @@ async function sendTextOperation(entry: OutgoingMessage): Promise<boolean> {
           // that identity and only GET it; never create a third operation.
           persistTextOperation(entry, true);
           entry.textOperation = { ...op, id: replacementId, version: 0, state: 'unknown', retryable: false };
+          if (recovery) recovery.stopped = true;
           persistTextOperation(entry);
           const parent = outgoingMessages.get(entry.previousLocalId!);
           if (parent?.textOperation) parent.textOperation.replacementId = replacementId;
-        } else if (post && isRecord(error) && error.uncertain === false && entry.textOperation!.version === 0) {
+        } else if (post && isRecord(error) && error.uncertain === false && entry.textOperation!.version === 0
+          && !(recovery && error.status === 502)) {
           op.state = 'failed'; op.retryable = true; entry.textPostRejected = true;
           finishOutgoing(entry, 'failed', undefined, errorMessage(error));
           return false;
         }
-        // A lost POST reply is resolved only by reading the original ID.
+        if (recovery) {
+          entry.textWaitPaused = true;
+          await recoverTextOperation(entry, recovery);
+          return entry.textOperation?.state === 'sent' && current() && !entry.textWaitPaused;
+        }
         if (!(await queryTextOperation(entry, true, until - Date.now()))) return false;
       } finally { clearTimeout(deadline); textOperationRequests.delete(controller); }
+    }
+    if (recovery && entry.state !== 'sent' && entry.state !== 'failed' && entry.textOperation?.state !== 'unknown') {
+      await recoverTextOperation(entry, recovery);
+      return entry.textOperation?.state === 'sent' && current() && !entry.textWaitPaused;
     }
     while (current() && !entry.textWaitPaused) {
       if (entry.state === 'sent') return true;
@@ -6841,6 +7048,7 @@ async function logoutApp() {
 }
 
 async function bootstrap() {
+  shellBootstrapDone = false;
   setupRealtimeResume();
   setupAppInstallation();
   const mePayload = await api('/api/auth/me') as MeResponse;
@@ -6848,6 +7056,7 @@ async function bootstrap() {
   state.me = mePayload.user || null;
   state.permissions = Array.isArray(mePayload.permissions) ? mePayload.permissions : [];
   state.permissionDetails = mePayload.permissionDetails || [];
+  applyTextCapabilities(mePayload.config);
   updateSteamStatus(mePayload.steam || defaultSteamStatus);
   if (state.needsSetup) {
     renderSetup();
@@ -6857,21 +7066,21 @@ async function bootstrap() {
     renderLogin();
     return;
   }
-  let configKnown = true;
-  const config = mePayload.config || await api('/api/config').catch(() => {
-    configKnown = false;
-    return { wsPath: '/ws', sendOperations: true };
-  });
+  const config = mePayload.config || await api('/api/config').then(value => {
+    applyTextCapabilities(value, true);
+    return value;
+  }).catch(() => ({ wsPath: '/ws', sendOperations: true }));
   if (isRecord(config) && typeof config.wsPath === 'string') state.wsPath = config.wsPath;
   state.sendOperations = isRecord(config) && config.sendOperations === true;
-  state.textSendOperations = configKnown && isRecord(config) ? config.textSendOperations === true : undefined;
   state.imageOperationUpload = isRecord(config) && config.imageOperationUpload === true;
   state.imageUploadRecovery = isRecord(config) && config.imageUploadRecovery === true;
   state.imageBatchEpoch = isRecord(config) && typeof config.imageBatchEpoch === 'string' ? config.imageBatchEpoch : '';
   renderShell();
-  void restoreChatCache();
+  const cacheRestore = restoreChatCache();
   if (grantAtLeast('full')) restoreImageOperations();
   restoreTextOperations();
+  await cacheRestore;
+  shellBootstrapDone = true;
 }
 
 let lightboxOpener: HTMLElement | null = null;

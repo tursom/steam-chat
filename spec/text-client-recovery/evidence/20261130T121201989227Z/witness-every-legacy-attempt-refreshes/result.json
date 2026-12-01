@@ -1,0 +1,64 @@
+{
+  "name": "witness-every-legacy-attempt-refreshes",
+  "module": "TextRecovery",
+  "constants": {
+    "Bug": "none",
+    "Faults": false,
+    "Budget": 1,
+    "Scenario": "caps"
+  },
+  "invariants": [
+    "WTwoLegacyRefresh"
+  ],
+  "expect": "WTwoLegacyRefresh",
+  "traceContains": [
+    "legacyCount \\|-> 2",
+    "capReads \\|-> 2"
+  ],
+  "traceOrder": [
+    "FullCaps",
+    "PrepareLegacy",
+    "RestartLegacy",
+    "FullCaps",
+    "PrepareLegacy"
+  ],
+  "exitCode": 12,
+  "matched": true,
+  "traceStates": 7,
+  "traceActions": [
+    "Initial",
+    "Start",
+    "FullCaps",
+    "PrepareLegacy",
+    "RestartLegacy",
+    "FullCaps",
+    "PrepareLegacy"
+  ],
+  "traceOrderMatched": true,
+  "generated": "191",
+  "distinct": "160",
+  "seconds": 0.76,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/text-client-recovery-jvm-laoi25u4",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/text-client-recovery-jvm-laoi25u4/states",
+    "-config",
+    "TextRecovery.cfg",
+    "TextRecovery"
+  ],
+  "modelSha256": "1ab51eb1b9e8657a8a2233a479c0b752fa0034db8c4c839ab12b54e98ab379f7",
+  "configSha256": "990ccde9db75b49070e53e61da50278bd49f6ffbc4f0b8064f1dd13329739339",
+  "logSha256": "06ed50cd7ee44c694c8617ece0fdf019899c0029590fdd741ff404b5b5690642"
+}

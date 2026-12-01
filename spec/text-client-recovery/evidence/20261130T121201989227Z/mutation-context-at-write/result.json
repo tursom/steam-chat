@@ -1,0 +1,59 @@
+{
+  "name": "mutation-context-at-write",
+  "module": "TextRecovery",
+  "constants": {
+    "Bug": "context",
+    "Faults": true,
+    "Budget": 1,
+    "Scenario": "send"
+  },
+  "invariants": [
+    "SafeWrite"
+  ],
+  "expect": "SafeWrite",
+  "traceContains": [
+    "badWrite \\|-> TRUE"
+  ],
+  "traceOrder": [
+    "ChangeContext",
+    "AutoPost"
+  ],
+  "exitCode": 12,
+  "matched": true,
+  "traceStates": 6,
+  "traceActions": [
+    "Initial",
+    "Start",
+    "Get",
+    "Apply",
+    "ChangeContext",
+    "AutoPost"
+  ],
+  "traceOrderMatched": true,
+  "generated": "3070",
+  "distinct": "1376",
+  "seconds": 0.7,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/text-client-recovery-jvm-i8_05ifx",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/text-client-recovery-jvm-i8_05ifx/states",
+    "-config",
+    "TextRecovery.cfg",
+    "TextRecovery"
+  ],
+  "modelSha256": "1ab51eb1b9e8657a8a2233a479c0b752fa0034db8c4c839ab12b54e98ab379f7",
+  "configSha256": "0fba2f2dcb5b19e87226f29fcf83176555835ec7357f66aba9cc59af3931d728",
+  "logSha256": "f629ce7b2e808694f60653e06639d4edd73b6d26f87b1b13588c9f7387c0123d"
+}

@@ -1,0 +1,61 @@
+{
+  "name": "mutation-stale-page-safe",
+  "module": "ShellUpgrade",
+  "constants": {
+    "Bug": "stale-safe",
+    "Faults": true
+  },
+  "invariants": [
+    "SafeReload"
+  ],
+  "expect": "SafeReload",
+  "traceContains": [
+    "unsafeReload \\|-> TRUE"
+  ],
+  "traceOrder": [
+    "DeclareSafe",
+    "BecomeBusy",
+    "AutoReload"
+  ],
+  "exitCode": 12,
+  "matched": true,
+  "traceStates": 9,
+  "traceActions": [
+    "Initial",
+    "FetchInstall",
+    "FetchInstall",
+    "FetchInstall",
+    "Install",
+    "Activate",
+    "DeclareSafe",
+    "BecomeBusy",
+    "AutoReload"
+  ],
+  "traceOrderMatched": true,
+  "generated": "24573",
+  "distinct": "6319",
+  "seconds": 1.22,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/text-client-recovery-jvm-aq0p0br2",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/text-client-recovery-jvm-aq0p0br2/states",
+    "-config",
+    "ShellUpgrade.cfg",
+    "ShellUpgrade"
+  ],
+  "modelSha256": "9eab324cb32d2d359bcbe5c4a99644fc812ea511e1738d8d237f04b6e836c3cb",
+  "configSha256": "af74bc77650213379d4a2db08e687352d6cc09a6636d465e31942744e2d530ab",
+  "logSha256": "c82675c0933b8adc7e1ee76aa6f07d0b6e4ba52fb4a83842e9c1d9ef36d3dd94"
+}

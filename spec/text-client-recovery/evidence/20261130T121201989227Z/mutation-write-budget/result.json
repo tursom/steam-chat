@@ -1,0 +1,63 @@
+{
+  "name": "mutation-write-budget",
+  "module": "TextRecovery",
+  "constants": {
+    "Bug": "budget",
+    "Faults": true,
+    "Budget": 1,
+    "Scenario": "send"
+  },
+  "invariants": [
+    "BudgetBound"
+  ],
+  "expect": "BudgetBound",
+  "traceContains": [
+    "posts \\|-> 2"
+  ],
+  "traceOrder": [
+    "AutoPost",
+    "DropReplay",
+    "AutoPost"
+  ],
+  "exitCode": 12,
+  "matched": true,
+  "traceStates": 9,
+  "traceActions": [
+    "Initial",
+    "Start",
+    "Get",
+    "Apply",
+    "AutoPost",
+    "Get",
+    "Apply",
+    "DropReplay",
+    "AutoPost"
+  ],
+  "traceOrderMatched": true,
+  "generated": "29090",
+  "distinct": "10514",
+  "seconds": 0.86,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/text-client-recovery-jvm-k3ne9b6q",
+    "-XX:+UseParallelGC",
+    "-Xmx512m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/text-client-recovery-jvm-k3ne9b6q/states",
+    "-config",
+    "TextRecovery.cfg",
+    "TextRecovery"
+  ],
+  "modelSha256": "1ab51eb1b9e8657a8a2233a479c0b752fa0034db8c4c839ab12b54e98ab379f7",
+  "configSha256": "9c6c1b0dcaf39ec8d595a5c3ab5d447db2612a1d5f5ff45f194c51a3d95a21ff",
+  "logSha256": "8dff68e8c0be8377c0560b213798717e6e5b0e580ec1a2117a81667fbb43be96"
+}
