@@ -1,0 +1,65 @@
+{
+  "name": "witness-old-capability-late-get-only",
+  "constants": {
+    "Bug": "none",
+    "Scenario": "late",
+    "Cap": false,
+    "MaxRetries": 3,
+    "Budget": 6
+  },
+  "spec": "Spec",
+  "invariants": [
+    "WBackground"
+  ],
+  "properties": [],
+  "expect": "WBackground",
+  "order": [
+    "Rate84",
+    "Observe",
+    "Ack",
+    "Observe"
+  ],
+  "contains": [],
+  "finalContains": [],
+  "matched": true,
+  "exitCode": 12,
+  "traceStates": 7,
+  "traceActions": [
+    "Initial",
+    "FirstAck",
+    "OriginalSDK",
+    "Rate84",
+    "Observe",
+    "Ack",
+    "Observe"
+  ],
+  "orderMatched": true,
+  "generated": 46,
+  "distinct": 32,
+  "seconds": 0.74,
+  "jvmTempDirectory": "/tmp/rate-recovery-m98_s88o",
+  "tempRemoved": true,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/rate-recovery-m98_s88o",
+    "-XX:+UseParallelGC",
+    "-Xmx384m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/rate-recovery-m98_s88o/states",
+    "-config",
+    "RateRecovery.cfg",
+    "RateRecovery"
+  ],
+  "modelSha256": "bd54e947cc64d3344fce25eeffaefa22835d6587286111c40cbc139a4e3e14a2",
+  "configSha256": "475df150e85b441302e58508dade50ce60de9ab251a1deae26c65f49f2b01fe1",
+  "logSha256": "3a61e8836c8e48812f8e74c6b9f9fefb66c859d5c79e9286a73ac28290955504"
+}

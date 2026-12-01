@@ -1,0 +1,1528 @@
+[
+  {
+    "name": "safety-normal",
+    "constants": {
+      "Bug": "none",
+      "Scenario": "normal",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "Spec",
+    "invariants": [
+      "TypeOK",
+      "AutoContract",
+      "SameIdentity",
+      "Bounded",
+      "AbsoluteCooldown",
+      "NoEarlySDK",
+      "NoEarlyRetry",
+      "SingleCASWinner",
+      "NoBlindConflict",
+      "PrefixNeverReplayed",
+      "Confirmed",
+      "Continuation"
+    ],
+    "properties": [],
+    "expect": null,
+    "order": [],
+    "contains": []
+  },
+  {
+    "name": "safety-rate",
+    "constants": {
+      "Bug": "none",
+      "Scenario": "rate",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "Spec",
+    "invariants": [
+      "TypeOK",
+      "AutoContract",
+      "SameIdentity",
+      "Bounded",
+      "AbsoluteCooldown",
+      "NoEarlySDK",
+      "NoEarlyRetry",
+      "SingleCASWinner",
+      "NoBlindConflict",
+      "PrefixNeverReplayed",
+      "Confirmed",
+      "Continuation"
+    ],
+    "properties": [],
+    "expect": null,
+    "order": [],
+    "contains": []
+  },
+  {
+    "name": "safety-repeat",
+    "constants": {
+      "Bug": "none",
+      "Scenario": "repeat",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "Spec",
+    "invariants": [
+      "TypeOK",
+      "AutoContract",
+      "SameIdentity",
+      "Bounded",
+      "AbsoluteCooldown",
+      "NoEarlySDK",
+      "NoEarlyRetry",
+      "SingleCASWinner",
+      "NoBlindConflict",
+      "PrefixNeverReplayed",
+      "Confirmed",
+      "Continuation"
+    ],
+    "properties": [],
+    "expect": null,
+    "order": [],
+    "contains": []
+  },
+  {
+    "name": "safety-late",
+    "constants": {
+      "Bug": "none",
+      "Scenario": "late",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "Spec",
+    "invariants": [
+      "TypeOK",
+      "AutoContract",
+      "SameIdentity",
+      "Bounded",
+      "AbsoluteCooldown",
+      "NoEarlySDK",
+      "NoEarlyRetry",
+      "SingleCASWinner",
+      "NoBlindConflict",
+      "PrefixNeverReplayed",
+      "Confirmed",
+      "Continuation"
+    ],
+    "properties": [],
+    "expect": null,
+    "order": [],
+    "contains": []
+  },
+  {
+    "name": "safety-race",
+    "constants": {
+      "Bug": "none",
+      "Scenario": "race",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "Spec",
+    "invariants": [
+      "TypeOK",
+      "AutoContract",
+      "SameIdentity",
+      "Bounded",
+      "AbsoluteCooldown",
+      "NoEarlySDK",
+      "NoEarlyRetry",
+      "SingleCASWinner",
+      "NoBlindConflict",
+      "PrefixNeverReplayed",
+      "Confirmed",
+      "Continuation"
+    ],
+    "properties": [],
+    "expect": null,
+    "order": [],
+    "contains": []
+  },
+  {
+    "name": "safety-ambiguous",
+    "constants": {
+      "Bug": "none",
+      "Scenario": "ambiguous",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "Spec",
+    "invariants": [
+      "TypeOK",
+      "AutoContract",
+      "SameIdentity",
+      "Bounded",
+      "AbsoluteCooldown",
+      "NoEarlySDK",
+      "NoEarlyRetry",
+      "SingleCASWinner",
+      "NoBlindConflict",
+      "PrefixNeverReplayed",
+      "Confirmed",
+      "Continuation"
+    ],
+    "properties": [],
+    "expect": null,
+    "order": [],
+    "contains": []
+  },
+  {
+    "name": "safety-ambiguous-repeat",
+    "constants": {
+      "Bug": "none",
+      "Scenario": "ambiguous-repeat",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "Spec",
+    "invariants": [
+      "TypeOK",
+      "AutoContract",
+      "SameIdentity",
+      "Bounded",
+      "AbsoluteCooldown",
+      "NoEarlySDK",
+      "NoEarlyRetry",
+      "SingleCASWinner",
+      "NoBlindConflict",
+      "PrefixNeverReplayed",
+      "Confirmed",
+      "Continuation"
+    ],
+    "properties": [],
+    "expect": null,
+    "order": [],
+    "contains": []
+  },
+  {
+    "name": "safety-unknown",
+    "constants": {
+      "Bug": "none",
+      "Scenario": "unknown",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "Spec",
+    "invariants": [
+      "TypeOK",
+      "AutoContract",
+      "SameIdentity",
+      "Bounded",
+      "AbsoluteCooldown",
+      "NoEarlySDK",
+      "NoEarlyRetry",
+      "SingleCASWinner",
+      "NoBlindConflict",
+      "PrefixNeverReplayed",
+      "Confirmed",
+      "Continuation"
+    ],
+    "properties": [],
+    "expect": null,
+    "order": [],
+    "contains": []
+  },
+  {
+    "name": "safety-recovered",
+    "constants": {
+      "Bug": "none",
+      "Scenario": "recovered",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "Spec",
+    "invariants": [
+      "TypeOK",
+      "AutoContract",
+      "SameIdentity",
+      "Bounded",
+      "AbsoluteCooldown",
+      "NoEarlySDK",
+      "NoEarlyRetry",
+      "SingleCASWinner",
+      "NoBlindConflict",
+      "PrefixNeverReplayed",
+      "Confirmed",
+      "Continuation"
+    ],
+    "properties": [],
+    "expect": null,
+    "order": [],
+    "contains": []
+  },
+  {
+    "name": "safety-transport",
+    "constants": {
+      "Bug": "none",
+      "Scenario": "transport",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "Spec",
+    "invariants": [
+      "TypeOK",
+      "AutoContract",
+      "SameIdentity",
+      "Bounded",
+      "AbsoluteCooldown",
+      "NoEarlySDK",
+      "NoEarlyRetry",
+      "SingleCASWinner",
+      "NoBlindConflict",
+      "PrefixNeverReplayed",
+      "Confirmed",
+      "Continuation"
+    ],
+    "properties": [],
+    "expect": null,
+    "order": [],
+    "contains": []
+  },
+  {
+    "name": "safety-auth",
+    "constants": {
+      "Bug": "none",
+      "Scenario": "auth",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "Spec",
+    "invariants": [
+      "TypeOK",
+      "AutoContract",
+      "SameIdentity",
+      "Bounded",
+      "AbsoluteCooldown",
+      "NoEarlySDK",
+      "NoEarlyRetry",
+      "SingleCASWinner",
+      "NoBlindConflict",
+      "PrefixNeverReplayed",
+      "Confirmed",
+      "Continuation"
+    ],
+    "properties": [],
+    "expect": null,
+    "order": [],
+    "contains": []
+  },
+  {
+    "name": "safety-version0",
+    "constants": {
+      "Bug": "none",
+      "Scenario": "version0",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "Spec",
+    "invariants": [
+      "TypeOK",
+      "AutoContract",
+      "SameIdentity",
+      "Bounded",
+      "AbsoluteCooldown",
+      "NoEarlySDK",
+      "NoEarlyRetry",
+      "SingleCASWinner",
+      "NoBlindConflict",
+      "PrefixNeverReplayed",
+      "Confirmed",
+      "Continuation"
+    ],
+    "properties": [],
+    "expect": null,
+    "order": [],
+    "contains": []
+  },
+  {
+    "name": "safety-notretryable",
+    "constants": {
+      "Bug": "none",
+      "Scenario": "notretryable",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "Spec",
+    "invariants": [
+      "TypeOK",
+      "AutoContract",
+      "SameIdentity",
+      "Bounded",
+      "AbsoluteCooldown",
+      "NoEarlySDK",
+      "NoEarlyRetry",
+      "SingleCASWinner",
+      "NoBlindConflict",
+      "PrefixNeverReplayed",
+      "Confirmed",
+      "Continuation"
+    ],
+    "properties": [],
+    "expect": null,
+    "order": [],
+    "contains": []
+  },
+  {
+    "name": "safety-wrongcode",
+    "constants": {
+      "Bug": "none",
+      "Scenario": "wrongcode",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "Spec",
+    "invariants": [
+      "TypeOK",
+      "AutoContract",
+      "SameIdentity",
+      "Bounded",
+      "AbsoluteCooldown",
+      "NoEarlySDK",
+      "NoEarlyRetry",
+      "SingleCASWinner",
+      "NoBlindConflict",
+      "PrefixNeverReplayed",
+      "Confirmed",
+      "Continuation"
+    ],
+    "properties": [],
+    "expect": null,
+    "order": [],
+    "contains": []
+  },
+  {
+    "name": "safety-restore",
+    "constants": {
+      "Bug": "none",
+      "Scenario": "restore",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "Spec",
+    "invariants": [
+      "TypeOK",
+      "AutoContract",
+      "SameIdentity",
+      "Bounded",
+      "AbsoluteCooldown",
+      "NoEarlySDK",
+      "NoEarlyRetry",
+      "SingleCASWinner",
+      "NoBlindConflict",
+      "PrefixNeverReplayed",
+      "Confirmed",
+      "Continuation"
+    ],
+    "properties": [],
+    "expect": null,
+    "order": [],
+    "contains": []
+  },
+  {
+    "name": "safety-interrupt",
+    "constants": {
+      "Bug": "none",
+      "Scenario": "interrupt",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "Spec",
+    "invariants": [
+      "TypeOK",
+      "AutoContract",
+      "SameIdentity",
+      "Bounded",
+      "AbsoluteCooldown",
+      "NoEarlySDK",
+      "NoEarlyRetry",
+      "SingleCASWinner",
+      "NoBlindConflict",
+      "PrefixNeverReplayed",
+      "Confirmed",
+      "Continuation"
+    ],
+    "properties": [],
+    "expect": null,
+    "order": [],
+    "contains": []
+  },
+  {
+    "name": "safety-extension",
+    "constants": {
+      "Bug": "none",
+      "Scenario": "extension",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "Spec",
+    "invariants": [
+      "TypeOK",
+      "AutoContract",
+      "SameIdentity",
+      "Bounded",
+      "AbsoluteCooldown",
+      "NoEarlySDK",
+      "NoEarlyRetry",
+      "SingleCASWinner",
+      "NoBlindConflict",
+      "PrefixNeverReplayed",
+      "Confirmed",
+      "Continuation"
+    ],
+    "properties": [],
+    "expect": null,
+    "order": [],
+    "contains": []
+  },
+  {
+    "name": "safety-stale",
+    "constants": {
+      "Bug": "none",
+      "Scenario": "stale",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "Spec",
+    "invariants": [
+      "TypeOK",
+      "AutoContract",
+      "SameIdentity",
+      "Bounded",
+      "AbsoluteCooldown",
+      "NoEarlySDK",
+      "NoEarlyRetry",
+      "SingleCASWinner",
+      "NoBlindConflict",
+      "PrefixNeverReplayed",
+      "Confirmed",
+      "Continuation"
+    ],
+    "properties": [],
+    "expect": null,
+    "order": [],
+    "contains": []
+  },
+  {
+    "name": "safety-future",
+    "constants": {
+      "Bug": "none",
+      "Scenario": "future",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "Spec",
+    "invariants": [
+      "TypeOK",
+      "AutoContract",
+      "SameIdentity",
+      "Bounded",
+      "AbsoluteCooldown",
+      "NoEarlySDK",
+      "NoEarlyRetry",
+      "SingleCASWinner",
+      "NoBlindConflict",
+      "PrefixNeverReplayed",
+      "Confirmed",
+      "Continuation"
+    ],
+    "properties": [],
+    "expect": null,
+    "order": [],
+    "contains": []
+  },
+  {
+    "name": "safety-old-capability",
+    "constants": {
+      "Bug": "none",
+      "Scenario": "rate",
+      "Cap": false,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "Spec",
+    "invariants": [
+      "TypeOK",
+      "AutoContract",
+      "SameIdentity",
+      "Bounded",
+      "AbsoluteCooldown",
+      "NoEarlySDK",
+      "NoEarlyRetry",
+      "SingleCASWinner",
+      "NoBlindConflict",
+      "PrefixNeverReplayed",
+      "Confirmed",
+      "Continuation"
+    ],
+    "properties": [],
+    "expect": null,
+    "order": [],
+    "contains": []
+  },
+  {
+    "name": "safety-old-capability-late-ack",
+    "constants": {
+      "Bug": "none",
+      "Scenario": "late",
+      "Cap": false,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "Spec",
+    "invariants": [
+      "TypeOK",
+      "AutoContract",
+      "SameIdentity",
+      "Bounded",
+      "AbsoluteCooldown",
+      "NoEarlySDK",
+      "NoEarlyRetry",
+      "SingleCASWinner",
+      "NoBlindConflict",
+      "PrefixNeverReplayed",
+      "Confirmed",
+      "Continuation"
+    ],
+    "properties": [],
+    "expect": null,
+    "order": [],
+    "contains": []
+  },
+  {
+    "name": "witness-old-capability-late-get-only",
+    "constants": {
+      "Bug": "none",
+      "Scenario": "late",
+      "Cap": false,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "Spec",
+    "invariants": [
+      "WBackground"
+    ],
+    "properties": [],
+    "expect": "WBackground",
+    "order": [
+      "Rate84",
+      "Observe",
+      "Ack",
+      "Observe"
+    ],
+    "contains": []
+  },
+  {
+    "name": "healthy-live-normal",
+    "constants": {
+      "Bug": "none",
+      "Scenario": "normal",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "HealthySpec",
+    "invariants": [],
+    "properties": [
+      "EventuallyImages"
+    ],
+    "expect": null,
+    "order": [],
+    "contains": []
+  },
+  {
+    "name": "healthy-live-rate",
+    "constants": {
+      "Bug": "none",
+      "Scenario": "rate",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "HealthySpec",
+    "invariants": [],
+    "properties": [
+      "EventuallyImages"
+    ],
+    "expect": null,
+    "order": [],
+    "contains": []
+  },
+  {
+    "name": "repeat-stops",
+    "constants": {
+      "Bug": "none",
+      "Scenario": "repeat",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "HealthySpec",
+    "invariants": [],
+    "properties": [
+      "EventuallyStops"
+    ],
+    "expect": null,
+    "order": [],
+    "contains": []
+  },
+  {
+    "name": "witness-normal",
+    "constants": {
+      "Bug": "none",
+      "Scenario": "normal",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "HealthySpec",
+    "invariants": [
+      "WNormal"
+    ],
+    "properties": [],
+    "expect": "WNormal",
+    "order": [
+      "FirstAck",
+      "OriginalSDK",
+      "Ack",
+      "ContinueSuffix",
+      "ContinueImages"
+    ],
+    "contains": []
+  },
+  {
+    "name": "witness-rate",
+    "constants": {
+      "Bug": "none",
+      "Scenario": "rate",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "HealthySpec",
+    "invariants": [
+      "WRate"
+    ],
+    "properties": [],
+    "expect": "WRate",
+    "order": [
+      "FirstAck",
+      "OriginalSDK",
+      "Rate84",
+      "Observe",
+      "HealthyTick",
+      "WaitReady",
+      "BarrierRead",
+      "AutoRetry",
+      "ServerCAS",
+      "RetrySDK",
+      "Ack",
+      "ContinueSuffix"
+    ],
+    "contains": []
+  },
+  {
+    "name": "witness-three-retries",
+    "constants": {
+      "Bug": "none",
+      "Scenario": "repeat",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "HealthySpec",
+    "invariants": [
+      "WRepeated"
+    ],
+    "properties": [],
+    "expect": "WRepeated",
+    "order": [
+      "Rate84",
+      "AutoRetry",
+      "RetrySDK",
+      "Rate84",
+      "AutoRetry",
+      "RetrySDK",
+      "Rate84",
+      "AutoRetry",
+      "RetrySDK",
+      "Rate84",
+      "Exhaust"
+    ],
+    "contains": []
+  },
+  {
+    "name": "witness-late-ack",
+    "constants": {
+      "Bug": "none",
+      "Scenario": "late",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "HealthySpec",
+    "invariants": [
+      "WLate"
+    ],
+    "properties": [],
+    "expect": "WLate",
+    "order": [
+      "Rate84",
+      "Observe",
+      "Ack",
+      "Observe",
+      "ContinueSuffix"
+    ],
+    "contains": []
+  },
+  {
+    "name": "witness-ambiguous-503-readonly",
+    "constants": {
+      "Bug": "none",
+      "Scenario": "ambiguous",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "HealthySpec",
+    "invariants": [
+      "WAmbiguous"
+    ],
+    "properties": [],
+    "expect": "WAmbiguous",
+    "order": [
+      "AutoRetry",
+      "ServerCAS",
+      "Ambiguous503",
+      "Ack",
+      "Observe"
+    ],
+    "contains": []
+  },
+  {
+    "name": "witness-503-second-rate-stays-readonly",
+    "constants": {
+      "Bug": "none",
+      "Scenario": "ambiguous-repeat",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "HealthySpec",
+    "invariants": [
+      "WAmbiguousAgain"
+    ],
+    "properties": [],
+    "expect": "WAmbiguousAgain",
+    "order": [
+      "AutoRetry",
+      "ServerCAS",
+      "Ambiguous503",
+      "Rate84",
+      "Ack",
+      "Observe"
+    ],
+    "contains": []
+  },
+  {
+    "name": "witness-parallel-loser-queries",
+    "constants": {
+      "Bug": "none",
+      "Scenario": "race",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "HealthySpec",
+    "invariants": [
+      "WRace"
+    ],
+    "properties": [],
+    "expect": "WRace",
+    "order": [
+      "AutoRetry",
+      "ContenderCAS",
+      "ServerCAS",
+      "Observe",
+      "ContinueSuffix"
+    ],
+    "contains": []
+  },
+  {
+    "name": "witness-new-account-cooldown",
+    "constants": {
+      "Bug": "none",
+      "Scenario": "extension",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "HealthySpec",
+    "invariants": [
+      "WExtension"
+    ],
+    "properties": [],
+    "expect": "WExtension",
+    "order": [
+      "WaitReady",
+      "NewAccountRate",
+      "ReleaseOtherTask",
+      "AutoRetry",
+      "NewAccountRate",
+      "SDKBlocked",
+      "RetrySDK",
+      "ContinueSuffix"
+    ],
+    "contains": []
+  },
+  {
+    "name": "witness-same-view-no-restart",
+    "constants": {
+      "Bug": "none",
+      "Scenario": "stale",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "HealthySpec",
+    "invariants": [
+      "WStale"
+    ],
+    "properties": [],
+    "expect": "WStale",
+    "order": [
+      "Rate84",
+      "Observe",
+      "HealthyTick",
+      "Observe",
+      "AutoRetry",
+      "ContinueSuffix"
+    ],
+    "contains": []
+  },
+  {
+    "name": "witness-future-retry-at",
+    "constants": {
+      "Bug": "none",
+      "Scenario": "future",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "HealthySpec",
+    "invariants": [
+      "WFuture"
+    ],
+    "properties": [],
+    "expect": "WFuture",
+    "order": [
+      "Rate84",
+      "Observe",
+      "FutureRetryAt",
+      "Observe",
+      "AutoRetry",
+      "ContinueSuffix"
+    ],
+    "contains": []
+  },
+  {
+    "name": "witness-restored-readonly",
+    "constants": {
+      "Bug": "none",
+      "Scenario": "restore",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "Spec",
+    "invariants": [
+      "WBackground"
+    ],
+    "properties": [],
+    "expect": "WBackground",
+    "order": [
+      "Ack",
+      "Observe"
+    ],
+    "contains": []
+  },
+  {
+    "name": "witness-stopped-at-barrier",
+    "constants": {
+      "Bug": "none",
+      "Scenario": "interrupt",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "Spec",
+    "invariants": [
+      "WStopped"
+    ],
+    "properties": [],
+    "expect": "WStopped",
+    "order": [
+      "BarrierRead",
+      "Interrupt"
+    ],
+    "contains": []
+  },
+  {
+    "name": "witness-read-error-later-get-only",
+    "constants": {
+      "Bug": "none",
+      "Scenario": "interrupt",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "Spec",
+    "invariants": [
+      "WReadError"
+    ],
+    "properties": [],
+    "expect": "WReadError",
+    "order": [
+      "AutoRetry",
+      "Interrupt",
+      "Observe"
+    ],
+    "contains": []
+  },
+  {
+    "name": "mutant-unknown",
+    "constants": {
+      "Bug": "unknown-retry",
+      "Scenario": "unknown",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "Spec",
+    "invariants": [
+      "AutoContract"
+    ],
+    "properties": [],
+    "expect": "AutoContract",
+    "order": [],
+    "contains": []
+  },
+  {
+    "name": "mutant-transport-loss",
+    "constants": {
+      "Bug": "unknown-retry",
+      "Scenario": "transport",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "Spec",
+    "invariants": [
+      "AutoContract"
+    ],
+    "properties": [],
+    "expect": "AutoContract",
+    "order": [],
+    "contains": []
+  },
+  {
+    "name": "mutant-recovered-unknown",
+    "constants": {
+      "Bug": "unknown-retry",
+      "Scenario": "recovered",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "Spec",
+    "invariants": [
+      "AutoContract"
+    ],
+    "properties": [],
+    "expect": "AutoContract",
+    "order": [],
+    "contains": []
+  },
+  {
+    "name": "mutant-auth",
+    "constants": {
+      "Bug": "eligibility",
+      "Scenario": "auth",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "Spec",
+    "invariants": [
+      "AutoContract"
+    ],
+    "properties": [],
+    "expect": "AutoContract",
+    "order": [],
+    "contains": []
+  },
+  {
+    "name": "mutant-version-zero",
+    "constants": {
+      "Bug": "eligibility",
+      "Scenario": "version0",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "Spec",
+    "invariants": [
+      "AutoContract"
+    ],
+    "properties": [],
+    "expect": "AutoContract",
+    "order": [],
+    "contains": []
+  },
+  {
+    "name": "mutant-nonretryable",
+    "constants": {
+      "Bug": "eligibility",
+      "Scenario": "notretryable",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "Spec",
+    "invariants": [
+      "AutoContract"
+    ],
+    "properties": [],
+    "expect": "AutoContract",
+    "order": [],
+    "contains": []
+  },
+  {
+    "name": "mutant-other-failed-code",
+    "constants": {
+      "Bug": "eligibility",
+      "Scenario": "wrongcode",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "Spec",
+    "invariants": [
+      "AutoContract"
+    ],
+    "properties": [],
+    "expect": "AutoContract",
+    "order": [],
+    "contains": []
+  },
+  {
+    "name": "mutant-restore-execution",
+    "constants": {
+      "Bug": "revive",
+      "Scenario": "restore",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "Spec",
+    "invariants": [
+      "AutoContract"
+    ],
+    "properties": [],
+    "expect": "AutoContract",
+    "order": [],
+    "contains": []
+  },
+  {
+    "name": "mutant-revive-stopped",
+    "constants": {
+      "Bug": "revive",
+      "Scenario": "interrupt",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "Spec",
+    "invariants": [
+      "AutoContract"
+    ],
+    "properties": [],
+    "expect": "AutoContract",
+    "order": [],
+    "contains": []
+  },
+  {
+    "name": "mutant-retry-after-ambiguous-503",
+    "constants": {
+      "Bug": "revive",
+      "Scenario": "ambiguous-repeat",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "Spec",
+    "invariants": [
+      "AutoContract"
+    ],
+    "properties": [],
+    "expect": "AutoContract",
+    "order": [],
+    "contains": []
+  },
+  {
+    "name": "mutant-capability",
+    "constants": {
+      "Bug": "capability",
+      "Scenario": "rate",
+      "Cap": false,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "Spec",
+    "invariants": [
+      "AutoContract"
+    ],
+    "properties": [],
+    "expect": "AutoContract",
+    "order": [],
+    "contains": []
+  },
+  {
+    "name": "mutant-retry-budget",
+    "constants": {
+      "Bug": "budget",
+      "Scenario": "repeat",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "Spec",
+    "invariants": [
+      "Bounded"
+    ],
+    "properties": [],
+    "expect": "Bounded",
+    "order": [],
+    "contains": []
+  },
+  {
+    "name": "mutant-deadline",
+    "constants": {
+      "Bug": "deadline",
+      "Scenario": "rate",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "Spec",
+    "invariants": [
+      "Bounded"
+    ],
+    "properties": [],
+    "expect": "Bounded",
+    "order": [],
+    "contains": []
+  },
+  {
+    "name": "mutant-stale-relative-delay",
+    "constants": {
+      "Bug": "stale-delay",
+      "Scenario": "stale",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "Spec",
+    "invariants": [
+      "AbsoluteCooldown"
+    ],
+    "properties": [],
+    "expect": "AbsoluteCooldown",
+    "order": [],
+    "contains": []
+  },
+  {
+    "name": "mutant-cas-double-winner",
+    "constants": {
+      "Bug": "cas",
+      "Scenario": "race",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "Spec",
+    "invariants": [
+      "SingleCASWinner"
+    ],
+    "properties": [],
+    "expect": "SingleCASWinner",
+    "order": [],
+    "contains": []
+  },
+  {
+    "name": "mutant-blind-conflict",
+    "constants": {
+      "Bug": "blind-conflict",
+      "Scenario": "race",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "Spec",
+    "invariants": [
+      "NoBlindConflict"
+    ],
+    "properties": [],
+    "expect": "NoBlindConflict",
+    "order": [],
+    "contains": []
+  },
+  {
+    "name": "mutant-early-sdk",
+    "constants": {
+      "Bug": "sdk-barrier",
+      "Scenario": "extension",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "Spec",
+    "invariants": [
+      "NoEarlySDK"
+    ],
+    "properties": [],
+    "expect": "NoEarlySDK",
+    "order": [],
+    "contains": []
+  },
+  {
+    "name": "mutant-early-retry-barrier",
+    "constants": {
+      "Bug": "barrier",
+      "Scenario": "extension",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "Spec",
+    "invariants": [
+      "NoEarlyRetry"
+    ],
+    "properties": [],
+    "expect": "NoEarlyRetry",
+    "order": [],
+    "contains": []
+  },
+  {
+    "name": "mutant-new-id",
+    "constants": {
+      "Bug": "identity",
+      "Scenario": "rate",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "Spec",
+    "invariants": [
+      "SameIdentity"
+    ],
+    "properties": [],
+    "expect": "SameIdentity",
+    "order": [],
+    "contains": []
+  },
+  {
+    "name": "mutant-replay-prefix",
+    "constants": {
+      "Bug": "prefix",
+      "Scenario": "rate",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "Spec",
+    "invariants": [
+      "PrefixNeverReplayed"
+    ],
+    "properties": [],
+    "expect": "PrefixNeverReplayed",
+    "order": [],
+    "contains": []
+  },
+  {
+    "name": "mutant-background-suffix",
+    "constants": {
+      "Bug": "background-continue",
+      "Scenario": "ambiguous",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "Spec",
+    "invariants": [
+      "Continuation"
+    ],
+    "properties": [],
+    "expect": "Continuation",
+    "order": [],
+    "contains": []
+  },
+  {
+    "name": "budget-boundary-no-global-liveness",
+    "constants": {
+      "Bug": "none",
+      "Scenario": "rate",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "TimedSpec",
+    "invariants": [],
+    "properties": [
+      "EventuallySent"
+    ],
+    "expect": "EventuallySent",
+    "order": [],
+    "contains": [
+      "reason\\s*\\|-> \"deadline\"",
+      "now\\s*\\|-> 6"
+    ]
+  },
+  {
+    "name": "batch-global-budget-safety",
+    "constants": {
+      "Bug": "none",
+      "Scenario": "rate",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "Spec",
+    "invariants": [
+      "TypeOK",
+      "InvocationBudget",
+      "OriginalDeadline",
+      "PrefixFrozen"
+    ],
+    "properties": [],
+    "expect": null,
+    "order": [],
+    "contains": [],
+    "module": "CallerBudget"
+  },
+  {
+    "name": "witness-budget-across-segments",
+    "constants": {
+      "Bug": "none",
+      "Scenario": "rate",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "Spec",
+    "invariants": [
+      "WAcrossSegments"
+    ],
+    "properties": [],
+    "expect": "WAcrossSegments",
+    "order": [
+      "Ack",
+      "Advance",
+      "Retry",
+      "Retry",
+      "Ack",
+      "Advance",
+      "Retry",
+      "Ack",
+      "Finish"
+    ],
+    "contains": [],
+    "module": "CallerBudget"
+  },
+  {
+    "name": "witness-budget-stops-suffix",
+    "constants": {
+      "Bug": "none",
+      "Scenario": "rate",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "Spec",
+    "invariants": [
+      "WStoppedSuffix"
+    ],
+    "properties": [],
+    "expect": "WStoppedSuffix",
+    "order": [
+      "Advance",
+      "Retry",
+      "Stop"
+    ],
+    "contains": [],
+    "module": "CallerBudget"
+  },
+  {
+    "name": "mutant-per-segment-budget-reset",
+    "constants": {
+      "Bug": "segment-reset",
+      "Scenario": "rate",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "Spec",
+    "invariants": [
+      "InvocationBudget"
+    ],
+    "properties": [],
+    "expect": "InvocationBudget",
+    "order": [
+      "Advance",
+      "Retry"
+    ],
+    "contains": [],
+    "module": "CallerBudget"
+  },
+  {
+    "name": "mutant-per-segment-deadline-reset",
+    "constants": {
+      "Bug": "deadline-reset",
+      "Scenario": "rate",
+      "Cap": true,
+      "MaxRetries": 3,
+      "Budget": 6
+    },
+    "spec": "Spec",
+    "invariants": [
+      "OriginalDeadline"
+    ],
+    "properties": [],
+    "expect": "OriginalDeadline",
+    "order": [
+      "Tick",
+      "Advance"
+    ],
+    "contains": [],
+    "module": "CallerBudget"
+  }
+]

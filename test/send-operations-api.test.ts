@@ -167,7 +167,7 @@ test('auth/me includes Steam status and the same supported config as api/config,
   assert.equal(response.headers.get('cache-control'), 'no-store');
   const config = await response.json();
   assert.match(config.imageBatchEpoch, /^[a-f0-9]{32}$/);
-  assert.deepEqual(config, { wsPath: '/custom-ws', sendOperations: true, imageOperationUpload: true, imageUploadRecovery: true, textSendOperations: true, textSendRecovery: true, imageBatchEpoch: config.imageBatchEpoch });
+  assert.deepEqual(config, { wsPath: '/custom-ws', sendOperations: true, imageOperationUpload: true, imageUploadRecovery: true, textSendOperations: true, textSendRecovery: true, textRateLimitRecovery: true, imageBatchEpoch: config.imageBatchEpoch });
   for (const cookie of [f.cookie, '']) {
     const response = await f.request('/api/auth/me', undefined, cookie);
     assert.equal(response.status, 200);

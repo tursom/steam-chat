@@ -1,0 +1,71 @@
+{
+  "name": "mutant-per-segment-budget-reset",
+  "constants": {
+    "Bug": "segment-reset",
+    "Scenario": "rate",
+    "Cap": true,
+    "MaxRetries": 3,
+    "Budget": 6
+  },
+  "spec": "Spec",
+  "invariants": [
+    "InvocationBudget"
+  ],
+  "properties": [],
+  "expect": "InvocationBudget",
+  "order": [
+    "Advance",
+    "Retry"
+  ],
+  "contains": [],
+  "module": "CallerBudget",
+  "matched": true,
+  "exitCode": 12,
+  "traceStates": 17,
+  "traceActions": [
+    "Initial",
+    "Ack",
+    "Advance",
+    "Rate84",
+    "Tick",
+    "Retry",
+    "Rate84",
+    "Tick",
+    "Retry",
+    "Ack",
+    "Advance",
+    "Rate84",
+    "Tick",
+    "Retry",
+    "Rate84",
+    "Tick",
+    "Retry"
+  ],
+  "orderMatched": true,
+  "generated": 2159,
+  "distinct": 1351,
+  "seconds": 0.7,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/rate-recovery-mmjjy8_m",
+    "-XX:+UseParallelGC",
+    "-Xmx384m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/rate-recovery-mmjjy8_m/states",
+    "-config",
+    "CallerBudget.cfg",
+    "CallerBudget"
+  ],
+  "modelSha256": "cdac28a34367781c8ae1d031b447292e4e84f1acc24d69c4f8c711fb6e59e18a",
+  "configSha256": "d43bc8ca35ff7c7cb5aa1d83fae1af2ed394230728e4ce0f2ba84dd147c07b68",
+  "logSha256": "d43924dd2d4616c3a23f89063404f6ae1605f3d10743e7368b6c0e5eef0565f3"
+}

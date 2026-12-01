@@ -1,0 +1,53 @@
+{
+  "name": "batch-global-budget-safety",
+  "constants": {
+    "Bug": "none",
+    "Scenario": "rate",
+    "Cap": true,
+    "MaxRetries": 3,
+    "Budget": 6
+  },
+  "spec": "Spec",
+  "invariants": [
+    "TypeOK",
+    "InvocationBudget",
+    "OriginalDeadline",
+    "PrefixFrozen"
+  ],
+  "properties": [],
+  "expect": null,
+  "order": [],
+  "contains": [],
+  "module": "CallerBudget",
+  "matched": true,
+  "exitCode": 0,
+  "traceStates": 0,
+  "traceActions": [],
+  "orderMatched": true,
+  "generated": 5173,
+  "distinct": 2933,
+  "seconds": 0.81,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/rate-recovery-907zworr",
+    "-XX:+UseParallelGC",
+    "-Xmx384m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/rate-recovery-907zworr/states",
+    "-config",
+    "CallerBudget.cfg",
+    "CallerBudget"
+  ],
+  "modelSha256": "cdac28a34367781c8ae1d031b447292e4e84f1acc24d69c4f8c711fb6e59e18a",
+  "configSha256": "3e904ba23672946e417e372d9053c0ee8b625d1dc54cbfe79eb3c3ab3be6031c",
+  "logSha256": "7bd94c187fedd8f16f5cd599158a958ebb6a7752995619ec036343bd62018066"
+}

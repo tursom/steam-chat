@@ -1,0 +1,52 @@
+{
+  "name": "repeat-stops",
+  "constants": {
+    "Bug": "none",
+    "Scenario": "repeat",
+    "Cap": true,
+    "MaxRetries": 3,
+    "Budget": 6
+  },
+  "spec": "HealthySpec",
+  "invariants": [],
+  "properties": [
+    "EventuallyStops"
+  ],
+  "expect": null,
+  "order": [],
+  "contains": [],
+  "finalContains": [],
+  "matched": true,
+  "exitCode": 0,
+  "traceStates": 0,
+  "traceActions": [],
+  "orderMatched": true,
+  "generated": 154,
+  "distinct": 90,
+  "seconds": 0.75,
+  "jvmTempDirectory": "/tmp/rate-recovery-xp534gc1",
+  "tempRemoved": true,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/rate-recovery-xp534gc1",
+    "-XX:+UseParallelGC",
+    "-Xmx384m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/rate-recovery-xp534gc1/states",
+    "-config",
+    "RateRecovery.cfg",
+    "RateRecovery"
+  ],
+  "modelSha256": "bd54e947cc64d3344fce25eeffaefa22835d6587286111c40cbc139a4e3e14a2",
+  "configSha256": "1bd67c08e1e97da9dc1c2121cfd7026c3caa7a6bf7b4d929806daafa5fd81d61",
+  "logSha256": "cf49c4dff5dfdca1474f876480469e771b0dc4153f0d37f7d06ecedbdffa0fb2"
+}

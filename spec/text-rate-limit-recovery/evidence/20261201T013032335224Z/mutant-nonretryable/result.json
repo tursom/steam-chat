@@ -1,0 +1,58 @@
+{
+  "name": "mutant-nonretryable",
+  "constants": {
+    "Bug": "eligibility",
+    "Scenario": "notretryable",
+    "Cap": true,
+    "MaxRetries": 3,
+    "Budget": 6
+  },
+  "spec": "Spec",
+  "invariants": [
+    "AutoContract"
+  ],
+  "properties": [],
+  "expect": "AutoContract",
+  "order": [],
+  "contains": [],
+  "matched": true,
+  "exitCode": 12,
+  "traceStates": 8,
+  "traceActions": [
+    "Initial",
+    "FirstAck",
+    "OriginalSDK",
+    "OtherFailure",
+    "Observe",
+    "WaitReady",
+    "BarrierRead",
+    "AutoRetry"
+  ],
+  "orderMatched": true,
+  "generated": 87,
+  "distinct": 47,
+  "seconds": 0.71,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/rate-recovery-vgjvcxxc",
+    "-XX:+UseParallelGC",
+    "-Xmx384m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/rate-recovery-vgjvcxxc/states",
+    "-config",
+    "RateRecovery.cfg",
+    "RateRecovery"
+  ],
+  "modelSha256": "84f5998932b508a5f0c0027f92e6c2f61918b3540ea9b6af140802954c467081",
+  "configSha256": "ab037d1839336cf52a378b70f3d200ac6fe99b260279c495a64cc0134b3e8620",
+  "logSha256": "b2228cc424a75c42ff478f6abaef88f52ffab8c35d001b2aeffcaf45209f1ba5"
+}

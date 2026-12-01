@@ -232,13 +232,20 @@ test('invalid Ack/history identity never creates success or a retryable failure'
 
 test('pending unknown and pinned sent both consume bounded capacity; another store cannot execute', async t => {
   const pending = deferred<HistoryItem>(); let calls = 0;
-  const f = fixture(t, { maxTasks: 1, windowMs: 10, resultMs: 0, send: () => { calls++; return pending.promise; } });
+  const f = fixture(t, { maxTasks: 1, windowMs: 60000, resultMs: 0, send: () => { calls++; return pending.promise; } });
   f.manager.submit(owner, input(), okay);
-  await until(() => f.manager.get(id(1), owner).state === 'unknown');
-  assert.throws(() => f.manager.submit(owner, input(2), okay), status(429));
-  const second = new TextSendOperations({ store: new TextSendStore(f.filename), send: async () => { calls++; return item; } });
-  try { assert.throws(() => second.submit(owner, input(2), okay), status(503)); }
-  finally { await second.close(); pending.resolve(item); }
+  await until(() => calls === 1);
+  // Expire an actually running send, not a queued intent which happened to
+  // miss a 10ms scheduling window on a busy runner and was already GC'd.
+  const afterDeadline = Date.now() + 60001;
+  t.mock.method(Date, 'now', () => afterDeadline);
+  try {
+    await until(() => f.manager.get(id(1), owner).state === 'unknown');
+    assert.throws(() => f.manager.submit(owner, input(2), okay), status(429));
+    const second = new TextSendOperations({ store: new TextSendStore(f.filename), send: async () => { calls++; return item; } });
+    try { assert.throws(() => second.submit(owner, input(2), okay), status(503)); }
+    finally { await second.close(); }
+  } finally { pending.resolve(item); }
   assert.equal(calls, 1);
 });
 
@@ -277,6 +284,54 @@ test('only explicit uncertain:false fails; permanent errors cannot retry, rate l
     } else assert.throws(() => f.manager.retry(id(n), owner, view.version, okay), status(409));
   }
   await delay(15); assert.equal(calls, outcomes.length);
+});
+
+test('rate views project remaining shared cooldown without changing the retry CAS version', async t => {
+  const target = Date.now() + 30000;
+  let shared = 0, calls = 0;
+  const f = fixture(t, { cooldownUntil: () => shared, send: async () => {
+    if (++calls === 1) throw failure({ statusCode: 429, code: 'steam_rate_limited', retryAt: target, retryAfterMs: 30000 });
+    return item;
+  } });
+  f.manager.submit(owner, input(), okay);
+  await until(() => f.manager.get(id(1), owner).state === 'failed');
+  const version = f.manager.get(id(1), owner).version;
+  let clock = target - 20000;
+  t.mock.method(Date, 'now', () => clock);
+  let view = f.manager.get(id(1), owner);
+  assert.equal(view.retryAt, target); assert.equal(view.retryAfterMs, 20000); assert.equal(view.serverNow, clock);
+  clock += 10000;
+  view = f.manager.get(id(1), owner);
+  assert.equal(view.retryAt, target); assert.equal(view.retryAfterMs, 10000); assert.equal(view.version, version);
+  shared = target + 15000;
+  view = f.manager.get(id(1), owner);
+  assert.equal(view.retryAt, shared); assert.equal(view.retryAfterMs, 25000); assert.equal(view.version, version);
+  assert.throws(() => f.manager.retry(id(1), owner, version, okay), error => {
+    const value = error as any;
+    assert.equal(value.statusCode, 429); assert.equal(value.code, 'steam_rate_limited');
+    assert.equal(value.retryAt, shared); assert.equal(value.retryAfterMs, 25000); return true;
+  });
+  assert.equal(calls, 1);
+  clock = shared + 1;
+  assert.equal(f.manager.get(id(1), owner).retryAfterMs, 0);
+  f.manager.retry(id(1), owner, version, okay);
+  assert.throws(() => f.manager.retry(id(1), owner, version, okay), status(409));
+  await until(() => f.manager.get(id(1), owner).state === 'sent');
+  assert.equal(calls, 2);
+});
+
+test('a shared cooldown extended during authorization prevents the retry claim', async t => {
+  let shared = 0, calls = 0;
+  const f = fixture(t, { cooldownUntil: () => shared, send: async () => {
+    calls++;
+    throw failure({ statusCode: 429, code: 'steam_rate_limited', retryAt: 0, retryAfterMs: 0 });
+  } });
+  f.manager.submit(owner, input(), okay);
+  await until(() => f.manager.get(id(1), owner).state === 'failed');
+  const version = f.manager.get(id(1), owner).version;
+  assert.throws(() => f.manager.retry(id(1), owner, version, () => { shared = Date.now() + 30000; }), status(429));
+  assert.equal(f.manager.get(id(1), owner).version, version);
+  assert.equal(f.manager.get(id(1), owner).state, 'failed'); assert.equal(calls, 1);
 });
 
 test('restart/eviction recovery is read-only version 1: success sent, every other intent unknown', async t => {

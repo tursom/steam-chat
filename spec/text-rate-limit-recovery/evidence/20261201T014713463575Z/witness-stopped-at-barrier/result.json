@@ -1,0 +1,65 @@
+{
+  "name": "witness-stopped-at-barrier",
+  "constants": {
+    "Bug": "none",
+    "Scenario": "interrupt",
+    "Cap": true,
+    "MaxRetries": 3,
+    "Budget": 6
+  },
+  "spec": "Spec",
+  "invariants": [
+    "WStopped"
+  ],
+  "properties": [],
+  "expect": "WStopped",
+  "order": [
+    "BarrierRead",
+    "Interrupt"
+  ],
+  "contains": [],
+  "finalContains": [],
+  "matched": true,
+  "exitCode": 12,
+  "traceStates": 9,
+  "traceActions": [
+    "Initial",
+    "FirstAck",
+    "OriginalSDK",
+    "Rate84",
+    "Observe",
+    "Tick",
+    "WaitReady",
+    "BarrierRead",
+    "Interrupt"
+  ],
+  "orderMatched": true,
+  "generated": 968,
+  "distinct": 446,
+  "seconds": 0.72,
+  "jvmTempDirectory": "/tmp/rate-recovery-tcfpzm6h",
+  "tempRemoved": true,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/rate-recovery-tcfpzm6h",
+    "-XX:+UseParallelGC",
+    "-Xmx384m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/rate-recovery-tcfpzm6h/states",
+    "-config",
+    "RateRecovery.cfg",
+    "RateRecovery"
+  ],
+  "modelSha256": "bd54e947cc64d3344fce25eeffaefa22835d6587286111c40cbc139a4e3e14a2",
+  "configSha256": "1ab084f8ea6733bf840ce4aabdceb1950d92aa0237766e4c363bb85dc48aba5d",
+  "logSha256": "8f538728f8c82f102f4e1a45f33aea3402be2799de4a927804b858b6b9b3f42e"
+}

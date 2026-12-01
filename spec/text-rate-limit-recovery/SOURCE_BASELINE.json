@@ -1,0 +1,12 @@
+{
+  "gitHead": "7efc7fb15aa3c2fea2049521b829201f574688eb",
+  "files": {
+    "src/server/text-send-operations.ts": "e3e7c051848e90f63d2488f4623104a73cab4a5d2a0e7f7316dd78bd393c79f7",
+    "src/server/send-operations.ts": "5f51ab7374e21c46cf0c0cfb3339c08f37448b00f6f04a3d20bba13659fed817",
+    "src/server/chat-service.ts": "1b86aa7284270d3de5fa28f71e9700adb55f8eb8cef8031c69606de6e17233a4",
+    "web/app.ts": "770bf1d328abc11a968c58feadf8daaf872e7a06cbca31dfbcdb6dcd22da292e",
+    "spec/text-client-recovery/check.py": "a54dc36ee757f1c0449fa66326f6ca4c945ba5795ff5daa3668b7e2435d04ebb",
+    "spec/text-client-recovery/TextRecovery.tla": "1ab51eb1b9e8657a8a2233a479c0b752fa0034db8c4c839ab12b54e98ab379f7",
+    "spec/text-client-recovery/README.md": "2207eb01f50cd14f0dc968e0d1ba2de4aae4ad504ad381198276b9aa5ab59db9"
+  }
+}

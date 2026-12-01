@@ -1,0 +1,71 @@
+{
+  "name": "witness-budget-stops-suffix",
+  "constants": {
+    "Bug": "none",
+    "Scenario": "rate",
+    "Cap": true,
+    "MaxRetries": 3,
+    "Budget": 6
+  },
+  "spec": "Spec",
+  "invariants": [
+    "WStoppedSuffix"
+  ],
+  "properties": [],
+  "expect": "WStoppedSuffix",
+  "order": [
+    "Advance",
+    "Retry",
+    "Stop"
+  ],
+  "contains": [],
+  "module": "CallerBudget",
+  "matched": true,
+  "exitCode": 12,
+  "traceStates": 16,
+  "traceActions": [
+    "Initial",
+    "Ack",
+    "Advance",
+    "Rate84",
+    "Tick",
+    "Retry",
+    "Rate84",
+    "Tick",
+    "Retry",
+    "Ack",
+    "Advance",
+    "Rate84",
+    "Tick",
+    "Retry",
+    "Rate84",
+    "Stop"
+  ],
+  "orderMatched": true,
+  "generated": 1654,
+  "distinct": 1057,
+  "seconds": 0.71,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/rate-recovery-xa_wwojt",
+    "-XX:+UseParallelGC",
+    "-Xmx384m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/rate-recovery-xa_wwojt/states",
+    "-config",
+    "CallerBudget.cfg",
+    "CallerBudget"
+  ],
+  "modelSha256": "cdac28a34367781c8ae1d031b447292e4e84f1acc24d69c4f8c711fb6e59e18a",
+  "configSha256": "08f697a1730f739a8a8ce49fc21a7e11151dfdcb6540f6c9bb8f006e45732d9f",
+  "logSha256": "c02b6e12affa1d11cb3ccf8796ee805f2d0fcd3c9f2f67bfeb65e3217f85e8b5"
+}

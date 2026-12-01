@@ -1,0 +1,58 @@
+{
+  "name": "mutant-auth",
+  "constants": {
+    "Bug": "eligibility",
+    "Scenario": "auth",
+    "Cap": true,
+    "MaxRetries": 3,
+    "Budget": 6
+  },
+  "spec": "Spec",
+  "invariants": [
+    "AutoContract"
+  ],
+  "properties": [],
+  "expect": "AutoContract",
+  "order": [],
+  "contains": [],
+  "matched": true,
+  "exitCode": 12,
+  "traceStates": 8,
+  "traceActions": [
+    "Initial",
+    "FirstAck",
+    "OriginalSDK",
+    "OtherFailure",
+    "Observe",
+    "WaitReady",
+    "BarrierRead",
+    "AutoRetry"
+  ],
+  "orderMatched": true,
+  "generated": 84,
+  "distinct": 44,
+  "seconds": 0.74,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/rate-recovery-5_22du50",
+    "-XX:+UseParallelGC",
+    "-Xmx384m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/rate-recovery-5_22du50/states",
+    "-config",
+    "RateRecovery.cfg",
+    "RateRecovery"
+  ],
+  "modelSha256": "84f5998932b508a5f0c0027f92e6c2f61918b3540ea9b6af140802954c467081",
+  "configSha256": "042f6337bd5944f135a1649f23eec79a9fe49d344c3346f41d5e01b035bad605",
+  "logSha256": "4db829afaececcc4ade4eae4d7ac74f71c8eefdedbc5b91bab9ccbda14540004"
+}

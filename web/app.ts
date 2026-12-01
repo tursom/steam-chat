@@ -104,7 +104,7 @@ type MeResponse = {
   permissions: Permission[];
   permissionDetails?: Array<{ permission: Permission; effective: boolean; source: string }>;
   steam: SteamStatus;
-  config?: { wsPath?: string; sendOperations?: boolean; textSendOperations?: boolean; textSendRecovery?: boolean; imageOperationUpload?: boolean; imageUploadRecovery?: boolean; imageBatchEpoch?: string };
+  config?: { wsPath?: string; sendOperations?: boolean; textSendOperations?: boolean; textSendRecovery?: boolean; textRateLimitRecovery?: boolean; imageOperationUpload?: boolean; imageUploadRecovery?: boolean; imageBatchEpoch?: string };
 };
 
 type ListEntry = Record<string, unknown> & {
@@ -214,6 +214,7 @@ type AppState = {
   sendOperations: boolean;
   textSendOperations?: boolean;
   textSendRecovery?: boolean;
+  textRateLimitRecovery?: boolean;
   imageOperationUpload: boolean;
   imageUploadRecovery: boolean;
   imageBatchEpoch: string;
@@ -277,6 +278,7 @@ const state: AppState = {
   sendOperations: false,
   textSendOperations: undefined,
   textSendRecovery: undefined,
+  textRateLimitRecovery: undefined,
   imageOperationUpload: false,
   imageUploadRecovery: false,
   imageBatchEpoch: '',
@@ -298,12 +300,17 @@ type OutgoingMessage = { localId: number; context: string; item: MessageItem; st
   textOperation?: TextSendOperation; textOperationOwner?: string; textMetadataKey?: string; textPostStarted?: boolean; textPostRejected?: boolean;
   textRetryRequested?: boolean; textConfirmed?: boolean; textOperationBusy?: boolean; textWaitPaused?: boolean; textOperationMissing?: boolean; textQuery?: Promise<boolean>; textLastQuery?: number;
   textRecovery?: TextRecovery; textMissingAuthority?: object;
+  textRateCaller?: TextRateCaller; textRateAnchors?: Map<string, TextRateAnchor>;
   textBatch?: TextBatch; textBatchIndex?: number; textQueued?: boolean };
 type TextSendOperation = { id: string; kind: 'text'; peerId: string; steamAccountId: string; originalText: string;
   state: 'queued' | 'sending' | 'sent' | 'failed' | 'unknown'; version: number; createdAt: string | number; retryable: boolean;
   item?: MessageItem; error?: string; previousOperationId?: string; replacementId?: string; recovered?: boolean;
-  code?: string; retryAt?: number; retryAfterMs?: number };
-type TextBatch = { entries: OutgoingMessage[]; next: number; running: boolean; paused: boolean; nextSendAt: number; owner: string };
+  code?: string; retryAt?: number; retryAfterMs?: number; serverNow?: number };
+type TextBatch = { entries: OutgoingMessage[]; next: number; running: boolean; paused: boolean; nextSendAt: number; owner: string; ratePolicy?: TextRatePolicy };
+type TextRatePolicy = { readonly deadline: number; retries: number; stopped: boolean };
+type TextRateAnchor = { firstSeenAt: number; relativeAt: number; absoluteAt?: number };
+type TextRateCaller = { readonly policy: TextRatePolicy; readonly id: string; readonly current: () => boolean;
+  readonly versions: Set<number>; waiting: boolean };
 // Memory only: sessionStorage retains operation identities, never this body.
 type TextRecovery = { readonly body: string; readonly id: string; readonly current: () => boolean;
   readonly deadline: number; writes: number; stopped: boolean; recovering: boolean };
@@ -832,7 +839,7 @@ async function api(path: string, options: RequestInit = {}, onUploadProgress?: (
         state.steam.accessAllowed = false;
         stopWebSocket(); updateChatLists(); updateChatAvailability();
       }
-      const cooldown = steamRateLimitMetadata(payload, response.headers?.get('Retry-After'));
+      const cooldown = steamRateLimitMetadata(payload, response.headers?.get('Retry-After'), undefined, path.startsWith('/api/text-send-operations'));
       if (cooldown && account && context === chatContext()) {
         textAccountCooldowns.set(account, Math.max(textAccountCooldowns.get(account) || 0, cooldown.retryAt));
         updateTextCooldownControls();
@@ -1192,9 +1199,10 @@ let authorizationRefresh: Promise<void> | null = null;
 function applyTextCapabilities(config: unknown, authoritative = false): boolean {
   if (!isRecord(config) || Array.isArray(config)) return false;
   const complete = authoritative && typeof config.wsPath === 'string' && /^\/(?!\/)/.test(config.wsPath)
-    && ['textSendOperations', 'textSendRecovery', 'sendOperations'].every(key => config[key] === undefined || typeof config[key] === 'boolean');
+    && ['textSendOperations', 'textSendRecovery', 'textRateLimitRecovery', 'sendOperations'].every(key => config[key] === undefined || typeof config[key] === 'boolean');
   if (complete || typeof config.textSendOperations === 'boolean') state.textSendOperations = config.textSendOperations === true;
   if (complete || typeof config.textSendRecovery === 'boolean') state.textSendRecovery = config.textSendRecovery === true;
+  if (complete || typeof config.textRateLimitRecovery === 'boolean') state.textRateLimitRecovery = config.textRateLimitRecovery === true;
   if (state.textSendRecovery === true) state.textSendOperations = true;
   return complete;
 }
@@ -3792,6 +3800,8 @@ function renderHistory(items: MessageItem[]) {
     row.dataset.outgoingId = String(entry.localId);
     row.dataset.sendState = entry.state;
     row.dataset.state = (entry as ImageOperationEntry).operation?.state || entry.state;
+    const rateWaiting = textRateOwned(entry) && entry.textRateCaller!.waiting;
+    if (rateWaiting) row.dataset.sendState = row.dataset.state = 'sending';
     if (localImage) {
       const content = row.querySelector('.message-content');
       const image = create('img', 'outgoing-image-preview');
@@ -3804,16 +3814,19 @@ function renderHistory(items: MessageItem[]) {
     if (operationEntry.operation || entry.textOperation) row.dataset.operationId = operationEntry.operation?.id || entry.textOperation!.id;
     const status = create('span', 'message-send-state');
     if (operationEntry.operation) status.append(create('span', 'outgoing-status-label', imageOperationLabel(operationEntry.operation, operationEntry.uploadRejection, operationEntry.uploadRecovery)));
-    else status.textContent = entry.state !== 'sent' && entry.textRecovery?.recovering
+    else if (rateWaiting) {
+      status.dataset.textRateStatus = String(entry.localId);
+      status.textContent = textRateLabel(entry);
+    } else status.textContent = entry.state !== 'sent' && entry.textRecovery?.recovering
       ? '连接中断，正在恢复发送并核对结果…'
       : entry.state === 'unknown' && entry.retryText !== undefined ? '结果未确认' : labels[entry.state];
     if (entry.textBatch) {
       status.textContent = `第 ${entry.textBatchIndex! + 1}/${entry.textBatch.entries.length} 段 · ${entry.textQueued
         ? entry.textBatch.paused ? '已暂停，尚未发送' : '等待前段发送' : status.textContent}`;
     }
-    if (entry.state !== 'sent') status.prepend(chatIcon(operationEntry.operation?.state === 'retry_wait' ? 'refresh-cw' : entry.state === 'failed' ? 'circle-alert' : entry.state === 'unknown' ? 'circle-help' : 'clock'));
+    if (entry.state !== 'sent') status.prepend(chatIcon(rateWaiting || operationEntry.operation?.state === 'retry_wait' ? 'refresh-cw' : entry.state === 'failed' ? 'circle-alert' : entry.state === 'unknown' ? 'circle-help' : 'clock'));
     status.setAttribute('role', 'status');
-    if (entry.error && !(entry.state === 'unknown' && entry.retryText !== undefined && /^(?:文字)?发送结果未确认，请先检查聊天记录。?$/.test(entry.error))) {
+    if (entry.error && !rateWaiting && !(entry.state === 'unknown' && entry.retryText !== undefined && /^(?:文字)?发送结果未确认，请先检查聊天记录。?$/.test(entry.error))) {
       status.title = entry.error;
       const reason = entry.error === 'RateLimitExceeded' ? 'Steam 发送频率受限，请稍后再试' : entry.error;
       status.append(create('span', 'outgoing-error', reason));
@@ -3824,7 +3837,7 @@ function renderHistory(items: MessageItem[]) {
     bubble.append(status);
     if (operationEntry.operation || operationEntry.operationCreatingFailed) appendImageOperationActions(bubble as HTMLElement, operationEntry);
     if ((entry.retryText !== undefined || entry.textOperation) && !operationEntry.operation && !operationEntry.operationCreatingFailed) appendTextOutgoingActions(bubble, entry);
-    if (entry.state === 'failed' || entry.state === 'unknown') {
+    if (!textRateOwned(entry) && (entry.state === 'failed' || entry.state === 'unknown')) {
       const dismiss = create('button', 'ghost-btn outgoing-dismiss', '移除此提示');
       dismiss.type = 'button';
       dismiss.title = '仅移除本地发送提示，不删除聊天记录，也不重发消息';
@@ -3833,6 +3846,7 @@ function renderHistory(items: MessageItem[]) {
         dismiss.title = '移除本批次的失败提示及尚未发送的段落，不删除已发送记录，也不重发消息';
       }
       dismiss.addEventListener('click', () => {
+        stopTextRateCaller(entry);
         if (operationEntry.operation) void dismissImageOperation(operationEntry);
         if (entry.textBatch) {
           entry.textBatch.paused = true;
@@ -4957,9 +4971,31 @@ function textMessageTooLong(message: string, limit = state.steam.textMessageLimi
     ? `消息过长（发送长度 ${size}/${limit}，中文、表情和换行会占用更多长度），请缩短或分段发送。` : '';
 }
 
-function steamRateLimitMetadata(payload: unknown, retryAfter?: string | null) {
+function steamRateLimitMetadata(payload: unknown, retryAfter?: string | null, entry?: OutgoingMessage, operationResponse = false) {
   if (!isRecord(payload) || payload.code !== 'steam_rate_limited') return undefined;
   const now = Date.now();
+  // Ledger snapshots are events, not fresh HTTP failures. Absolute deadlines
+  // (even expired ones) win over stored relative durations. Relative-only
+  // views get one anchor per version; GET/WS cannot restart their countdown.
+  const validAbsolute = typeof payload.retryAt === 'number' && Number.isSafeInteger(payload.retryAt) && payload.retryAt >= 0;
+  if (entry || operationResponse && validAbsolute) {
+    const anchors = entry ? entry.textRateAnchors ||= new Map() : new Map<string, TextRateAnchor>();
+    const key = `${payload.id}:${payload.version}`;
+    let anchor = anchors.get(key);
+    if (!anchor) {
+      const relative = typeof payload.retryAfterMs === 'number' && Number.isSafeInteger(payload.retryAfterMs) && payload.retryAfterMs > 0
+        ? Math.min(maxSteamCooldownMs, payload.retryAfterMs) : 30_000;
+      anchor = { firstSeenAt: now, relativeAt: now + relative };
+      anchors.set(key, anchor);
+    }
+    if (validAbsolute) {
+      // Clamp against the first observation too, so identical far-future
+      // snapshots cannot slide the validation bound forward on every refresh.
+      anchor.absoluteAt = Math.max(anchor.absoluteAt ?? 0, Math.min(Number(payload.retryAt), anchor.firstSeenAt + maxSteamCooldownMs));
+    }
+    const retryAt = anchor.absoluteAt ?? anchor.relativeAt;
+    return { code: 'steam_rate_limited' as const, retryAt, retryAfterMs: Math.max(0, retryAt - now) };
+  }
   const durations: number[] = [];
   if (typeof payload.retryAt === 'number' && Number.isFinite(payload.retryAt) && payload.retryAt > now) durations.push(payload.retryAt - now);
   if (typeof payload.retryAfterMs === 'number' && Number.isFinite(payload.retryAfterMs) && payload.retryAfterMs > 0) durations.push(payload.retryAfterMs);
@@ -5006,7 +5042,7 @@ function updateTextOutgoingButton(button: HTMLButtonElement, entry: OutgoingMess
   const seconds = textCooldownSeconds(entry.textSteamAccountId);
   button.textContent = seconds ? `${seconds} 秒后可重试` : resend ? '仍要发送一份' : '重试发送';
   button.title = seconds ? `Steam 账号发送频率受限，${seconds} 秒后可重试` : '';
-  button.disabled = seconds > 0 || !canActOnOutgoingText(entry) || !steamOnline() || !!entry.textCheckBusy || !!entry.textOperationBusy
+  button.disabled = seconds > 0 || textRateOwned(entry) || !canActOnOutgoingText(entry) || !steamOnline() || !!entry.textCheckBusy || !!entry.textOperationBusy
     || !!entry.textBatch && (entry.textBatch.running || textBatchBusy.has(`${entry.context}|${entry.item.id}`))
     || entry.state !== (resend ? 'unknown' : 'failed') || (resend && (entry.replacementLocalId !== undefined || !!entry.textOperation?.replacementId))
     || (!resend && !canRetryTextOperation(entry));
@@ -5020,6 +5056,10 @@ function updateTextCooldownControls() {
   document.querySelectorAll<HTMLButtonElement>('[data-text-send-action]').forEach(button => {
     const entry = outgoingMessages.get(Number(button.dataset.textOutgoingId));
     if (entry) updateTextOutgoingButton(button, entry);
+  });
+  document.querySelectorAll<HTMLElement>('[data-text-rate-status]').forEach(label => {
+    const entry = outgoingMessages.get(Number(label.dataset.textRateStatus));
+    if (entry && textRateOwned(entry)) label.textContent = `${entry.textBatch ? `第 ${entry.textBatchIndex! + 1}/${entry.textBatch.entries.length} 段 · ` : ''}${textRateLabel(entry)}`;
   });
   if (textAccountCooldowns.size) textCooldownTimer = setTimeout(() => {
     textCooldownTimer = null;
@@ -5088,6 +5128,7 @@ function suspendTextBatches() {
     pausedTextBatches.delete(batch);
   }
   for (const entry of outgoingMessages.values()) {
+    stopTextRateCaller(entry);
     const batch = entry.textBatch;
     if (!batch || !owner || batch.owner !== owner) continue;
     batch.paused = true;
@@ -5134,6 +5175,8 @@ async function runTextBatch(batch: TextBatch): Promise<boolean> {
   if (textBatchBusy.has(key)) return false;
   batch.running = true;
   batch.paused = false;
+  // One explicit run owns the entire batch, including all later segments.
+  batch.ratePolicy = { deadline: Date.now() + 180_000, retries: 0, stopped: false };
   textBatchBusy.add(key);
   updateTextCooldownControls();
   try {
@@ -5141,11 +5184,20 @@ async function runTextBatch(batch: TextBatch): Promise<boolean> {
       const entry = batch.entries[batch.next];
       const allowed = () => generation === textContextGeneration && context === chatContext() && peer === state.activeId
         && !batch.paused && !!entry.textQueued && canActOnOutgoingText(entry) && steamOnline()
-        && !textCooldownSeconds(entry.textSteamAccountId);
+        && (state.textRateLimitRecovery !== true || !batch.ratePolicy!.stopped && Date.now() < batch.ratePolicy!.deadline)
+        && (state.textRateLimitRecovery === true || !textCooldownSeconds(entry.textSteamAccountId));
       if (!allowed()) return false;
       const delay = batch.nextSendAt - Date.now();
-      if (delay > 0) await new Promise<void>(resolve => setTimeout(resolve, delay));
-      if (!allowed()) return false;
+      if (state.textRateLimitRecovery === true) {
+        // A late active Ack can arrive before a shared account cooldown ends.
+        // Retain the original batch permission while waiting for both barriers.
+        while (allowed()) {
+          const wait = Math.max(batch.nextSendAt, textAccountCooldowns.get(entry.textSteamAccountId || '') || 0) - Date.now();
+          if (wait <= 0) break;
+          await new Promise<void>(resolve => setTimeout(resolve, Math.min(1000, wait, batch.ratePolicy!.deadline - Date.now())));
+        }
+      } else if (delay > 0) await new Promise<void>(resolve => setTimeout(resolve, delay));
+      if (!allowed() || textCooldownSeconds(entry.textSteamAccountId)) return false;
       entry.textQueued = false;
       entry.item = { ...entry.item, sentAt: new Date().toISOString() };
       refreshOutgoing();
@@ -5159,6 +5211,7 @@ async function runTextBatch(batch: TextBatch): Promise<boolean> {
     }
     return true;
   } finally {
+    batch.ratePolicy.stopped = true;
     batch.running = false;
     if (batch.next < batch.entries.length) batch.paused = true;
     textBatchBusy.delete(key);
@@ -5188,7 +5241,7 @@ function canRetryTextOperation(entry: OutgoingMessage) {
 }
 
 async function retryOutgoingText(entry: OutgoingMessage): Promise<boolean> {
-  if (!canActOnOutgoingText(entry) || !steamOnline() || entry.state !== 'failed' || entry.textCheckBusy || entry.textOperationBusy || !canRetryTextOperation(entry)) return false;
+  if (textRateOwned(entry) || !canActOnOutgoingText(entry) || !steamOnline() || entry.state !== 'failed' || entry.textCheckBusy || entry.textOperationBusy || !canRetryTextOperation(entry)) return false;
   if (entry.textBatch && (entry.textBatch.running || entry.textBatch.entries[entry.textBatch.next] !== entry
     || textBatchBusy.has(`${entry.context}|${entry.item.id}`))) return false;
   const lengthError = textMessageTooLong(entry.retryText!);
@@ -5275,6 +5328,18 @@ async function checkOutgoingText(entry: OutgoingMessage): Promise<void> {
 }
 
 function appendTextOutgoingActions(container: HTMLElement, entry: OutgoingMessage) {
+  if (textRateOwned(entry)) {
+    const stop = create('button', 'ghost-btn outgoing-pause', entry.textBatch ? '暂停后续发送' : '停止自动重试');
+    stop.type = 'button';
+    stop.addEventListener('click', () => {
+      stopTextRateCaller(entry);
+      entry.textWaitPaused = true;
+      if (entry.textBatch) entry.textBatch.paused = true;
+      refreshOutgoing();
+    });
+    container.append(stop);
+    return;
+  }
   if (entry.textQueued && entry.textBatch) {
     const batch = entry.textBatch;
     nextTextBatchEntry(batch);
@@ -5288,16 +5353,17 @@ function appendTextOutgoingActions(container: HTMLElement, entry: OutgoingMessag
       container.append(resume);
     }
     const firstQueued = batch.entries.find(part => part.textQueued && outgoingMessages.has(part.localId));
-    if (firstQueued === entry && batch.running) {
+    if (firstQueued === entry && batch.running && !batch.entries.some(part => textRateOwned(part))) {
       const pause = create('button', 'ghost-btn outgoing-pause', '暂停后续发送');
       pause.type = 'button';
-      pause.addEventListener('click', () => { batch.paused = true; refreshOutgoing(); });
+      pause.addEventListener('click', () => { batch.paused = true; if (batch.ratePolicy) batch.ratePolicy.stopped = true; refreshOutgoing(); });
       container.append(pause);
     } else if (firstQueued === entry && !batch.running) {
       const dismiss = create('button', 'ghost-btn outgoing-dismiss', '移除未发送段落');
       dismiss.type = 'button';
       dismiss.addEventListener('click', () => {
         batch.paused = true;
+        if (batch.ratePolicy) batch.ratePolicy.stopped = true;
         for (const part of batch.entries) if (part.textQueued) outgoingMessages.delete(part.localId);
         refreshOutgoing();
       });
@@ -5393,17 +5459,127 @@ function persistTextOperation(entry: OutgoingMessage, remove = false): boolean {
   } catch { return false; }
 }
 
+function eligibleTextRateFailure(op: TextSendOperation | undefined): boolean {
+  return !!op && op.state === 'failed' && op.retryable === true && !op.recovered
+    && op.code === 'steam_rate_limited' && Number.isSafeInteger(op.version) && op.version > 0;
+}
+
+function stopTextRateCaller(entry: OutgoingMessage) {
+  // Completed prefix rows are read-only observers, no longer active callers
+  // of the shared batch policy. Their stale replies cannot stop a later segment.
+  if (entry.textRateCaller && entry.textOperationBusy) entry.textRateCaller.policy.stopped = true;
+}
+
+function textRateOwned(entry: OutgoingMessage): boolean {
+  return !!entry.textOperationBusy && !!entry.textRateCaller && !entry.textRateCaller.policy.stopped;
+}
+
+function textRateCurrent(entry: OutgoingMessage): boolean {
+  const caller = entry.textRateCaller;
+  if (!caller) return false;
+  if (caller.policy.stopped || !entry.textOperationBusy || state.textRateLimitRecovery !== true || Date.now() >= caller.policy.deadline
+    || entry.textWaitPaused || entry.textBatch?.paused || !caller.current()) {
+    caller.policy.stopped = true;
+    return false;
+  }
+  return true;
+}
+
+function textRateLabel(entry: OutgoingMessage) {
+  return `Steam频率受限，${textCooldownSeconds(entry.textSteamAccountId)}秒后自动重试（已重试 ${entry.textRateCaller!.policy.retries}/3 次）`;
+}
+
+// A single loop retains the original caller and budgets. Never recurse through
+// sendTextOperation: doing so would create a new missing-intent recovery budget.
+async function waitTextRateOperation(entry: OutgoingMessage): Promise<boolean> {
+  const caller = entry.textRateCaller!, policy = caller.policy;
+  while (textRateCurrent(entry)) {
+    if (entry.textOperation?.state === 'sent') return true;
+    if (entry.textOperation?.state === 'unknown') break;
+    if (entry.textOperation?.state === 'failed') {
+      if (!eligibleTextRateFailure(entry.textOperation) || policy.retries >= 3) break;
+      caller.waiting = true;
+      refreshOutgoing();
+      if (textCooldownSeconds(entry.textSteamAccountId)) {
+        await new Promise<void>(resolve => setTimeout(resolve, Math.min(1000, policy.deadline - Date.now())));
+        continue;
+      }
+      // GET projects the server's current shared account cooldown, including
+      // extensions from other work which did not change this operation version.
+      if (!(await queryTextOperation(entry, true, Math.min(10000, policy.deadline - Date.now())))) break;
+      if (!textRateCurrent(entry)) break;
+      if (entry.textOperation?.state !== 'failed') continue;
+      if (!eligibleTextRateFailure(entry.textOperation)) break;
+      if (textCooldownSeconds(entry.textSteamAccountId)) continue;
+      const expectedVersion = entry.textOperation.version;
+      if (caller.versions.has(expectedVersion)) break;
+      // Freeze the CAS body and consume the shared budget before the await.
+      if (!textRateCurrent(entry) || !canActOnOutgoingText(entry) || !canQueryTextOperation(entry)) break;
+      const body = JSON.stringify({ expectedVersion });
+      caller.versions.add(expectedVersion);
+      policy.retries++;
+      caller.waiting = false;
+      const controller = new AbortController(); textOperationRequests.add(controller);
+      const deadline = setTimeout(() => controller.abort(), Math.max(1, Math.min(10000, policy.deadline - Date.now())));
+      try {
+        const response = await api(`/api/text-send-operations/${caller.id}/retry`, { method: 'POST', body, signal: controller.signal });
+        if (!applyTextOperation(entry, response)) stopTextRateCaller(entry);
+      } catch (error) {
+        const conflict = isRecord(error) && error.status === 409;
+        const barrier = isRecord(error) && error.status === 429 && error.code === 'steam_rate_limited';
+        // 503/transport loss may hide an accepted CAS. No later view, even a
+        // newer explicit rate failure, can revive this caller's permission.
+        if (!conflict && !barrier) { stopTextRateCaller(entry); entry.textWaitPaused = true; }
+        if (isRecord(error) && isRecord(error.operation) && !applyTextOperation(entry, error.operation)) {
+          stopTextRateCaller(entry); entry.textWaitPaused = true;
+        }
+        if (barrier) caller.versions.delete(expectedVersion);
+        if (!(await queryTextOperation(entry, true, Math.max(1, Math.min(10000, policy.deadline - Date.now()))))) {
+          stopTextRateCaller(entry); entry.textWaitPaused = true;
+        }
+      } finally { clearTimeout(deadline); textOperationRequests.delete(controller); }
+      continue;
+    }
+    caller.waiting = false;
+    await new Promise<void>(resolve => setTimeout(resolve, Math.min(1000, policy.deadline - Date.now())));
+    if (!textRateCurrent(entry)) break;
+    if (entry.state === 'sent') return true;
+    if (!(await queryTextOperation(entry, true, Math.min(10000, policy.deadline - Date.now())))) break;
+  }
+  stopTextRateCaller(entry);
+  caller.waiting = false;
+  return false;
+}
+
 function applyTextOperation(entry: OutgoingMessage, value: unknown): boolean {
   const previous = entry.textOperation;
+  // A fast worker's WS failure can overtake its older queued HTTP reply. Keep
+  // the newer observation and its caller budget rather than treating ordinary
+  // transport reordering as an ambiguous or newly eligible operation.
+  if (previous && textRateOwned(entry) && textRateCurrent(entry) && isRecord(value)
+    && value.id === previous.id && value.kind === 'text' && value.peerId === previous.peerId
+    && value.steamAccountId === previous.steamAccountId && value.originalText === previous.originalText
+    && Number.isSafeInteger(value.version) && Number(value.version) > 0 && Number(value.version) < previous.version
+    && !value.recovered && value.item === undefined && ['queued', 'sending', 'failed'].includes(String(value.state))) return true;
+  // A linked Ack may have removed the local row while its POST/GET was still
+  // in flight. An older healthy reply cannot revoke that active confirmation.
+  if (previous?.state === 'sent' && entry.state === 'sent' && textRateOwned(entry) && textRateCurrent(entry)
+    && isRecord(value) && value.id === previous.id && value.kind === 'text' && value.peerId === previous.peerId
+    && value.steamAccountId === previous.steamAccountId && value.originalText === previous.originalText
+    && Number.isSafeInteger(value.version) && Number(value.version) > 0
+    && ['queued', 'sending', 'sent', 'failed', 'unknown'].includes(String(value.state))
+    && (!outgoingMessages.has(entry.localId) || value.state !== 'sent')) return true;
   if (!previous || !canQueryTextOperation(entry) || !isRecord(value) || value.id !== previous.id || value.kind !== 'text'
     || value.peerId !== entry.item.id || value.steamAccountId !== entry.textSteamAccountId
-    || !Number.isInteger(value.version) || Number(value.version) < 1 || typeof value.originalText !== 'string'
+    || !Number.isSafeInteger(value.version) || Number(value.version) < 1 || typeof value.originalText !== 'string'
     || entry.retryText !== undefined && value.originalText !== entry.retryText
     || !['queued', 'sending', 'sent', 'failed', 'unknown'].includes(String(value.state))
     || value.recovered === true && value.state !== 'sent' && value.state !== 'unknown'
     || entry.state === 'sent' && value.state !== 'sent'
     || previous.recovered && value.recovered !== true && value.state !== 'sent'
     || Number(value.version) < previous.version && value.recovered !== true && value.state !== 'sent') return false;
+  // An ignored WS receipt is not a failed read or a new operation observation.
+  // HTTP callers still expire their permission if their response is invalid.
   if (value.version === previous.version && value.recovered !== true && value.state !== 'sent' && value.state !== previous.state) return false;
   if (value.item !== undefined && (!isRecord(value.item) || value.item.id !== entry.item.id
     || value.item.echo !== true || value.item.steamAccountId !== entry.textSteamAccountId)) return false;
@@ -5420,10 +5596,15 @@ function applyTextOperation(entry: OutgoingMessage, value: unknown): boolean {
   entry.textPostStarted = true;
   entry.textPostRejected = false;
   entry.textOperationMissing = false;
-  if (entry.textOperationBusy && (value.state === 'unknown' || value.state === 'failed')) entry.textWaitPaused = true;
+  const automaticRate = eligibleTextRateFailure(entry.textOperation) && textRateCurrent(entry);
+  if (entry.textRateCaller) entry.textRateCaller.waiting = automaticRate;
+  if (value.state === 'unknown' || value.state === 'failed' && !automaticRate) {
+    stopTextRateCaller(entry);
+    if (entry.textOperationBusy) entry.textWaitPaused = true;
+  }
   entry.error = typeof value.error === 'string' ? value.error : undefined;
   entry.textCheckReason = undefined;
-  const cooldown = steamRateLimitMetadata(value);
+  const cooldown = steamRateLimitMetadata(value, undefined, entry);
   if (cooldown && entry.textSteamAccountId) {
     textAccountCooldowns.set(entry.textSteamAccountId, Math.max(textAccountCooldowns.get(entry.textSteamAccountId) || 0, cooldown.retryAt));
     updateTextCooldownControls();
@@ -5459,6 +5640,7 @@ async function queryTextOperation(entry: OutgoingMessage, force = false, timeout
       return context === chatContext() && applyTextOperation(entry, view);
     } catch (error) {
       if (context !== chatContext() || !canQueryTextOperation(entry) || entry.state === 'sent') return false;
+      stopTextRateCaller(entry);
       if (entry.textOperationBusy) entry.textWaitPaused = true;
       entry.state = 'unknown';
       const missingAuthority = isRecord(error) && error.status === 410 && error.code === 'text_operation_missing' && error.safeToSubmit === true;
@@ -5574,12 +5756,23 @@ async function sendTextOperation(entry: OutgoingMessage): Promise<boolean> {
   const until = Date.now() + 30000;
   const retry = entry.textRetryRequested === true;
   entry.textRetryRequested = false;
-  entry.textWaitPaused = false;
+  if (retry) entry.textWaitPaused = false; // An explicit manual retry starts a new invocation.
   entry.textOperationBusy = true;
   startTextOperationPolling();
   try {
     const op = entry.textOperation!;
     const post = !entry.textPostStarted || retry && op.version === 0 && entry.textPostRejected;
+    if (state.textRateLimitRecovery === true && (post || retry) && !entry.textWaitPaused) {
+      const policy = entry.textBatch?.ratePolicy || { deadline: Date.now() + 180_000, retries: 0, stopped: false };
+      const id = op.id;
+      entry.textRateCaller = { policy, id, versions: new Set(), waiting: false,
+        current: () => current() && entry.item.id === peer && entry.textOperation?.id === id
+          && entry.textOperation.originalText === raw && entry.textOperation.peerId === peer
+          && entry.textOperation.steamAccountId === account && steamOnline() && steamAccessAllowed()
+          && grantAtLeast(requiresFullText(raw!) ? 'full' : 'chat')
+          && (outgoingMessages.get(entry.localId) === entry
+            || entry.state === 'sent' && !!entry.eventId && !outgoingMessages.has(entry.localId)) };
+    }
     const originalBody = JSON.stringify({ operationId: op.id, id: entry.item.id, msg: raw, steamAccountId: account,
       ...(op.previousOperationId ? { previousOperationId: op.previousOperationId } : {}) });
     const recovery: TextRecovery | undefined = state.textSendRecovery === true && post
@@ -5600,11 +5793,17 @@ async function sendTextOperation(entry: OutgoingMessage): Promise<boolean> {
         if (!current() || !canActOnOutgoingText(entry) || entry.textBatch?.paused || Date.now() >= until) return false;
         const response = await api(post ? '/api/text-send-operations' : `/api/text-send-operations/${op.id}/retry`, {
           method: 'POST', body: post ? originalBody : JSON.stringify({ expectedVersion: op.version }), signal: controller.signal });
-        if (context === chatContext()) applyTextOperation(entry, response);
+        if (context === chatContext() && !applyTextOperation(entry, response)) stopTextRateCaller(entry);
       } catch (error) {
         if (!current()) return false;
-        if (isRecord(error) && isRecord(error.operation)) applyTextOperation(entry, error.operation);
-        if (entry.state === 'sent') return current() && !entry.textWaitPaused;
+        const explicitRate = isRecord(error) && error.status === 429 && error.code === 'steam_rate_limited'
+          && isRecord(error.operation) && eligibleTextRateFailure(error.operation as TextSendOperation);
+        if (entry.textRateCaller && !explicitRate) { stopTextRateCaller(entry); entry.textWaitPaused = true; }
+        if (isRecord(error) && isRecord(error.operation) && !applyTextOperation(entry, error.operation)) {
+          stopTextRateCaller(entry); entry.textWaitPaused = true;
+        }
+        if (entry.state === 'sent') return entry.textRateCaller ? textRateCurrent(entry) : current() && !entry.textWaitPaused;
+        if (explicitRate && textRateCurrent(entry)) return await waitTextRateOperation(entry);
         const related = isRecord(error) ? error.replacementId ?? (isRecord(error.operation) ? error.operation.replacementId : undefined) : undefined;
         const replacementId = typeof related === 'string' && /^[a-f0-9]{32}$/.test(related) ? related : undefined;
         if (replacementId && op.previousOperationId) {
@@ -5630,6 +5829,7 @@ async function sendTextOperation(entry: OutgoingMessage): Promise<boolean> {
         if (!(await queryTextOperation(entry, true, until - Date.now()))) return false;
       } finally { clearTimeout(deadline); textOperationRequests.delete(controller); }
     }
+    if (entry.textRateCaller) return await waitTextRateOperation(entry);
     if (recovery && entry.state !== 'sent' && entry.state !== 'failed' && entry.textOperation?.state !== 'unknown') {
       await recoverTextOperation(entry, recovery);
       return entry.textOperation?.state === 'sent' && current() && !entry.textWaitPaused;
@@ -5647,6 +5847,7 @@ async function sendTextOperation(entry: OutgoingMessage): Promise<boolean> {
     }
     return false;
   } finally {
+    if (entry.textRateCaller && !entry.textBatch) stopTextRateCaller(entry);
     entry.textOperationBusy = false;
     if (entry.state === 'sending') {
       entry.state = 'unknown';

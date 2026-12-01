@@ -128,6 +128,7 @@ test('capability is advertised before login and legacy text entry remains compat
   const config = await configResponse.json();
   assert.equal(config.textSendOperations, true);
   assert.equal(config.textSendRecovery, true);
+  assert.equal(config.textRateLimitRecovery, true);
   assert.deepEqual((await (await f.request('/api/auth/me', undefined, '')).json()).config, config);
   const legacy = await f.request('/message', { id: peer, msg: 'legacy body', steamAccountId: account });
   assert.equal(legacy.status, 200); assert.equal((await legacy.json()).item.message, 'legacy body');

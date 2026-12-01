@@ -1,0 +1,59 @@
+{
+  "name": "mutant-unknown",
+  "constants": {
+    "Bug": "unknown-retry",
+    "Scenario": "unknown",
+    "Cap": true,
+    "MaxRetries": 3,
+    "Budget": 6
+  },
+  "spec": "Spec",
+  "invariants": [
+    "AutoContract"
+  ],
+  "properties": [],
+  "expect": "AutoContract",
+  "order": [],
+  "contains": [],
+  "finalContains": [],
+  "matched": true,
+  "exitCode": 12,
+  "traceStates": 6,
+  "traceActions": [
+    "Initial",
+    "FirstAck",
+    "OriginalSDK",
+    "OtherFailure",
+    "Observe",
+    "AutoRetry"
+  ],
+  "orderMatched": true,
+  "generated": 30,
+  "distinct": 21,
+  "seconds": 0.72,
+  "jvmTempDirectory": "/tmp/rate-recovery-wpz49gi2",
+  "tempRemoved": true,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/rate-recovery-wpz49gi2",
+    "-XX:+UseParallelGC",
+    "-Xmx384m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/rate-recovery-wpz49gi2/states",
+    "-config",
+    "RateRecovery.cfg",
+    "RateRecovery"
+  ],
+  "modelSha256": "bd54e947cc64d3344fce25eeffaefa22835d6587286111c40cbc139a4e3e14a2",
+  "configSha256": "ff28ab4eadc6918ea22c54b3b18fbaf7ead935553f8defd6edcb22fb71f7532e",
+  "logSha256": "58b6801f3dbd3865dad5e5cd5814a861cf4ae3f83627f84a3272e85f5358bfe2"
+}

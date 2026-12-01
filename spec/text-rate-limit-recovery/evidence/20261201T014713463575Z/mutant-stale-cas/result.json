@@ -1,0 +1,80 @@
+{
+  "name": "mutant-stale-cas",
+  "constants": {
+    "Bug": "stale-cas",
+    "Scenario": "stale-race",
+    "Cap": true,
+    "MaxRetries": 3,
+    "Budget": 6
+  },
+  "spec": "Spec",
+  "invariants": [
+    "RequestEnvelope"
+  ],
+  "properties": [],
+  "expect": "RequestEnvelope",
+  "order": [
+    "AutoRetry",
+    "ContenderCAS",
+    "NewAccountRate",
+    "SDKRejected",
+    "Observe",
+    "ServerCAS"
+  ],
+  "contains": [],
+  "finalContains": [
+    "requestEnvelope\\s*\\|-> 2",
+    "version\\s*\\|-> 4",
+    "staleAccepted\\s*\\|-> TRUE",
+    "requestVersion\\s*\\|-> 2"
+  ],
+  "matched": true,
+  "exitCode": 12,
+  "traceStates": 15,
+  "traceActions": [
+    "Initial",
+    "FirstAck",
+    "OriginalSDK",
+    "Rate84",
+    "Observe",
+    "Tick",
+    "WaitReady",
+    "BarrierRead",
+    "AutoRetry",
+    "ContenderCAS",
+    "NewAccountRate",
+    "SDKRejected",
+    "Observe",
+    "Tick",
+    "ServerCAS"
+  ],
+  "orderMatched": true,
+  "generated": 847,
+  "distinct": 449,
+  "seconds": 0.82,
+  "jvmTempDirectory": "/tmp/rate-recovery-zny0u7sc",
+  "tempRemoved": true,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/rate-recovery-zny0u7sc",
+    "-XX:+UseParallelGC",
+    "-Xmx384m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/rate-recovery-zny0u7sc/states",
+    "-config",
+    "RateRecovery.cfg",
+    "RateRecovery"
+  ],
+  "modelSha256": "bd54e947cc64d3344fce25eeffaefa22835d6587286111c40cbc139a4e3e14a2",
+  "configSha256": "ac5c11d811634b5c2647205bf971540168a638695446a8a0982eead9e475f3fd",
+  "logSha256": "e2b9b35ebb49274e36a7afb702ecbbad35e68733c0d13b41d007738a971a6d47"
+}

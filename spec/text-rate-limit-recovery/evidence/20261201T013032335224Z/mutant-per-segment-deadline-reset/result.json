@@ -1,0 +1,58 @@
+{
+  "name": "mutant-per-segment-deadline-reset",
+  "constants": {
+    "Bug": "deadline-reset",
+    "Scenario": "rate",
+    "Cap": true,
+    "MaxRetries": 3,
+    "Budget": 6
+  },
+  "spec": "Spec",
+  "invariants": [
+    "OriginalDeadline"
+  ],
+  "properties": [],
+  "expect": "OriginalDeadline",
+  "order": [
+    "Tick",
+    "Advance"
+  ],
+  "contains": [],
+  "module": "CallerBudget",
+  "matched": true,
+  "exitCode": 12,
+  "traceStates": 4,
+  "traceActions": [
+    "Initial",
+    "Ack",
+    "Tick",
+    "Advance"
+  ],
+  "orderMatched": true,
+  "generated": 11,
+  "distinct": 10,
+  "seconds": 0.65,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/rate-recovery-if9vmm_t",
+    "-XX:+UseParallelGC",
+    "-Xmx384m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/rate-recovery-if9vmm_t/states",
+    "-config",
+    "CallerBudget.cfg",
+    "CallerBudget"
+  ],
+  "modelSha256": "cdac28a34367781c8ae1d031b447292e4e84f1acc24d69c4f8c711fb6e59e18a",
+  "configSha256": "17939b9d9968a685e10746dd5a4da46c3553e12532b951dff759d60ebc5dcac2",
+  "logSha256": "28a2de3ae174f204e066563ae747be78f4dd2c11503c530cc41b9d89fbcb3429"
+}

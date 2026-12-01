@@ -1,0 +1,585 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Running breadth-first search Model-Checking with fp 0 and seed 1 with 1 worker on 12 cores with 368MB heap and 64MB offheap memory [pid: 909387] (Linux 7.0.14-4-pve amd64, Arch Linux 21.0.13.1 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file /tmp/rate-recovery-0l3lzquo/RateRecovery.tla
+Parsing file /tmp/rate-recovery-0l3lzquo/Naturals.tla
+Parsing file /tmp/rate-recovery-0l3lzquo/Sequences.tla
+Parsing file /tmp/rate-recovery-0l3lzquo/FiniteSets.tla
+Parsing file /tmp/rate-recovery-0l3lzquo/TLC.tla
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module RateRecovery
+Starting... (2026-12-01 09:47:32)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-01 09:47:32.
+Error: Invariant AutoContract is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ a = [ badAuto |-> FALSE,
+  badSDK |-> FALSE,
+  badContinue |-> FALSE,
+  badCooldown |-> FALSE,
+  badIdentity |-> FALSE,
+  badBudget |-> FALSE,
+  conflict |-> FALSE,
+  contender |-> FALSE,
+  extended |-> FALSE,
+  waitExtension |-> FALSE,
+  sdkExtension |-> FALSE,
+  busy |-> FALSE,
+  released |-> FALSE,
+  repeated |-> FALSE,
+  late |-> FALSE,
+  ambiguous |-> FALSE,
+  background |-> FALSE,
+  blocked |-> FALSE,
+  future |-> FALSE,
+  ackAfterAmbiguous |-> FALSE,
+  badRetryBarrier |-> FALSE,
+  rateAfterAmbiguous |-> FALSE,
+  badEnvelope |-> FALSE,
+  staleAccepted |-> FALSE,
+  rejectedCalls |-> 0,
+  mixedStopped |-> FALSE,
+  laterFailed |-> FALSE,
+  observedLaterFailed |-> FALSE,
+  stopRetries |-> 0,
+  stopClaims |->
+      ( 0 :> 0 @@
+        1 :> 0 @@
+        2 :> 0 @@
+        3 :> 0 @@
+        4 :> 0 @@
+        5 :> 0 @@
+        6 :> 0 @@
+        7 :> 0 @@
+        8 :> 0 @@
+        9 :> 0 @@
+        10 :> 0 @@
+        11 :> 0 @@
+        12 :> 0 ) ]
+/\ c = [ version |-> 0,
+  notSent |-> FALSE,
+  retryable |-> FALSE,
+  recovered |-> FALSE,
+  code |-> "none",
+  phase |-> "first",
+  active |-> TRUE,
+  reason |-> "none",
+  now |-> 0,
+  until |-> 0,
+  seenEvent |-> 0,
+  retries |-> 0,
+  view |-> "none",
+  requestVersion |-> 0,
+  requestEnvelope |-> 0,
+  used |-> {},
+  binding |-> <<"owner", "session", "account", "peer", "raw", "operation-2">>,
+  uiSent |-> FALSE,
+  confirmed |-> FALSE,
+  suffix |-> FALSE,
+  images |-> FALSE,
+  prefixAck |-> FALSE,
+  prefixCalls |-> 1 ]
+/\ s = [ state |-> "none",
+  version |-> 1,
+  notSent |-> FALSE,
+  retryable |-> FALSE,
+  recovered |-> FALSE,
+  code |-> "none",
+  calls |-> 0,
+  ack |-> FALSE,
+  rateEvents |-> 0,
+  eventAt |-> 0,
+  accountUntil |-> 0,
+  claims |->
+      ( 0 :> 0 @@
+        1 :> 0 @@
+        2 :> 0 @@
+        3 :> 0 @@
+        4 :> 0 @@
+        5 :> 0 @@
+        6 :> 0 @@
+        7 :> 0 @@
+        8 :> 0 @@
+        9 :> 0 @@
+        10 :> 0 @@
+        11 :> 0 @@
+        12 :> 0 ),
+  running |-> FALSE ]
+
+State 2: <FirstAck line 52, col 3 to line 54, col 22 of module RateRecovery>
+/\ a = [ badAuto |-> FALSE,
+  badSDK |-> FALSE,
+  badContinue |-> FALSE,
+  badCooldown |-> FALSE,
+  badIdentity |-> FALSE,
+  badBudget |-> FALSE,
+  conflict |-> FALSE,
+  contender |-> FALSE,
+  extended |-> FALSE,
+  waitExtension |-> FALSE,
+  sdkExtension |-> FALSE,
+  busy |-> FALSE,
+  released |-> FALSE,
+  repeated |-> FALSE,
+  late |-> FALSE,
+  ambiguous |-> FALSE,
+  background |-> FALSE,
+  blocked |-> FALSE,
+  future |-> FALSE,
+  ackAfterAmbiguous |-> FALSE,
+  badRetryBarrier |-> FALSE,
+  rateAfterAmbiguous |-> FALSE,
+  badEnvelope |-> FALSE,
+  staleAccepted |-> FALSE,
+  rejectedCalls |-> 0,
+  mixedStopped |-> FALSE,
+  laterFailed |-> FALSE,
+  observedLaterFailed |-> FALSE,
+  stopRetries |-> 0,
+  stopClaims |->
+      ( 0 :> 0 @@
+        1 :> 0 @@
+        2 :> 0 @@
+        3 :> 0 @@
+        4 :> 0 @@
+        5 :> 0 @@
+        6 :> 0 @@
+        7 :> 0 @@
+        8 :> 0 @@
+        9 :> 0 @@
+        10 :> 0 @@
+        11 :> 0 @@
+        12 :> 0 ) ]
+/\ c = [ version |-> 0,
+  notSent |-> FALSE,
+  retryable |-> FALSE,
+  recovered |-> FALSE,
+  code |-> "none",
+  phase |-> "original",
+  active |-> TRUE,
+  reason |-> "none",
+  now |-> 0,
+  until |-> 0,
+  seenEvent |-> 0,
+  retries |-> 0,
+  view |-> "none",
+  requestVersion |-> 0,
+  requestEnvelope |-> 0,
+  used |-> {},
+  binding |-> <<"owner", "session", "account", "peer", "raw", "operation-2">>,
+  uiSent |-> FALSE,
+  confirmed |-> FALSE,
+  suffix |-> FALSE,
+  images |-> FALSE,
+  prefixAck |-> TRUE,
+  prefixCalls |-> 1 ]
+/\ s = [ state |-> "none",
+  version |-> 1,
+  notSent |-> FALSE,
+  retryable |-> FALSE,
+  recovered |-> FALSE,
+  code |-> "none",
+  calls |-> 0,
+  ack |-> FALSE,
+  rateEvents |-> 0,
+  eventAt |-> 0,
+  accountUntil |-> 0,
+  claims |->
+      ( 0 :> 0 @@
+        1 :> 0 @@
+        2 :> 0 @@
+        3 :> 0 @@
+        4 :> 0 @@
+        5 :> 0 @@
+        6 :> 0 @@
+        7 :> 0 @@
+        8 :> 0 @@
+        9 :> 0 @@
+        10 :> 0 @@
+        11 :> 0 @@
+        12 :> 0 ),
+  running |-> FALSE ]
+
+State 3: <OriginalSDK line 56, col 3 to line 59, col 16 of module RateRecovery>
+/\ a = [ badAuto |-> FALSE,
+  badSDK |-> FALSE,
+  badContinue |-> FALSE,
+  badCooldown |-> FALSE,
+  badIdentity |-> FALSE,
+  badBudget |-> FALSE,
+  conflict |-> FALSE,
+  contender |-> FALSE,
+  extended |-> FALSE,
+  waitExtension |-> FALSE,
+  sdkExtension |-> FALSE,
+  busy |-> FALSE,
+  released |-> FALSE,
+  repeated |-> FALSE,
+  late |-> FALSE,
+  ambiguous |-> FALSE,
+  background |-> FALSE,
+  blocked |-> FALSE,
+  future |-> FALSE,
+  ackAfterAmbiguous |-> FALSE,
+  badRetryBarrier |-> FALSE,
+  rateAfterAmbiguous |-> FALSE,
+  badEnvelope |-> FALSE,
+  staleAccepted |-> FALSE,
+  rejectedCalls |-> 0,
+  mixedStopped |-> FALSE,
+  laterFailed |-> FALSE,
+  observedLaterFailed |-> FALSE,
+  stopRetries |-> 0,
+  stopClaims |->
+      ( 0 :> 0 @@
+        1 :> 0 @@
+        2 :> 0 @@
+        3 :> 0 @@
+        4 :> 0 @@
+        5 :> 0 @@
+        6 :> 0 @@
+        7 :> 0 @@
+        8 :> 0 @@
+        9 :> 0 @@
+        10 :> 0 @@
+        11 :> 0 @@
+        12 :> 0 ) ]
+/\ c = [ version |-> 0,
+  notSent |-> FALSE,
+  retryable |-> FALSE,
+  recovered |-> FALSE,
+  code |-> "none",
+  phase |-> "observe",
+  active |-> TRUE,
+  reason |-> "none",
+  now |-> 0,
+  until |-> 0,
+  seenEvent |-> 0,
+  retries |-> 0,
+  view |-> "none",
+  requestVersion |-> 0,
+  requestEnvelope |-> 0,
+  used |-> {},
+  binding |-> <<"owner", "session", "account", "peer", "raw", "operation-2">>,
+  uiSent |-> FALSE,
+  confirmed |-> FALSE,
+  suffix |-> FALSE,
+  images |-> FALSE,
+  prefixAck |-> TRUE,
+  prefixCalls |-> 1 ]
+/\ s = [ state |-> "sending",
+  version |-> 1,
+  notSent |-> FALSE,
+  retryable |-> FALSE,
+  recovered |-> FALSE,
+  code |-> "none",
+  calls |-> 1,
+  ack |-> FALSE,
+  rateEvents |-> 0,
+  eventAt |-> 0,
+  accountUntil |-> 0,
+  claims |->
+      ( 0 :> 0 @@
+        1 :> 0 @@
+        2 :> 0 @@
+        3 :> 0 @@
+        4 :> 0 @@
+        5 :> 0 @@
+        6 :> 0 @@
+        7 :> 0 @@
+        8 :> 0 @@
+        9 :> 0 @@
+        10 :> 0 @@
+        11 :> 0 @@
+        12 :> 0 ),
+  running |-> TRUE ]
+
+State 4: <OtherFailure line 73, col 3 to line 80, col 22 of module RateRecovery>
+/\ a = [ badAuto |-> FALSE,
+  badSDK |-> FALSE,
+  badContinue |-> FALSE,
+  badCooldown |-> FALSE,
+  badIdentity |-> FALSE,
+  badBudget |-> FALSE,
+  conflict |-> FALSE,
+  contender |-> FALSE,
+  extended |-> FALSE,
+  waitExtension |-> FALSE,
+  sdkExtension |-> FALSE,
+  busy |-> FALSE,
+  released |-> FALSE,
+  repeated |-> FALSE,
+  late |-> FALSE,
+  ambiguous |-> FALSE,
+  background |-> FALSE,
+  blocked |-> FALSE,
+  future |-> FALSE,
+  ackAfterAmbiguous |-> FALSE,
+  badRetryBarrier |-> FALSE,
+  rateAfterAmbiguous |-> FALSE,
+  badEnvelope |-> FALSE,
+  staleAccepted |-> FALSE,
+  rejectedCalls |-> 0,
+  mixedStopped |-> FALSE,
+  laterFailed |-> FALSE,
+  observedLaterFailed |-> FALSE,
+  stopRetries |-> 0,
+  stopClaims |->
+      ( 0 :> 0 @@
+        1 :> 0 @@
+        2 :> 0 @@
+        3 :> 0 @@
+        4 :> 0 @@
+        5 :> 0 @@
+        6 :> 0 @@
+        7 :> 0 @@
+        8 :> 0 @@
+        9 :> 0 @@
+        10 :> 0 @@
+        11 :> 0 @@
+        12 :> 0 ) ]
+/\ c = [ version |-> 0,
+  notSent |-> FALSE,
+  retryable |-> FALSE,
+  recovered |-> FALSE,
+  code |-> "none",
+  phase |-> "observe",
+  active |-> TRUE,
+  reason |-> "none",
+  now |-> 0,
+  until |-> 0,
+  seenEvent |-> 0,
+  retries |-> 0,
+  view |-> "none",
+  requestVersion |-> 0,
+  requestEnvelope |-> 0,
+  used |-> {},
+  binding |-> <<"owner", "session", "account", "peer", "raw", "operation-2">>,
+  uiSent |-> FALSE,
+  confirmed |-> FALSE,
+  suffix |-> FALSE,
+  images |-> FALSE,
+  prefixAck |-> TRUE,
+  prefixCalls |-> 1 ]
+/\ s = [ state |-> "unknown",
+  version |-> 2,
+  notSent |-> FALSE,
+  retryable |-> FALSE,
+  recovered |-> FALSE,
+  code |-> "transport",
+  calls |-> 1,
+  ack |-> FALSE,
+  rateEvents |-> 0,
+  eventAt |-> 0,
+  accountUntil |-> 0,
+  claims |->
+      ( 0 :> 0 @@
+        1 :> 0 @@
+        2 :> 0 @@
+        3 :> 0 @@
+        4 :> 0 @@
+        5 :> 0 @@
+        6 :> 0 @@
+        7 :> 0 @@
+        8 :> 0 @@
+        9 :> 0 @@
+        10 :> 0 @@
+        11 :> 0 @@
+        12 :> 0 ),
+  running |-> FALSE ]
+
+State 5: <Observe line 99, col 3 to line 130, col 16 of module RateRecovery>
+/\ a = [ badAuto |-> FALSE,
+  badSDK |-> FALSE,
+  badContinue |-> FALSE,
+  badCooldown |-> FALSE,
+  badIdentity |-> FALSE,
+  badBudget |-> FALSE,
+  conflict |-> FALSE,
+  contender |-> FALSE,
+  extended |-> FALSE,
+  waitExtension |-> FALSE,
+  sdkExtension |-> FALSE,
+  busy |-> FALSE,
+  released |-> FALSE,
+  repeated |-> FALSE,
+  late |-> FALSE,
+  ambiguous |-> FALSE,
+  background |-> FALSE,
+  blocked |-> FALSE,
+  future |-> FALSE,
+  ackAfterAmbiguous |-> FALSE,
+  badRetryBarrier |-> FALSE,
+  rateAfterAmbiguous |-> FALSE,
+  badEnvelope |-> FALSE,
+  staleAccepted |-> FALSE,
+  rejectedCalls |-> 0,
+  mixedStopped |-> FALSE,
+  laterFailed |-> FALSE,
+  observedLaterFailed |-> FALSE,
+  stopRetries |-> 0,
+  stopClaims |->
+      ( 0 :> 0 @@
+        1 :> 0 @@
+        2 :> 0 @@
+        3 :> 0 @@
+        4 :> 0 @@
+        5 :> 0 @@
+        6 :> 0 @@
+        7 :> 0 @@
+        8 :> 0 @@
+        9 :> 0 @@
+        10 :> 0 @@
+        11 :> 0 @@
+        12 :> 0 ) ]
+/\ c = [ version |-> 2,
+  notSent |-> FALSE,
+  retryable |-> FALSE,
+  recovered |-> FALSE,
+  code |-> "transport",
+  phase |-> "wait",
+  active |-> TRUE,
+  reason |-> "none",
+  now |-> 0,
+  until |-> 0,
+  seenEvent |-> 0,
+  retries |-> 0,
+  view |-> "unknown",
+  requestVersion |-> 0,
+  requestEnvelope |-> 0,
+  used |-> {},
+  binding |-> <<"owner", "session", "account", "peer", "raw", "operation-2">>,
+  uiSent |-> FALSE,
+  confirmed |-> FALSE,
+  suffix |-> FALSE,
+  images |-> FALSE,
+  prefixAck |-> TRUE,
+  prefixCalls |-> 1 ]
+/\ s = [ state |-> "unknown",
+  version |-> 2,
+  notSent |-> FALSE,
+  retryable |-> FALSE,
+  recovered |-> FALSE,
+  code |-> "transport",
+  calls |-> 1,
+  ack |-> FALSE,
+  rateEvents |-> 0,
+  eventAt |-> 0,
+  accountUntil |-> 0,
+  claims |->
+      ( 0 :> 0 @@
+        1 :> 0 @@
+        2 :> 0 @@
+        3 :> 0 @@
+        4 :> 0 @@
+        5 :> 0 @@
+        6 :> 0 @@
+        7 :> 0 @@
+        8 :> 0 @@
+        9 :> 0 @@
+        10 :> 0 @@
+        11 :> 0 @@
+        12 :> 0 ),
+  running |-> FALSE ]
+
+State 6: <AutoRetry line 165, col 3 to line 176, col 16 of module RateRecovery>
+/\ a = [ badAuto |-> TRUE,
+  badSDK |-> FALSE,
+  badContinue |-> FALSE,
+  badCooldown |-> FALSE,
+  badIdentity |-> FALSE,
+  badBudget |-> FALSE,
+  conflict |-> FALSE,
+  contender |-> FALSE,
+  extended |-> FALSE,
+  waitExtension |-> FALSE,
+  sdkExtension |-> FALSE,
+  busy |-> FALSE,
+  released |-> FALSE,
+  repeated |-> FALSE,
+  late |-> FALSE,
+  ambiguous |-> FALSE,
+  background |-> FALSE,
+  blocked |-> FALSE,
+  future |-> FALSE,
+  ackAfterAmbiguous |-> FALSE,
+  badRetryBarrier |-> FALSE,
+  rateAfterAmbiguous |-> FALSE,
+  badEnvelope |-> FALSE,
+  staleAccepted |-> FALSE,
+  rejectedCalls |-> 0,
+  mixedStopped |-> FALSE,
+  laterFailed |-> FALSE,
+  observedLaterFailed |-> FALSE,
+  stopRetries |-> 0,
+  stopClaims |->
+      ( 0 :> 0 @@
+        1 :> 0 @@
+        2 :> 0 @@
+        3 :> 0 @@
+        4 :> 0 @@
+        5 :> 0 @@
+        6 :> 0 @@
+        7 :> 0 @@
+        8 :> 0 @@
+        9 :> 0 @@
+        10 :> 0 @@
+        11 :> 0 @@
+        12 :> 0 ) ]
+/\ c = [ version |-> 2,
+  notSent |-> FALSE,
+  retryable |-> FALSE,
+  recovered |-> FALSE,
+  code |-> "transport",
+  phase |-> "pending",
+  active |-> TRUE,
+  reason |-> "none",
+  now |-> 0,
+  until |-> 0,
+  seenEvent |-> 0,
+  retries |-> 1,
+  view |-> "unknown",
+  requestVersion |-> 2,
+  requestEnvelope |-> 2,
+  used |-> {2},
+  binding |-> <<"owner", "session", "account", "peer", "raw", "operation-2">>,
+  uiSent |-> FALSE,
+  confirmed |-> FALSE,
+  suffix |-> FALSE,
+  images |-> FALSE,
+  prefixAck |-> TRUE,
+  prefixCalls |-> 1 ]
+/\ s = [ state |-> "unknown",
+  version |-> 2,
+  notSent |-> FALSE,
+  retryable |-> FALSE,
+  recovered |-> FALSE,
+  code |-> "transport",
+  calls |-> 1,
+  ack |-> FALSE,
+  rateEvents |-> 0,
+  eventAt |-> 0,
+  accountUntil |-> 0,
+  claims |->
+      ( 0 :> 0 @@
+        1 :> 0 @@
+        2 :> 0 @@
+        3 :> 0 @@
+        4 :> 0 @@
+        5 :> 0 @@
+        6 :> 0 @@
+        7 :> 0 @@
+        8 :> 0 @@
+        9 :> 0 @@
+        10 :> 0 @@
+        11 :> 0 @@
+        12 :> 0 ),
+  running |-> FALSE ]
+
+30 states generated, 21 distinct states found, 8 states left on queue.
+The depth of the complete state graph search is 6.
+The average outdegree of the complete state graph is 2 (minimum is 1, the maximum 3 and the 95th percentile is 3).
+Finished in 00s at (2026-12-01 09:47:32)

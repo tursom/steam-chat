@@ -7,7 +7,7 @@ export type TextSendOperationView = {
   id: string; kind: 'text'; peerId: string; steamAccountId: string; originalText: string;
   state: 'queued' | 'sending' | 'sent' | 'failed' | 'unknown'; version: number; createdAt: number; retryable: boolean;
   item?: HistoryItem; error?: string; previousOperationId?: string; replacementId?: string; recovered?: boolean;
-  code?: string; retryAt?: number; retryAfterMs?: number;
+  code?: string; retryAt?: number; retryAfterMs?: number; serverNow?: number;
 };
 export type TextSendOperationOptions = {
   store: TextSendStore;
@@ -15,6 +15,7 @@ export type TextSendOperationOptions = {
     confirmed: (item: HistoryItem) => void }) => Promise<HistoryItem>;
   onChange?: (owner: SendOwner, view: TextSendOperationView) => void;
   onError?: (error: unknown, operationId: string) => void;
+  cooldownUntil?: (account: string) => number;
   tickMs?: number; windowMs?: number; resultMs?: number; maxTasks?: number; maxUserTasks?: number;
 };
 type Operation = {
@@ -44,7 +45,26 @@ export class TextSendOperations {
     try { this.options.onError?.(error, id); } catch { /* Diagnostics cannot alter send evidence. */ }
   }
   private view(op: Operation): TextSendOperationView {
-    return { ...op.view, ...(op.view.item ? { item: { ...op.view.item } } : {}) };
+    const result = { ...op.view, ...(op.view.item ? { item: { ...op.view.item } } : {}) };
+    if (result.state === 'failed' && result.code === 'steam_rate_limited') {
+      const shared = this.options.cooldownUntil?.(op.owner.account) ?? 0;
+      if (!Number.isSafeInteger(shared) || shared < 0) throw fault('Invalid shared text cooldown', 503);
+      result.retryAt = Math.max(result.retryAt ?? 0, shared);
+      result.serverNow = Date.now();
+      // This is a projection, not a new rate event or a new CAS version. Old
+      // relative delays must not restart the cooldown on every GET/WS receipt.
+      result.retryAfterMs = Math.max(0, result.retryAt - result.serverNow);
+    }
+    return result;
+  }
+  private checkRetryCooldown(op: Operation) {
+    const current = this.view(op);
+    if ((current.retryAt ?? 0) <= Date.now()) return;
+    if (current.code === 'steam_rate_limited') throw Object.assign(fault('Steam 发送频率受限，请等待冷却结束。', 429), {
+      code: current.code, uncertain: false, retryAt: current.retryAt,
+      retryAfterMs: current.retryAfterMs, serverNow: current.serverNow
+    });
+    throw fault('Text send rate limit has not expired', 429);
   }
   private publish(op: Operation, changed = true) {
     if (changed) op.view.version++;
@@ -140,8 +160,11 @@ export class TextSendOperations {
     if (!op || current.version !== expectedVersion || current.state !== 'failed' || !current.retryable || !op.notSent || op.running) {
       throw fault('Text send retry version/state conflict');
     }
-    if ((current.retryAt ?? 0) > Date.now()) throw fault('Text send rate limit has not expired', 429);
+    this.checkRetryCooldown(op);
     this.capacity(owner, false); authorize();
+    // Authorization may run application code. Re-read the account deadline at
+    // the synchronous claim barrier; the SDK boundary checks it again later.
+    this.checkRetryCooldown(op);
     // Claim the current version synchronously, before any SDK work can run.
     op.authorize = authorize; op.notSent = false;
     op.view.state = 'queued'; op.view.retryable = false;
@@ -195,6 +218,9 @@ export class TextSendOperations {
     if (typeof detail.code === 'string') op.view.code = detail.code.slice(0, 128);
     for (const key of ['retryAt', 'retryAfterMs'] as const) {
       if (Number.isSafeInteger(detail[key]) && Number(detail[key]) >= 0) op.view[key] = Number(detail[key]);
+    }
+    if (op.view.code === 'steam_rate_limited' && op.view.retryAt === undefined) {
+      op.view.retryAt = Date.now() + (op.view.retryAfterMs ?? 30000);
     }
     op.expiresAt = Date.now() + (this.options.resultMs ?? 3600000); this.publish(op);
   }

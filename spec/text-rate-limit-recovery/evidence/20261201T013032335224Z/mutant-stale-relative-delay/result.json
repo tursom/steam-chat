@@ -1,0 +1,56 @@
+{
+  "name": "mutant-stale-relative-delay",
+  "constants": {
+    "Bug": "stale-delay",
+    "Scenario": "stale",
+    "Cap": true,
+    "MaxRetries": 3,
+    "Budget": 6
+  },
+  "spec": "Spec",
+  "invariants": [
+    "AbsoluteCooldown"
+  ],
+  "properties": [],
+  "expect": "AbsoluteCooldown",
+  "order": [],
+  "contains": [],
+  "matched": true,
+  "exitCode": 12,
+  "traceStates": 6,
+  "traceActions": [
+    "Initial",
+    "FirstAck",
+    "OriginalSDK",
+    "Rate84",
+    "Tick",
+    "Observe"
+  ],
+  "orderMatched": true,
+  "generated": 29,
+  "distinct": 21,
+  "seconds": 0.76,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/rate-recovery-y4debp95",
+    "-XX:+UseParallelGC",
+    "-Xmx384m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/rate-recovery-y4debp95/states",
+    "-config",
+    "RateRecovery.cfg",
+    "RateRecovery"
+  ],
+  "modelSha256": "84f5998932b508a5f0c0027f92e6c2f61918b3540ea9b6af140802954c467081",
+  "configSha256": "f836e8315353e5b2f7b1f110f385d2d4b78f31f9fc1565e34054a642f51fef02",
+  "logSha256": "dcddb0d12e8b4ca73b357818c7bdb0240d4c7e8633021b3461190ff88a22a566"
+}

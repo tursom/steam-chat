@@ -1,0 +1,63 @@
+{
+  "name": "mutant-revive-stopped",
+  "constants": {
+    "Bug": "revive",
+    "Scenario": "interrupt",
+    "Cap": true,
+    "MaxRetries": 3,
+    "Budget": 6
+  },
+  "spec": "Spec",
+  "invariants": [
+    "AutoContract"
+  ],
+  "properties": [],
+  "expect": "AutoContract",
+  "order": [],
+  "contains": [],
+  "finalContains": [],
+  "matched": true,
+  "exitCode": 12,
+  "traceStates": 10,
+  "traceActions": [
+    "Initial",
+    "FirstAck",
+    "OriginalSDK",
+    "Rate84",
+    "Observe",
+    "Interrupt",
+    "Tick",
+    "WaitReady",
+    "BarrierRead",
+    "AutoRetry"
+  ],
+  "orderMatched": true,
+  "generated": 1565,
+  "distinct": 667,
+  "seconds": 0.75,
+  "jvmTempDirectory": "/tmp/rate-recovery-eupqymkp",
+  "tempRemoved": true,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/rate-recovery-eupqymkp",
+    "-XX:+UseParallelGC",
+    "-Xmx384m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/rate-recovery-eupqymkp/states",
+    "-config",
+    "RateRecovery.cfg",
+    "RateRecovery"
+  ],
+  "modelSha256": "bd54e947cc64d3344fce25eeffaefa22835d6587286111c40cbc139a4e3e14a2",
+  "configSha256": "bea6a6185b18b7f70a12ee7844d770aefcf025f469ebe0f202a51995bb311b96",
+  "logSha256": "8a5d48e3f7e9f718817d2d107951bc48fd32ada8823bb7834215e5f3a7e4fcbd"
+}

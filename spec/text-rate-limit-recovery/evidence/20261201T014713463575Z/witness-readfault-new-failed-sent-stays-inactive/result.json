@@ -1,0 +1,71 @@
+{
+  "name": "witness-readfault-new-failed-sent-stays-inactive",
+  "constants": {
+    "Bug": "none",
+    "Scenario": "mixed-readfault",
+    "Cap": true,
+    "MaxRetries": 3,
+    "Budget": 6
+  },
+  "spec": "Spec",
+  "invariants": [
+    "WMixed"
+  ],
+  "properties": [],
+  "expect": "WMixed",
+  "order": [
+    "Rate84",
+    "Observe",
+    "MixedStop",
+    "AdversarialFailedView",
+    "Observe",
+    "Ack",
+    "Observe"
+  ],
+  "contains": [],
+  "finalContains": [],
+  "matched": true,
+  "exitCode": 12,
+  "traceStates": 10,
+  "traceActions": [
+    "Initial",
+    "FirstAck",
+    "OriginalSDK",
+    "Rate84",
+    "Observe",
+    "MixedStop",
+    "AdversarialFailedView",
+    "Observe",
+    "Ack",
+    "Observe"
+  ],
+  "orderMatched": true,
+  "generated": 218,
+  "distinct": 135,
+  "seconds": 0.74,
+  "jvmTempDirectory": "/tmp/rate-recovery-p3ufih8a",
+  "tempRemoved": true,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/rate-recovery-p3ufih8a",
+    "-XX:+UseParallelGC",
+    "-Xmx384m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/rate-recovery-p3ufih8a/states",
+    "-config",
+    "RateRecovery.cfg",
+    "RateRecovery"
+  ],
+  "modelSha256": "bd54e947cc64d3344fce25eeffaefa22835d6587286111c40cbc139a4e3e14a2",
+  "configSha256": "a08f660e6d438041809930700608a70ff5df19430996d93451336031eec27657",
+  "logSha256": "b3ff939619169fc2a1158c23439163a4e6845ab992b1034dfe4d36028af86874"
+}

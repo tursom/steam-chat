@@ -1,0 +1,56 @@
+{
+  "name": "mutant-transport-loss",
+  "constants": {
+    "Bug": "unknown-retry",
+    "Scenario": "transport",
+    "Cap": true,
+    "MaxRetries": 3,
+    "Budget": 6
+  },
+  "spec": "Spec",
+  "invariants": [
+    "AutoContract"
+  ],
+  "properties": [],
+  "expect": "AutoContract",
+  "order": [],
+  "contains": [],
+  "matched": true,
+  "exitCode": 12,
+  "traceStates": 6,
+  "traceActions": [
+    "Initial",
+    "FirstAck",
+    "OriginalSDK",
+    "OtherFailure",
+    "Observe",
+    "AutoRetry"
+  ],
+  "orderMatched": true,
+  "generated": 30,
+  "distinct": 21,
+  "seconds": 0.71,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/rate-recovery-qmhiizlr",
+    "-XX:+UseParallelGC",
+    "-Xmx384m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/rate-recovery-qmhiizlr/states",
+    "-config",
+    "RateRecovery.cfg",
+    "RateRecovery"
+  ],
+  "modelSha256": "84f5998932b508a5f0c0027f92e6c2f61918b3540ea9b6af140802954c467081",
+  "configSha256": "2569014bd782fad10ba0f98022922d6dcafe4723174a8e3157d8e7c84e3d7835",
+  "logSha256": "469c813311762b4d748acb603edad238300017e26f3397484fbb0fe7d6f9250a"
+}

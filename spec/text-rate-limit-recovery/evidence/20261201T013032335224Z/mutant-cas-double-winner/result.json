@@ -1,0 +1,61 @@
+{
+  "name": "mutant-cas-double-winner",
+  "constants": {
+    "Bug": "cas",
+    "Scenario": "race",
+    "Cap": true,
+    "MaxRetries": 3,
+    "Budget": 6
+  },
+  "spec": "Spec",
+  "invariants": [
+    "SingleCASWinner"
+  ],
+  "properties": [],
+  "expect": "SingleCASWinner",
+  "order": [],
+  "contains": [],
+  "matched": true,
+  "exitCode": 12,
+  "traceStates": 11,
+  "traceActions": [
+    "Initial",
+    "FirstAck",
+    "OriginalSDK",
+    "Rate84",
+    "Observe",
+    "Tick",
+    "WaitReady",
+    "BarrierRead",
+    "AutoRetry",
+    "ContenderCAS",
+    "DuplicateClaim"
+  ],
+  "orderMatched": true,
+  "generated": 264,
+  "distinct": 154,
+  "seconds": 0.76,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/rate-recovery-6rdxy14o",
+    "-XX:+UseParallelGC",
+    "-Xmx384m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/rate-recovery-6rdxy14o/states",
+    "-config",
+    "RateRecovery.cfg",
+    "RateRecovery"
+  ],
+  "modelSha256": "84f5998932b508a5f0c0027f92e6c2f61918b3540ea9b6af140802954c467081",
+  "configSha256": "70a2d5cd7c424d49a4bec99167c1096fce257c6bd81e4e3b464eb520c4766df1",
+  "logSha256": "75b501842a1d6a5aafa639b3877f960fda280acfe49514d0d38e7eabc57f292c"
+}

@@ -1,0 +1,56 @@
+{
+  "name": "mutant-replay-prefix",
+  "constants": {
+    "Bug": "prefix",
+    "Scenario": "rate",
+    "Cap": true,
+    "MaxRetries": 3,
+    "Budget": 6
+  },
+  "spec": "Spec",
+  "invariants": [
+    "PrefixNeverReplayed"
+  ],
+  "properties": [],
+  "expect": "PrefixNeverReplayed",
+  "order": [],
+  "contains": [],
+  "matched": true,
+  "exitCode": 12,
+  "traceStates": 6,
+  "traceActions": [
+    "Initial",
+    "FirstAck",
+    "OriginalSDK",
+    "Rate84",
+    "Observe",
+    "ReplayPrefix"
+  ],
+  "orderMatched": true,
+  "generated": 28,
+  "distinct": 20,
+  "seconds": 0.78,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/rate-recovery-bo_os5wt",
+    "-XX:+UseParallelGC",
+    "-Xmx384m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/rate-recovery-bo_os5wt/states",
+    "-config",
+    "RateRecovery.cfg",
+    "RateRecovery"
+  ],
+  "modelSha256": "84f5998932b508a5f0c0027f92e6c2f61918b3540ea9b6af140802954c467081",
+  "configSha256": "d4c75b6389572d28cb7952ca1b068b86d81c417d7efc1ada8fef0b9e55d88e52",
+  "logSha256": "c7d7a17817edaddc073fba882dd365fd58ab7bd7e0135d539c88dc7ab8724489"
+}

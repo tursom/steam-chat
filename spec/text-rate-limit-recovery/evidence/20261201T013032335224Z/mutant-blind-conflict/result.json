@@ -1,0 +1,62 @@
+{
+  "name": "mutant-blind-conflict",
+  "constants": {
+    "Bug": "blind-conflict",
+    "Scenario": "race",
+    "Cap": true,
+    "MaxRetries": 3,
+    "Budget": 6
+  },
+  "spec": "Spec",
+  "invariants": [
+    "NoBlindConflict"
+  ],
+  "properties": [],
+  "expect": "NoBlindConflict",
+  "order": [],
+  "contains": [],
+  "matched": true,
+  "exitCode": 12,
+  "traceStates": 12,
+  "traceActions": [
+    "Initial",
+    "FirstAck",
+    "OriginalSDK",
+    "Rate84",
+    "Observe",
+    "Tick",
+    "WaitReady",
+    "BarrierRead",
+    "AutoRetry",
+    "ContenderCAS",
+    "ServerCAS",
+    "AutoRetry"
+  ],
+  "orderMatched": true,
+  "generated": 393,
+  "distinct": 214,
+  "seconds": 0.79,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/rate-recovery-m42jjjh2",
+    "-XX:+UseParallelGC",
+    "-Xmx384m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/rate-recovery-m42jjjh2/states",
+    "-config",
+    "RateRecovery.cfg",
+    "RateRecovery"
+  ],
+  "modelSha256": "84f5998932b508a5f0c0027f92e6c2f61918b3540ea9b6af140802954c467081",
+  "configSha256": "1028c4328e7e328aef8a6b09463908be6e227cfc747c289d25e5407712f41004",
+  "logSha256": "5a8f33a0ee0008113182e91c02c74edd1640b052de0274c85b180d6248f5d073"
+}

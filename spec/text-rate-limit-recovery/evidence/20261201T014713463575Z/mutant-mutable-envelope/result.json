@@ -1,0 +1,76 @@
+{
+  "name": "mutant-mutable-envelope",
+  "constants": {
+    "Bug": "mutable-envelope",
+    "Scenario": "stale-race",
+    "Cap": true,
+    "MaxRetries": 3,
+    "Budget": 6
+  },
+  "spec": "Spec",
+  "invariants": [
+    "RequestEnvelope"
+  ],
+  "properties": [],
+  "expect": "RequestEnvelope",
+  "order": [
+    "AutoRetry",
+    "ContenderCAS",
+    "NewAccountRate",
+    "SDKRejected",
+    "Observe"
+  ],
+  "contains": [],
+  "finalContains": [
+    "requestEnvelope\\s*\\|-> 2",
+    "version\\s*\\|-> 4",
+    "requestVersion\\s*\\|-> 4"
+  ],
+  "matched": true,
+  "exitCode": 12,
+  "traceStates": 13,
+  "traceActions": [
+    "Initial",
+    "FirstAck",
+    "OriginalSDK",
+    "Rate84",
+    "Observe",
+    "Tick",
+    "WaitReady",
+    "BarrierRead",
+    "AutoRetry",
+    "ContenderCAS",
+    "NewAccountRate",
+    "SDKRejected",
+    "Observe"
+  ],
+  "orderMatched": true,
+  "generated": 509,
+  "distinct": 273,
+  "seconds": 0.75,
+  "jvmTempDirectory": "/tmp/rate-recovery-eymloho2",
+  "tempRemoved": true,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/rate-recovery-eymloho2",
+    "-XX:+UseParallelGC",
+    "-Xmx384m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/rate-recovery-eymloho2/states",
+    "-config",
+    "RateRecovery.cfg",
+    "RateRecovery"
+  ],
+  "modelSha256": "bd54e947cc64d3344fce25eeffaefa22835d6587286111c40cbc139a4e3e14a2",
+  "configSha256": "4227e88ad781a27610cd465335e8199d108517bd3024ac1ee7e2aaaae027bb02",
+  "logSha256": "fb51053e0a346c6c2464d18a46d58b268e3e2bede519df7bf151c0b7a1aed152"
+}

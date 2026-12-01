@@ -1,0 +1,61 @@
+{
+  "name": "mutant-early-retry-barrier",
+  "constants": {
+    "Bug": "barrier",
+    "Scenario": "extension",
+    "Cap": true,
+    "MaxRetries": 3,
+    "Budget": 6
+  },
+  "spec": "Spec",
+  "invariants": [
+    "NoEarlyRetry"
+  ],
+  "properties": [],
+  "expect": "NoEarlyRetry",
+  "order": [],
+  "contains": [],
+  "matched": true,
+  "exitCode": 12,
+  "traceStates": 11,
+  "traceActions": [
+    "Initial",
+    "FirstAck",
+    "OriginalSDK",
+    "Rate84",
+    "Observe",
+    "Tick",
+    "WaitReady",
+    "NewAccountRate",
+    "ReleaseOtherTask",
+    "BarrierRead",
+    "AutoRetry"
+  ],
+  "orderMatched": true,
+  "generated": 311,
+  "distinct": 181,
+  "seconds": 0.74,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/rate-recovery-if9v6768",
+    "-XX:+UseParallelGC",
+    "-Xmx384m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/rate-recovery-if9v6768/states",
+    "-config",
+    "RateRecovery.cfg",
+    "RateRecovery"
+  ],
+  "modelSha256": "84f5998932b508a5f0c0027f92e6c2f61918b3540ea9b6af140802954c467081",
+  "configSha256": "05affc0adcc004563c36905d79b182273dcf5b12dd91d85bd7f8ae88ba7e80e5",
+  "logSha256": "a248fd49ea1b2c98e5e0cf50dc295f10d3f7d7f2e5533623f32f8d80cd37c37e"
+}

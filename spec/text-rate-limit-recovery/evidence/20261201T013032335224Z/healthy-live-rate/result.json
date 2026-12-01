@@ -1,0 +1,49 @@
+{
+  "name": "healthy-live-rate",
+  "constants": {
+    "Bug": "none",
+    "Scenario": "rate",
+    "Cap": true,
+    "MaxRetries": 3,
+    "Budget": 6
+  },
+  "spec": "HealthySpec",
+  "invariants": [],
+  "properties": [
+    "EventuallyImages"
+  ],
+  "expect": null,
+  "order": [],
+  "contains": [],
+  "matched": true,
+  "exitCode": 0,
+  "traceStates": 0,
+  "traceActions": [],
+  "orderMatched": true,
+  "generated": 51,
+  "distinct": 31,
+  "seconds": 0.8,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/rate-recovery-ujwhlsa6",
+    "-XX:+UseParallelGC",
+    "-Xmx384m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/rate-recovery-ujwhlsa6/states",
+    "-config",
+    "RateRecovery.cfg",
+    "RateRecovery"
+  ],
+  "modelSha256": "84f5998932b508a5f0c0027f92e6c2f61918b3540ea9b6af140802954c467081",
+  "configSha256": "51917d11520a5731095456513c57d32269cb59f2ca4a12372dd001c24ac4c294",
+  "logSha256": "961507abbfdbcb8f0f8f29fc0f99c92da770ffcd28863e06f6f3bb48cbc4f7af"
+}

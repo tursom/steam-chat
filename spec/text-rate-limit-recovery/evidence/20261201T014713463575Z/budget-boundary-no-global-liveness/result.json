@@ -1,0 +1,69 @@
+{
+  "name": "budget-boundary-no-global-liveness",
+  "constants": {
+    "Bug": "none",
+    "Scenario": "rate",
+    "Cap": true,
+    "MaxRetries": 3,
+    "Budget": 6
+  },
+  "spec": "TimedSpec",
+  "invariants": [],
+  "properties": [
+    "EventuallySent"
+  ],
+  "expect": "EventuallySent",
+  "order": [],
+  "contains": [
+    "reason\\s*\\|-> \"deadline\"",
+    "now\\s*\\|-> 6"
+  ],
+  "finalContains": [],
+  "matched": true,
+  "exitCode": 13,
+  "traceStates": 14,
+  "traceActions": [
+    "Initial",
+    "Tick",
+    "Tick",
+    "FirstAck",
+    "OriginalSDK",
+    "Tick",
+    "Tick",
+    "Tick",
+    "Tick",
+    "Expire",
+    "Rate84",
+    "Observe",
+    "Observe"
+  ],
+  "orderMatched": true,
+  "generated": 1707,
+  "distinct": 781,
+  "seconds": 1.02,
+  "jvmTempDirectory": "/tmp/rate-recovery-0xvvfv5b",
+  "tempRemoved": true,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/rate-recovery-0xvvfv5b",
+    "-XX:+UseParallelGC",
+    "-Xmx384m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/rate-recovery-0xvvfv5b/states",
+    "-config",
+    "RateRecovery.cfg",
+    "RateRecovery"
+  ],
+  "modelSha256": "bd54e947cc64d3344fce25eeffaefa22835d6587286111c40cbc139a4e3e14a2",
+  "configSha256": "19fbfdf8eba298048908fa13bd88b2da680cdb4835af9d5346c94085eb72b629",
+  "logSha256": "84b3347531e1f382b289e74f3ab0ec8aa71b65b74ba5db53f186ea51b33497a8"
+}

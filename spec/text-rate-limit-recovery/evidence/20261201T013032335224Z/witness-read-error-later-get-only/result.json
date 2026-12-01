@@ -1,0 +1,68 @@
+{
+  "name": "witness-read-error-later-get-only",
+  "constants": {
+    "Bug": "none",
+    "Scenario": "interrupt",
+    "Cap": true,
+    "MaxRetries": 3,
+    "Budget": 6
+  },
+  "spec": "Spec",
+  "invariants": [
+    "WReadError"
+  ],
+  "properties": [],
+  "expect": "WReadError",
+  "order": [
+    "AutoRetry",
+    "Interrupt",
+    "Observe"
+  ],
+  "contains": [],
+  "matched": true,
+  "exitCode": 12,
+  "traceStates": 14,
+  "traceActions": [
+    "Initial",
+    "FirstAck",
+    "OriginalSDK",
+    "Rate84",
+    "Observe",
+    "Tick",
+    "WaitReady",
+    "BarrierRead",
+    "AutoRetry",
+    "ServerCAS",
+    "RetrySDK",
+    "Ack",
+    "Interrupt",
+    "Observe"
+  ],
+  "orderMatched": true,
+  "generated": 6743,
+  "distinct": 2569,
+  "seconds": 0.91,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/rate-recovery-2r1cegn5",
+    "-XX:+UseParallelGC",
+    "-Xmx384m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/rate-recovery-2r1cegn5/states",
+    "-config",
+    "RateRecovery.cfg",
+    "RateRecovery"
+  ],
+  "modelSha256": "84f5998932b508a5f0c0027f92e6c2f61918b3540ea9b6af140802954c467081",
+  "configSha256": "94f7d567a20fcb3db3a17e01a5b3b4d81a168b38ef2f1c95df8d58582a45c4ad",
+  "logSha256": "1dc258339731afe30837207c979c581ed8e75f1ec77c114e2732978124115170"
+}

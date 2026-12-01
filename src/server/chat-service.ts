@@ -432,6 +432,7 @@ function errorPayload(error: unknown): UnknownRecord {
   if (isRecord(error) && typeof error.upstreamStatus === 'number' && Number.isInteger(error.upstreamStatus)
     && error.upstreamStatus >= 100 && error.upstreamStatus <= 599) payload.upstreamStatus = error.upstreamStatus;
   if (isRecord(error) && error.code === 'steam_rate_limited') {
+    if (Number.isSafeInteger(error.serverNow) && Number(error.serverNow) >= 0) payload.serverNow = error.serverNow;
     for (const key of ['retryAt', 'retryAfterMs']) {
       if (typeof error[key] === 'number' && Number.isFinite(error[key]) && error[key] > 0) payload[key] = error[key];
     }
@@ -673,6 +674,7 @@ function createChatService(options: ChatServiceOptions = {}) {
       }
     } });
   const textSendOperations = new TextSendOperations({ ...options.textSendOperationOptions,
+    cooldownUntil: account => sendOperations.cooldownUntil(account),
     store: new TextSendStore(options.textSendStorePath
       || path.join(path.dirname(options.imageEmoteDir || path.join(DATA_DIR, 'image-emotes')), 'text-send-operations.sqlite')),
     send: input => sendTextMessage(input.peerId, input.originalText, input.owner.account, input.authorize, input.confirmed),
@@ -1046,7 +1048,7 @@ function createChatService(options: ChatServiceOptions = {}) {
   }
 
   function clientConfig() {
-    return { wsPath: config.wsPath, ...(sessionManager && authStore ? { sendOperations: true, imageOperationUpload: true, imageUploadRecovery: true, textSendOperations: true, textSendRecovery: true,
+    return { wsPath: config.wsPath, ...(sessionManager && authStore ? { sendOperations: true, imageOperationUpload: true, imageUploadRecovery: true, textSendOperations: true, textSendRecovery: true, textRateLimitRecovery: true,
       imageBatchEpoch: sendOperations.instanceId } : {}) };
   }
 

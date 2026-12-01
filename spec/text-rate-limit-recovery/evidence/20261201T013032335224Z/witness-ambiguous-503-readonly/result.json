@@ -1,0 +1,70 @@
+{
+  "name": "witness-ambiguous-503-readonly",
+  "constants": {
+    "Bug": "none",
+    "Scenario": "ambiguous",
+    "Cap": true,
+    "MaxRetries": 3,
+    "Budget": 6
+  },
+  "spec": "HealthySpec",
+  "invariants": [
+    "WAmbiguous"
+  ],
+  "properties": [],
+  "expect": "WAmbiguous",
+  "order": [
+    "AutoRetry",
+    "ServerCAS",
+    "Ambiguous503",
+    "Ack",
+    "Observe"
+  ],
+  "contains": [],
+  "matched": true,
+  "exitCode": 12,
+  "traceStates": 14,
+  "traceActions": [
+    "Initial",
+    "FirstAck",
+    "OriginalSDK",
+    "Rate84",
+    "Observe",
+    "HealthyTick",
+    "WaitReady",
+    "BarrierRead",
+    "AutoRetry",
+    "ServerCAS",
+    "RetrySDK",
+    "Ambiguous503",
+    "Ack",
+    "Observe"
+  ],
+  "orderMatched": true,
+  "generated": 651,
+  "distinct": 312,
+  "seconds": 0.8,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/rate-recovery-0fextn0q",
+    "-XX:+UseParallelGC",
+    "-Xmx384m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/rate-recovery-0fextn0q/states",
+    "-config",
+    "RateRecovery.cfg",
+    "RateRecovery"
+  ],
+  "modelSha256": "84f5998932b508a5f0c0027f92e6c2f61918b3540ea9b6af140802954c467081",
+  "configSha256": "83b3b3a70014f8415e7000a1840c9a844c9cb95f7c47a6a051b3c23782a7d765",
+  "logSha256": "a84bfe31d8312bd21aebb7703c4fc95936b1f619ad2cb13ade21d5d6ff814a4d"
+}

@@ -1,0 +1,56 @@
+{
+  "name": "witness-restored-readonly",
+  "constants": {
+    "Bug": "none",
+    "Scenario": "restore",
+    "Cap": true,
+    "MaxRetries": 3,
+    "Budget": 6
+  },
+  "spec": "Spec",
+  "invariants": [
+    "WBackground"
+  ],
+  "properties": [],
+  "expect": "WBackground",
+  "order": [
+    "Ack",
+    "Observe"
+  ],
+  "contains": [],
+  "matched": true,
+  "exitCode": 12,
+  "traceStates": 3,
+  "traceActions": [
+    "Initial",
+    "Ack",
+    "Observe"
+  ],
+  "orderMatched": true,
+  "generated": 5,
+  "distinct": 5,
+  "seconds": 0.68,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/rate-recovery-dlyc83lh",
+    "-XX:+UseParallelGC",
+    "-Xmx384m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/rate-recovery-dlyc83lh/states",
+    "-config",
+    "RateRecovery.cfg",
+    "RateRecovery"
+  ],
+  "modelSha256": "84f5998932b508a5f0c0027f92e6c2f61918b3540ea9b6af140802954c467081",
+  "configSha256": "edaae2d673886e1fcdc6375cbb8d617da9899f16ebbf1aaaf94d0194c44c62b1",
+  "logSha256": "9e57392067eab3cb4da9b6e7f33f5de47cc05f177f6684c510d8cbcd289725d0"
+}

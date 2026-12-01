@@ -1,0 +1,62 @@
+{
+  "name": "witness-stopped-at-barrier",
+  "constants": {
+    "Bug": "none",
+    "Scenario": "interrupt",
+    "Cap": true,
+    "MaxRetries": 3,
+    "Budget": 6
+  },
+  "spec": "Spec",
+  "invariants": [
+    "WStopped"
+  ],
+  "properties": [],
+  "expect": "WStopped",
+  "order": [
+    "BarrierRead",
+    "Interrupt"
+  ],
+  "contains": [],
+  "matched": true,
+  "exitCode": 12,
+  "traceStates": 9,
+  "traceActions": [
+    "Initial",
+    "FirstAck",
+    "OriginalSDK",
+    "Rate84",
+    "Observe",
+    "Tick",
+    "WaitReady",
+    "BarrierRead",
+    "Interrupt"
+  ],
+  "orderMatched": true,
+  "generated": 968,
+  "distinct": 446,
+  "seconds": 0.75,
+  "command": [
+    "java",
+    "-Djava.io.tmpdir=/tmp/rate-recovery-84x6cvv9",
+    "-XX:+UseParallelGC",
+    "-Xmx384m",
+    "-cp",
+    "/root/dev/.cache/tla-reviews/Voucher-20261028-final-v3/tla2tools.jar",
+    "tlc2.TLC",
+    "-workers",
+    "1",
+    "-seed",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "/tmp/rate-recovery-84x6cvv9/states",
+    "-config",
+    "RateRecovery.cfg",
+    "RateRecovery"
+  ],
+  "modelSha256": "84f5998932b508a5f0c0027f92e6c2f61918b3540ea9b6af140802954c467081",
+  "configSha256": "1ab084f8ea6733bf840ce4aabdceb1950d92aa0237766e4c363bb85dc48aba5d",
+  "logSha256": "98743f7649b26d5c6c2b2929154514fcd21b0ccae450761adae8d5e199598a8c"
+}
